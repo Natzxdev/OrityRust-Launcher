@@ -5,13 +5,13 @@ use crate::ha_launcher::client::ui_theme::{Face, Icon, Ui, color};
 use crate::ha_launcher::skin_head::AvatarHead as _;
 
 fn login_surface() -> u32 {
-    crate::ha_launcher::client::ui_theme::active_theme().surface
+    crate::ha_launcher::ority_ui::glass_theme().surface
 }
 fn login_surface_high() -> u32 {
-    crate::ha_launcher::client::ui_theme::active_theme().surface_bright
+    crate::ha_launcher::ority_ui::glass_theme().surface_bright
 }
 fn login_border() -> u32 {
-    crate::ha_launcher::client::ui_theme::active_theme().border
+    crate::ha_launcher::ority_ui::glass_theme().border
 }
 fn login_text() -> u32 {
     crate::ha_launcher::client::ui_theme::active_theme().text_primary
@@ -363,8 +363,8 @@ impl Login {
             26.0,
             color::hex(0x000000, (90.0 * modal_t) as u8),
         );
-        ui.rounded(x, y, w, h, 26.0, theme.bg_solid);
-        ui.border(x, y, w, h, 26.0, login_border());
+        ui.rounded(x, y, w, h, 24.0, color::hex(0x161C28, 240));
+        ui.border(x, y, w, h, 24.0, login_border());
 
         let (title, subtitle): (&str, String) = if self.providers {
             ("Accounts", "Choose how you want to play".into())

@@ -2276,43 +2276,41 @@ pub enum ThemePreset {
 }
 
 impl ThemePreset {
-    pub const ALL: [Self; 9] = [
+    /// Ority Launcher's six: the other variants stay only so saved settings still load.
+    pub const ALL: [Self; 6] = [
         Self::OrityBlue,
-        Self::ObsidianViolet,
-        Self::CyberCyan,
-        Self::EmeraldForest,
-        Self::CrimsonEmber,
-        Self::SolarGold,
         Self::SakuraRose,
-        Self::DaylightFrost,
+        Self::ObsidianViolet,
+        Self::EmeraldForest,
+        Self::SolarGold,
         Self::Custom,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::OrityBlue => "Ority Blue",
-            Self::ObsidianViolet => "Obsidian Violet",
+            Self::OrityBlue => "Blue",
+            Self::ObsidianViolet => "Purple",
             Self::CyberCyan => "Cyber Cyan",
-            Self::EmeraldForest => "Emerald Forest",
+            Self::EmeraldForest => "Green",
             Self::CrimsonEmber => "Crimson Ember",
-            Self::SolarGold => "Solar Gold",
-            Self::SakuraRose => "Sakura Rose",
+            Self::SolarGold => "Yellow",
+            Self::SakuraRose => "Pink",
             Self::DaylightFrost => "Daylight Frost",
-            Self::Custom => "Custom Theme",
+            Self::Custom => "Custom",
         }
     }
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::OrityBlue => "Dark navy with a blue-to-cyan gradient",
-            Self::ObsidianViolet => "Signature Horizon dark violet",
+            Self::OrityBlue => "Default blue gradient",
+            Self::ObsidianViolet => "Purple gradient",
             Self::CyberCyan => "Deep slate with electric cyan",
-            Self::EmeraldForest => "Woodland moss with emerald mint",
+            Self::EmeraldForest => "Green gradient",
             Self::CrimsonEmber => "Obsidian ruby with warm coral",
-            Self::SolarGold => "Dark bronze with radiant amber",
-            Self::SakuraRose => "Twilight plum with blossom pink",
+            Self::SolarGold => "Yellow gradient",
+            Self::SakuraRose => "Pink gradient",
             Self::DaylightFrost => "High-contrast Material 3 light",
-            Self::Custom => "Personalized colors & gradients",
+            Self::Custom => "Your own colors",
         }
     }
 
@@ -2320,25 +2318,25 @@ impl ThemePreset {
     pub fn palette_rgb(self) -> (u32, u32, u32, u32, u32, u32, bool) {
         match self {
             Self::OrityBlue => (
-                0x070D1E, 0x0E1730, 0x2DC8F4, 0x0A1A3A, 0x0B2447, 0x050A18, false,
+                0x070D1E, 0x0E1730, 0x00AEFF, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::ObsidianViolet | Self::Custom => (
-                0x13111C, 0x1D192B, 0x9A7BFF, 0x161129, 0x1E1638, 0x0E0C16, false,
+                0x070D1E, 0x0E1730, 0xB000FF, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::CyberCyan => (
                 0x0C131F, 0x152033, 0x38BDF8, 0x0D1B2E, 0x102942, 0x09101B, false,
             ),
             Self::EmeraldForest => (
-                0x0D1714, 0x152620, 0x34D399, 0x0F231C, 0x163329, 0x0A120F, false,
+                0x070D1E, 0x0E1730, 0x00FF66, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::CrimsonEmber => (
                 0x191013, 0x26181D, 0xF87171, 0x261219, 0x361922, 0x120B0E, false,
             ),
             Self::SolarGold => (
-                0x18140D, 0x251F15, 0xFBBF24, 0x241C0F, 0x332714, 0x120F0A, false,
+                0x070D1E, 0x0E1730, 0xFFFC00, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::SakuraRose => (
-                0x18111A, 0x261A29, 0xF472B6, 0x251429, 0x341C3A, 0x110C13, false,
+                0x070D1E, 0x0E1730, 0xFF0044, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::DaylightFrost => (
                 0xF3F1FA, 0xFFFFFF, 0x6750A4, 0xEDE8FA, 0xF5F2FC, 0xE4DDF8, true,
@@ -2473,7 +2471,7 @@ impl Default for LauncherThemeConfig {
             background_mode: BackgroundMode::Gradient,
             custom_bg_hex: "#070D1E".into(),
             custom_surface_hex: "#0E1730".into(),
-            custom_accent_hex: "#2DC8F4".into(),
+            custom_accent_hex: "#00AEFF".into(),
             gradient_direction: GradientDirection::DiagonalDown,
             gradient_start_hex: "#0A1A3A".into(),
             gradient_mid_hex: "#0B2447".into(),

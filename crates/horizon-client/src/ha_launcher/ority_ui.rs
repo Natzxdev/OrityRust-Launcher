@@ -177,6 +177,34 @@ pub fn draw_backdrop(ui: &mut Ui<'_>, w: f32, h: f32, theme: &ResolvedTheme, hom
     });
 }
 
+// ---------------------------------------------------------------- shared by every launcher menu
+
+/// The active theme with its surfaces turned into Ority's neutral glass (launcher menus only).
+pub fn glass_theme() -> ResolvedTheme {
+    let mut th = ui_theme::active_theme();
+    let a = |glass: f32| (alpha(glass) * 255.0) as u8;
+    th.surface = ui_theme::color::hex(0x1A202C, a(0.46));
+    th.surface_dim = ui_theme::color::hex(0x141A26, a(0.40));
+    th.surface_bright = ui_theme::color::hex(0x2A3242, a(0.56));
+    th.border = ui_theme::color::hex(0xFFFFFF, 64);
+    th
+}
+
+/// The wallpaper the last launcher page drew, for full-screen menus that have no game folder.
+pub fn draw_cached_backdrop(ui: &mut Ui<'_>, w: f32, h: f32) {
+    ui.draw_theme_background(0.0, 0.0, w, h, &ui_theme::active_theme());
+    BACKDROP.with(|cell| {
+        if let Some(b) = cell.borrow().as_ref()
+            && let Some((iw, ih, px)) = &b.baked
+        {
+            let (fw, fh) = (*iw as f32, *ih as f32);
+            let k = (w / fw).max(h / fh);
+            let (dw, dh) = (fw * k, fh * k);
+            ui.image(&b.key, *iw, *ih, px, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        }
+    });
+}
+
 // ---------------------------------------------------------------- skin doll
 
 fn doll_signature(doll: &[([f32; 4], u32)]) -> u64 {

@@ -47,6 +47,11 @@ fn my3_surface_high() -> u32 {
 fn my3_border() -> u32 {
     color::hex(0xFFFFFF, 64)
 }
+/// Popups sit over other text, so they stay nearly opaque.
+#[inline]
+fn my3_modal() -> u32 {
+    color::hex(0x161C28, 242)
+}
 #[inline]
 fn my3_nav_active() -> u32 {
     crate::ha_launcher::client::ui_theme::active_theme().surface_selected
@@ -2137,6 +2142,30 @@ impl Launcher {
         use crate::ha_launcher::catalog::{InstalledFilter, InstalledSubTab};
         use crate::ha_launcher::client::content_files::Kind;
 
+        // Ority's file manager: sections on the left, their content on the right.
+        let side = if compact { 0.0 } else { 158.0 };
+        if side > 0.0 {
+            let top = 46.0 + slide_y;
+            let kinds = [
+                (InstalledSubTab::Library, Icon::Installed, "Library"),
+                (InstalledSubTab::FileManager, Icon::Folder, "Game folder"),
+            ];
+            for (i, (tab, icon, name)) in kinds.into_iter().enumerate() {
+                let r = [content_x, top + i as f32 * 46.0, side - 12.0, 40.0];
+                let active = self.catalog.installed_sub_tab == tab;
+                if active {
+                    ui.rounded(r[0], r[1], r[2], r[3], 16.0, my3_surface_high());
+                    ui.rounded(r[0] + 4.0, r[1] + 10.0, 3.0, 20.0, 1.5, my3_accent());
+                }
+                let fg = if active { my3_accent() } else { my3_text() };
+                ui.icon(icon, r[0] + 16.0, r[1] + 11.0, 18.0, fg);
+                ui.text(Face::Medium, 13.0, r[0] + 44.0, r[1] + 10.0, fg, name);
+                self.targets.push((r, Action::SetInstalledSubTab(tab)));
+            }
+        }
+        let content_x = content_x + side;
+        let content_w = content_w - side;
+
         let header_y = 60.0 + slide_y;
         ui.text(
             Face::SemiBold,
@@ -2152,7 +2181,8 @@ impl Launcher {
         );
 
         // Top right segmented sub-tab switcher (Library vs File Manager)
-        let tab_w = if compact { 104.0 } else { 126.0 };
+        if compact {
+        let tab_w = 104.0;
         let lib_rect = [
             content_x + content_w - tab_w * 2.0 - 6.0,
             header_y - 1.0,
@@ -2176,6 +2206,7 @@ impl Launcher {
             Action::SetInstalledSubTab(InstalledSubTab::FileManager),
             self.catalog.installed_sub_tab == InstalledSubTab::FileManager,
         );
+        }
 
         if self.catalog.installed_sub_tab == InstalledSubTab::Library {
             // Row 1: Search filter input + Sort selector + Quick Import CTA
@@ -2912,7 +2943,7 @@ impl Launcher {
                 let mh = 190.0;
                 let mx = (w - mw) * 0.5;
                 let my = (h - mh) * 0.5;
-                ui.rounded(mx, my, mw, mh, 20.0, my3_surface());
+                ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.icon(Icon::Trash, mx + 20.0, my + 20.0, 22.0, my3_accent());
                 let title = if paths.len() == 1 {
@@ -2971,7 +3002,7 @@ impl Launcher {
                 if let Some(ime_y) = ime_top_dp {
                     my = my.min((ime_y - mh - 8.0).max(6.0));
                 }
-                ui.rounded(mx, my, mw, mh, 20.0, my3_surface());
+                ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.text(
                     Face::SemiBold,
@@ -3025,7 +3056,7 @@ impl Launcher {
                 if let Some(ime_y) = ime_top_dp {
                     my = my.min((ime_y - mh - 8.0).max(6.0));
                 }
-                ui.rounded(mx, my, mw, mh, 20.0, my3_surface());
+                ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.text(
                     Face::SemiBold,
@@ -3081,7 +3112,7 @@ impl Launcher {
                 let mh = (h - 32.0).min(340.0);
                 let mx = (w - mw) * 0.5;
                 let my = (h - mh) * 0.5;
-                ui.rounded(mx, my, mw, mh, 20.0, my3_surface());
+                ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.text_clipped(
                     Face::SemiBold,
@@ -3230,7 +3261,7 @@ impl Launcher {
         let mx = (w - mw) * 0.5;
         let my = (h - mh) * 0.5;
 
-        ui.rounded(mx, my, mw, mh, 22.0, my3_surface());
+        ui.rounded(mx, my, mw, mh, 22.0, my3_modal());
         ui.border(mx, my, mw, mh, 22.0, my3_border());
 
         // Modal Top Header (PFP + Title + Author/Downloads + Close Button)
@@ -3518,7 +3549,7 @@ impl Launcher {
             22.0,
             crate::ha_launcher::client::hud::rgba(0, 0, 0, 175),
         );
-        ui.rounded(mx, my, mw, mh, 22.0, my3_surface());
+        ui.rounded(mx, my, mw, mh, 22.0, my3_modal());
         ui.border(mx, my, mw, mh, 22.0, my3_accent());
 
         // Header icon & title

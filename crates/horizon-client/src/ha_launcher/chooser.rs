@@ -396,10 +396,10 @@ impl Chooser {
     }
     pub fn draw(&mut self, ui: &mut Ui, targets: &mut Vec<([f32; 4], Action)>, modal_anim: f32) {
         let (w, h) = (ui.w, ui.h);
-        let theme = crate::ha_launcher::client::ui_theme::active_theme();
+        let theme = crate::ha_launcher::ority_ui::glass_theme();
         let slide = (1.0 - modal_anim.clamp(0.0, 1.0)) * 16.0;
         targets.clear();
-        ui.draw_theme_background(0.0, 0.0, w, h, &theme);
+        crate::ha_launcher::ority_ui::draw_cached_backdrop(ui, w, h);
         ui.text(
             Face::SemiBold,
             24.0,
@@ -436,7 +436,7 @@ impl Chooser {
                 y,
                 w - 64.0,
                 74.0,
-                10.0,
+                16.0,
                 if *selected {
                     theme.surface_selected
                 } else {
@@ -448,7 +448,7 @@ impl Chooser {
                 y,
                 w - 64.0,
                 74.0,
-                10.0,
+                16.0,
                 if *selected { 1.6 } else { 1.0 },
                 if *selected {
                     theme.accent
