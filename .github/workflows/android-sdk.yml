@@ -24,6 +24,9 @@ on:
         default: false
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: OrityRust
 jobs:
   toy:
     runs-on: ubuntu-latest
@@ -42,7 +45,7 @@ jobs:
       - name: Build the toy with the std from source (has-thread-local)
         id: source
         continue-on-error: true
-        working-directory: tools/android_dylib_toy
+        working-directory: OrityRust/tools/android_dylib_toy
         run: |
           builtins=$(ls "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/*/lib/linux/libclang_rt.builtins-aarch64-android.a | tail -1)
           export RUSTC_BOOTSTRAP=1
@@ -57,7 +60,7 @@ jobs:
       - name: Build the toy with the toolchain's std
         id: prebuilt
         continue-on-error: true
-        working-directory: tools/android_dylib_toy
+        working-directory: OrityRust/tools/android_dylib_toy
         run: |
           rm -rf target
           export RUSTFLAGS="-C prefer-dynamic"
@@ -123,6 +126,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: android-dylib-arm64-v8a
+          workspaces: OrityRust
           save-if: ${{ github.ref == 'refs/heads/android-native-sdk' }}
       - name: Unpack the debug key
         env:
@@ -178,7 +182,7 @@ jobs:
         if: always()
         with:
           name: orityrust-preview-dylib-arm64-v8a
-          path: target/android/orityrust-*.apk
+          path: OrityRust/target/android/orityrust-*.apk
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

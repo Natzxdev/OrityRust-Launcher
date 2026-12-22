@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/logo_rust.png" alt="OrityRust Launcher" width="180">
+  <img src="OrityRust/brand/logo_rust.png" alt="OrityRust Launcher" width="180">
 </p>
 
 # OrityRust Launcher
@@ -25,7 +25,7 @@
 - **Resource packs and data packs**, including server resource packs.
 - **Servers.** Offline-mode servers (behind a proxy such as Velocity too), chat, boss bars, signs and workstation menus.
 - **Shader packs.** Iris and OptiFine packs such as Complementary, MakeUp, BSL, Photon and Bliss, translated on load, with an Auto profile and Shader Options. **OrityRust Visuals** ships with the app, made for phones.
-- **Mods.** Content mods (`.hmod`) and native mods compiled for your exact build (64-bit ARM). See [docs/mods.md](docs/mods.md).
+- **Mods.** Content mods (`.hmod`) and native mods compiled for your exact build (64-bit ARM). See [docs/mods.md](OrityRust/docs/mods.md).
 - **Diagnostics.** Local crash reports, Android exit history, optional CPU/GPU recordings and a diagnostic ZIP you can review before sharing.
 - **Ority look.** The *Ority Blue* theme (navy with a blue-to-cyan gradient) is the default, plus the other themes and a custom one.
 - **About page.** Settings > About: author, project link, releases, donation and licence.
@@ -33,7 +33,7 @@
 
 ## Requirements
 
-Android 8 or newer, a compatible graphics driver and about 2 GB of free space. See [Android architectures](docs/android-armv7.md) for ABI and GPU limits. Releases are built for ARM64, ARMv7, x86 and x86_64: install the one matching your device.
+Android 8 or newer, a compatible graphics driver and about 2 GB of free space. See [Android architectures](OrityRust/docs/android-armv7.md) for ABI and GPU limits. Releases are built for ARM64, ARMv7, x86 and x86_64: install the one matching your device.
 
 ## Download
 
@@ -47,7 +47,7 @@ OrityRust Launcher signs you in with its own Microsoft Entra application (device
 2. Set its Application (client) ID as `ORITY_ENTRA_CLIENT_ID` when building (or in the environment when running).
 3. Minecraft's services only accept applications Mojang has approved; request that through Mojang's official form.
 
-Saved Microsoft, Ely.by and offline profiles are managed from the account button, see [Android accounts](docs/android-accounts.md).
+Saved Microsoft, Ely.by and offline profiles are managed from the account button, see [Android accounts](OrityRust/docs/android-accounts.md).
 
 ## Build from source
 

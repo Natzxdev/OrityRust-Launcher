@@ -124,7 +124,7 @@ build=$cache/build-$abi
 mkdir -p "$build"
 rsync -r --checksum --delete --exclude /target/ --exclude "/$manifest" \
   --exclude /crates/horizon-android/plan-stub.rs --exclude /native-hooks.json "$work/stage/" "$build/"
-git -C "$source" show "HEAD:$manifest" > "$work/manifest"
+git -C "$source" show "HEAD:./$manifest" > "$work/manifest"
 cmp -s "$work/manifest" "$build/$manifest" || cp "$work/manifest" "$build/$manifest"
 
 rm -f "$build"/target/android/orityrust-*.apk

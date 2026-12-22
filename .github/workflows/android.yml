@@ -45,6 +45,9 @@ env:
 concurrency:
   group: android-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    working-directory: OrityRust
 jobs:
   apk:
     strategy:
@@ -83,6 +86,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: android-${{ matrix.abi }}
+          workspaces: OrityRust
           save-if: ${{ github.ref == 'refs/heads/android' || github.ref == 'refs/heads/main' }}
       - name: Unpack the release key
         if: env.RELEASE_BUILD == 'true'
@@ -153,7 +157,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: orityrust-apk-${{ matrix.abi }}
-          path: target/android/orityrust-*.apk
+          path: OrityRust/target/android/orityrust-*.apk
           if-no-files-found: error
           # A test build with the release key installs over a release: anyone may download a public
           # repository's artifacts, so it goes after a day.
@@ -163,19 +167,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: orityrust-symbols-${{ matrix.abi }}
-          path: target/android/lib*-symbols.so
+          path: OrityRust/target/android/lib*-symbols.so
           if-no-files-found: ignore
           retention-days: 90
       # With the cargo-horizon-mod and the Rust build_apk.py built the wasm std with (build_apk.py `wasm_std`).
       - name: Build the wasm probe mod
         if: inputs.wasm_probe && matrix.abi == 'arm64-v8a'
-        working-directory: packaging/android/wasm-probe
+        working-directory: OrityRust/packaging/android/wasm-probe
         run: ../../../target/debug/cargo-horizon-mod horizon-mod build --wasm
       - uses: actions/upload-artifact@v4
         if: inputs.wasm_probe && matrix.abi == 'arm64-v8a'
         with:
           name: starling-wasm-probe
-          path: packaging/android/wasm-probe/target/horizon-mod/*.hmod
+          path: OrityRust/packaging/android/wasm-probe/target/horizon-mod/*.hmod
           if-no-files-found: error
 
   release:
@@ -191,7 +195,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: orityrust-apk-*
-          path: target/android
+          path: OrityRust/target/android
           merge-multiple: true
       - name: Check all release APKs and build shared visuals
         run: |
