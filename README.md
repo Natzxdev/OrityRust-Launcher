@@ -5,7 +5,7 @@
 # OrityRust Launcher
 
 <!-- Copyright © 2026 Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) -->
-> Forked from [OrityRust](https://github.com/Natzxdev/OrityRust-Launcher).
+> Forked from [Starling](https://github.com/starling-client/starling).
 
 **OrityRust Launcher is the Rust edition of [Ority Launcher](https://github.com/Natzxdev/Ority-Launcher) (the Java one), by Natzxdev and the Ority team.** It is a lightweight, native port of Minecraft: Java Edition 26.3 to Android, with no JVM running the game: the game, its renderer and its launcher are written in Rust, with Vulkan graphics and touch controls you can edit.
 
@@ -68,7 +68,7 @@ OrityRust Launcher is built and maintained by Natzxdev and the Ority team only. 
 ## Credits
 
 - **Natzxdev** and the **Ority team**: OrityRust Launcher, its look and its launcher.
-- **[OrityRust](https://github.com/Natzxdev/OrityRust-Launcher)** by JuanLuci and Vasysik: the project this was forked from.
+- **[Starling](https://github.com/starling-client/starling)** by JuanLuci and Vasysik: the project this was forked from.
 - **[Horizon](https://github.com/ludovic111/horizon)** by Ludovic Marie: the Rust game engine underneath (MIT).
 - [Modrinth](https://modrinth.com) for the resource pack and shader catalog.
 - Third-party credits and licences: [Third-party notices](THIRD_PARTY_NOTICES.md).
@@ -80,16 +80,16 @@ OrityRust Launcher is free. If you like it, [a donation](https://sociabuzz.com/n
 ## Licence
 
 > Required Notice: Copyright (c) 2026 Natzxdev (https://github.com/Natzxdev) - OrityRust Launcher (https://github.com/Natzxdev/OrityRust-Launcher)  
-> Required Notice: Copyright The OrityRust contributors (https://github.com/Natzxdev/OrityRust-Launcher)
+> Required Notice: Copyright The Starling contributors (https://github.com/starling-client/starling)
 
-Copyright © 2026 Natzxdev (https://github.com/Natzxdev) and Ority team. A fork of OrityRust, under the [PolyForm Shield licence with the Starling Additional Terms](LICENSE). Code published before that change, Horizon's included, stays under its MIT licence. Files we changed carry a modification notice in their header; files we wrote ourselves are Copyright © Natzxdev and Ority team. This fork is open and free, has its own identity, icon, sign-in and update service, and is not an official OrityRust product.
+Copyright © 2026 Natzxdev (https://github.com/Natzxdev) and Ority team. A fork of Starling, under the [PolyForm Shield licence with the Starling Additional Terms](LICENSE). Code published before that change, Horizon's included, stays under its MIT licence. Files we changed carry a modification notice in their header; files we wrote ourselves are Copyright © Natzxdev and Ority team. This fork is open and free, has its own identity, icon, sign-in and update service, and is not an official Starling product.
 
 ### Forks and redistributions
 
 Any fork, redistribution, or derivative work based on OrityRust Launcher must:
 
 - Keep the two `Required Notice:` lines above intact, including the name **Natzxdev**, https://github.com/Natzxdev, and https://github.com/Natzxdev/OrityRust-Launcher.
-- State that it is based on OrityRust Launcher and OrityRust, with links to both repositories.
+- State that it is based on OrityRust Launcher and Starling, with links to both repositories.
 - Include a copy of or link to the [LICENSE](LICENSE) file and follow the Starling Additional Terms.
 
 Removing or altering the `Required Notice:` lines is a violation of the PolyForm Shield License 1.0.0 and terminates the violator's licence.

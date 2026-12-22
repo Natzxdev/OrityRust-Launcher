@@ -1,6 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-// Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 package com.Natzxdev.OrityRustLauncher;
 
@@ -211,6 +209,29 @@ public final class LauncherActivity extends Activity {
         }
 
         private Canvas canvas;
+        private android.graphics.Bitmap logo;
+        private boolean logoTried;
+
+        private android.graphics.Bitmap logoBitmap() {
+            if (!logoTried) {
+                logoTried = true;
+                try {
+                    String[] parts = {
+                        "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",
+                    };
+                    StringBuilder sb = new StringBuilder();
+                    for (String p : parts) {
+                        sb.append(p);
+                    }
+                    byte[] data = android.util.Base64.decode(sb.toString(), android.util.Base64.DEFAULT);
+                    logo = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length);
+                } catch (RuntimeException ignored) {
+                    logo = null;
+                }
+            }
+            return logo;
+        }
+
 
         @Override
         protected void onDraw(Canvas canvas) {
@@ -226,32 +247,19 @@ public final class LauncherActivity extends Activity {
             float cx = w * 0.5f;
             float cy = Math.max(110f, Math.min(h * 0.37f, h - 150f));
             float size = Math.max(64f, Math.min(h * 0.19f, 88f));
-            // The mark: a ring, a plate, two pillars and the tilted bridge between them.
-            float ring = size * 0.64f;
-            rounded((cx - ring) * u, (cy - ring) * u, ring * 2 * u, ring * 2 * u, ring * 0.36f * u,
-                    alpha(accent, 0.14f));
-            stroke((cx - ring) * u, (cy - ring) * u, ring * 2 * u, ring * 2 * u, ring * 0.36f * u,
-                    1.5f * u, alpha(accent, 0.38f));
-            float plateR = size * 0.46f;
-            rounded((cx - plateR) * u, (cy - plateR) * u, plateR * 2 * u, plateR * 2 * u,
-                    plateR * 0.32f * u, alpha(plate, 0.94f));
-            stroke((cx - plateR) * u, (cy - plateR) * u, plateR * 2 * u, plateR * 2 * u,
-                    plateR * 0.32f * u, 1.4f * u, alpha(plateBorder, 0.85f));
-            float barW = Math.max(size * 0.135f, 3f), barH = Math.max(size * 0.56f, 10f);
-            float offset = size * 0.185f;
-            rounded((cx - offset - barW / 2) * u, (cy - barH / 2) * u, barW * u, barH * u,
-                    barW / 2 * u, textColor);
-            rounded((cx + offset - barW / 2) * u, (cy - barH / 2) * u, barW * u, barH * u,
-                    barW / 2 * u, accent);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setStrokeWidth(Math.max(barW * 0.92f, 2.5f) * u);
-            paint.setColor(accent);
-            canvas.drawLine((cx - offset) * u, (cy + size * 0.065f) * u, (cx + offset) * u,
-                    (cy - size * 0.065f) * u, paint);
+            // The mark: OrityRust's cube logo.
+            android.graphics.Bitmap logoImage = logoBitmap();
+            if (logoImage != null) {
+                float lh = size * 1.9f * u;
+                float lw = lh * logoImage.getWidth() / logoImage.getHeight();
+                android.graphics.Paint logoPaint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+                canvas.drawBitmap(logoImage, null,
+                        new android.graphics.RectF(cx * u - lw / 2f, cy * u - lh / 2f, cx * u + lw / 2f, cy * u + lh / 2f),
+                        logoPaint);
+            }
 
             float titleY = cy + size * 0.68f;
-            text("STARLING", cx * u, titleY * u, 24f * u,
+            text("ORITYRUST", cx * u, titleY * u, 24f * u,
                     Typeface.create("sans-serif-medium", Typeface.BOLD), textColor);
             float subY = titleY + 32f;
             text("RUST EDITION  •  ANDROID LAUNCHER", cx * u, subY * u, 11.5f * u,

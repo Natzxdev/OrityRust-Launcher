@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-# Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-# Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-# Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+# Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 # Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 """The crates a pull request's `cargo test` must cover, for GITHUB_OUTPUT.
 

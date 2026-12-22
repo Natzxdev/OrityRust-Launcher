@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! The launcher's glass look ("Glass" in `docs/design-system.md`), from Anthony S.'s mockup
 //! (horizon-site `app/launcher/launcher.css` and `components/launcher/launcher-ui.tsx`): frosted
 //! plates over the pixel sunset, white text at a few opacities, one accent. Geist sets the text,
@@ -7,13 +9,13 @@
 //! player's own accent comes out as it does on the website.
 
 /// The mockup's defaults: accent, how much white the plates take, and their blur in px.
-pub const ACCENT: u32 = 0x6b4bff;
+pub const ACCENT: u32 = 0x2dc8f4;
 pub const TINT: f32 = 0.06;
 pub const BLUR: f32 = 24.;
 /// Behind the scene before it is drawn.
-pub const PAGE: u32 = 0x0a0919;
+pub const PAGE: u32 = 0x070d1e;
 /// The dark text on a light accent, and on the white buttons.
-pub const ON_LIGHT: u32 = 0x100a1f;
+pub const ON_LIGHT: u32 = 0x001f3b;
 /// A running game or server, and a ready instance.
 pub const LIVE: u32 = 0x4ade80;
 /// Busy (pulsing) and partly-working states.

@@ -1,6 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-// Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 // Adapted from Horizon Android 0.7.8 (tag v0.7.8, crates/horizon-client/src/android_main.rs and
 // android/), written by Vasysik and the Horizon Android contributors (MIT). Copyright (c) 2026
@@ -376,7 +374,7 @@ pub fn game_started(folder: &Path, home: &Path) {
     }
     let _ = home;
     // The theme and its motion came with Config::load.
-    client::ui_theme::set_ui_scale_percent(config.ui_scale_percent);
+    client::ui_theme::set_ui_scale_percent(crate::ha_launcher::ority_ui::scale_for(config.ui_scale_percent));
 }
 
 /// `OrityRustActivity.nativeDocumentResult`: the file the launcher's picker chose (android_lib.rs).

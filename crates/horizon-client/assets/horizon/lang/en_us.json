@@ -1348,7 +1348,7 @@
   "starling.stick_prompt.dont_ask": "Don't ask again",
   "Sets distance, particles, shadows, sky and fog; changing one makes it Custom.": "Sets distance, particles, shadows, sky and fog; changing one makes it Custom.",
   "Full Stats": "Full Stats",
-  "starling.credits.founders": "OrityRust Launcher by Natzxdev, a fork of OrityRust by JuanLuci and Vasysik",
+  "starling.credits.founders": "OrityRust Launcher by Natzxdev, a fork of Starling by JuanLuci and Vasysik",
   "starling.credits.horizon": "Built on Horizon by Ludovic Marie and the Horizon contributors, MIT License",
   "starling.diagnostics.title": "Diagnostics",
   "starling.diagnostics.notice": "Reports stay on this device. Review before sharing.",

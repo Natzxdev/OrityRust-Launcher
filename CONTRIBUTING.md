@@ -8,6 +8,6 @@ Thank you for taking the time to look at it. We are **not accepting outside cont
 
 What you can do:
 
-- Use, study and fork the code within the terms of the [licence](LICENSE). A fork has to say it is based on OrityRust and keep its own name, icon and services.
+- Use, study and fork the code within the terms of the [licence](LICENSE). A fork has to say it is based on Starling and keep its own name, icon and services.
 - Open an issue to report a bug or share feedback. We read what we can, but we can't promise a reply or a fix.
 - Support the project with [a donation](https://sociabuzz.com/natzxdev/tribe).

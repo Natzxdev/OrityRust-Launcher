@@ -1,6 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-// Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 use super::*;
 use crate::ha_launcher::ority_ui::{accent_gradient, gradient_rounded};
@@ -31,11 +29,11 @@ fn my3_bg() -> u32 {
 }
 #[inline]
 fn my3_surface() -> u32 {
-    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface, 0.46)
+    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface, crate::ha_launcher::ority_ui::alpha(0.46))
 }
 #[inline]
 fn my3_card_bg() -> u32 {
-    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface_dim, 0.40)
+    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface_dim, crate::ha_launcher::ority_ui::alpha(0.40))
 }
 #[inline]
 fn my3_card_border() -> u32 {
@@ -43,7 +41,7 @@ fn my3_card_border() -> u32 {
 }
 #[inline]
 fn my3_surface_high() -> u32 {
-    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface_bright, 0.62)
+    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface_bright, crate::ha_launcher::ority_ui::alpha(0.62))
 }
 #[inline]
 fn my3_border() -> u32 {
@@ -240,6 +238,8 @@ impl AnimState {
 pub(super) enum Action {
     OpenUrl(&'static str),
     HomeTab(usize),
+    ToggleGlass,
+    NextWallpaper,
     Page(Page),
     SettingsCat(SettingsCategory),
     Play,
@@ -1158,7 +1158,15 @@ impl Launcher {
         let active_th = crate::ha_launcher::client::ui_theme::active_theme();
         {
             let backdrop_home = self.catalog.config.game_home(&self.home);
-            crate::ha_launcher::ority_ui::draw_backdrop(&mut ui, w, h, &active_th, &backdrop_home);
+            crate::ha_launcher::ority_ui::set_glass(!self.catalog.config.solid_surfaces);
+            crate::ha_launcher::ority_ui::draw_backdrop(
+                &mut ui,
+                w,
+                h,
+                &active_th,
+                &backdrop_home,
+                &self.catalog.config.wallpaper,
+            );
             crate::ha_launcher::ority_ui::ensure_tops();
         }
 
@@ -4221,7 +4229,7 @@ impl Launcher {
             }
             SettingsCategory::Launcher => {
                 let c = &self.catalog.config;
-                let count = 13;
+                let count = 15;
                 let extra_ime = if ime_top_dp.is_some() { 180.0 } else { 0.0 };
                 let max_scroll =
                     (count as f32 * step_y + extra_ime - (list_bottom - list_top)).max(0.0);
@@ -4258,7 +4266,12 @@ impl Launcher {
                 };
                 let game_anim_off = c.disable_game_animations || touch_cfg.disable_game_animations;
 
-                let rows: [(&str, &str, SettingControl<'_>); 13] = [
+                let wallpaper_label = if c.wallpaper.is_empty() {
+                    "Default ›".to_owned()
+                } else {
+                    format!("{} ›", c.wallpaper)
+                };
+                let rows: [(&str, &str, SettingControl<'_>); 15] = [
                     (
                         "APPEARANCE, DPI SCALING & MOTION",
                         "Material 3 Expressive theme studio, adaptive phone DPI scaling & animation toggles",
@@ -4336,6 +4349,16 @@ impl Launcher {
                         "Open game & world folders",
                         "Manage saves, resource packs and mods in Android Files",
                         SettingControl::Button("Open Files", Action::GameFiles, false),
+                    ),
+                    (
+                        "Liquid glass",
+                        "Translucent glass panels over your wallpaper; off makes them solid",
+                        SettingControl::Toggle(!c.solid_surfaces, Action::ToggleGlass),
+                    ),
+                    (
+                        "Wallpaper",
+                        "Cycle through the pictures in the wallpapers folder; after the last one, the default",
+                        SettingControl::Button(&wallpaper_label, Action::NextWallpaper, false),
                     ),
                 ];
 
@@ -5526,51 +5549,8 @@ impl Launcher {
                     ("Project link", "Source code on GitHub", SettingControl::Button("Project link", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"), false)),
                     ("NatzxDev", "Author of OrityRust Launcher", SettingControl::SectionHeader("Author", Icon::Gear)),
                     ("Donate", "Free to use. Donations help keep it updated", SettingControl::Button("Donate", Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"), true)),
-                    ("Based on OrityRust", "Unofficial fork of the OrityRust project", SettingControl::Button("OrityRust", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"), false)),
-                    ("Not affiliated", "Not a product of Mojang, Microsoft or the OrityRust team", SettingControl::SectionHeader("Info", Icon::Gear)),
-                    ("Licence", "PolyForm Shield 1.0.0 with the Starling Additional Terms", SettingControl::Button("View licence", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE"), false)),
-                ];
-                ui.set_clip(Some([
-                    content_x - 2.0,
-                    list_top,
-                    content_w + 4.0,
-                    (list_bottom - list_top).max(1.0),
-                ]));
-                for (i, (title, sub, ctrl)) in rows.into_iter().enumerate() {
-                    let y = list_top + i as f32 * step_y - self.catalog.scroll;
-                    if y + card_h < list_top || y > list_bottom {
-                        continue;
-                    }
-                    draw_setting_card(
-                        ui,
-                        &mut self.targets,
-                        &mut self.list_targets,
-                        content_x,
-                        y,
-                        content_w,
-                        card_h,
-                        title,
-                        sub,
-                        ctrl,
-                    );
-                }
-                ui.set_clip(None);
-            }
-            SettingsCategory::About => {
-                let count = 8;
-                let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
-                self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
-                self.list_view = Some([list_top, list_bottom, max_scroll]);
-                let about_badge = format!("v{}", self.app_version.trim_start_matches('v'));
-                let about_sub = format!("Launcher version {} · Made by NatzxDev", about_badge);
-                let rows: [(&str, &str, SettingControl<'_>); 8] = [
-                    ("OrityRust Launcher", &about_sub, SettingControl::SectionHeader(&about_badge, Icon::Gear)),
-                    ("Check for updates", "Open the latest releases on GitHub", SettingControl::Button("Check for updates", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/releases"), true)),
-                    ("Project link", "Source code on GitHub", SettingControl::Button("Project link", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"), false)),
-                    ("NatzxDev", "Author of OrityRust Launcher", SettingControl::SectionHeader("Author", Icon::Gear)),
-                    ("Donate", "Free to use. Donations help keep it updated", SettingControl::Button("Donate", Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"), true)),
-                    ("Based on OrityRust", "Unofficial fork of the OrityRust project", SettingControl::Button("OrityRust", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"), false)),
-                    ("Not affiliated", "Not a product of Mojang, Microsoft or the OrityRust team", SettingControl::SectionHeader("Info", Icon::Gear)),
+                    ("Based on Starling", "Unofficial fork of the Starling project", SettingControl::Button("Starling", Action::OpenUrl("https://github.com/starling-client/starling"), false)),
+                    ("Not affiliated", "Not a product of Mojang, Microsoft or the Starling team", SettingControl::SectionHeader("Info", Icon::Gear)),
                     ("Licence", "PolyForm Shield 1.0.0 with the Starling Additional Terms", SettingControl::Button("View licence", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE"), false)),
                 ];
                 ui.set_clip(Some([
@@ -6369,8 +6349,30 @@ impl Launcher {
                 crate::ha_launcher::platform::open_url(url);
             }
             Some(Action::HomeTab(i)) => crate::ha_launcher::ority_ui::set_tab(i),
-            Some(Action::OpenUrl(url)) => {
-                crate::ha_launcher::platform::open_url(url);
+            Some(Action::ToggleGlass) => {
+                self.catalog.config.solid_surfaces = !self.catalog.config.solid_surfaces;
+                self.catalog.config.save(&self.home)?;
+                self.catalog.status = if self.catalog.config.solid_surfaces {
+                    "Liquid glass off: panels are solid."
+                } else {
+                    "Liquid glass on."
+                }
+                .into();
+            }
+            Some(Action::NextWallpaper) => {
+                let game_home = self.catalog.config.game_home(&self.home);
+                let next = crate::ha_launcher::ority_ui::next_wallpaper(
+                    &game_home,
+                    &self.catalog.config.wallpaper,
+                );
+                self.catalog.config.wallpaper = next;
+                self.catalog.config.save(&self.home)?;
+                self.catalog.status = if self.catalog.config.wallpaper.is_empty() {
+                    "Wallpaper: default. Put pictures in the wallpapers folder to cycle through them."
+                } else {
+                    "Wallpaper changed."
+                }
+                .into();
             }
             Some(Action::LoginLink) => self.login.open_link(),
             Some(Action::Page(page)) => {

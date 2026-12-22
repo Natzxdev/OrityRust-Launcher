@@ -1,6 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-// Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 // Adapted from Horizon Android at fa548eb7abe91c194d3780e4580b9746323cd606 (MIT).
 // Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
@@ -1953,6 +1951,38 @@ impl<'a> Ui<'a> {
         }
     }
 
+    #[cfg(target_os = "android")]
+    /// OrityRust's cube logo, `size` tall, centred on `(cx, cy)`. False if it could not be drawn.
+    pub fn orityrust_logo(&mut self, cx: f32, cy: f32, size: f32) -> bool {
+        thread_local! {
+            static CUBE: std::cell::RefCell<Option<Option<(u32, u32, Vec<u8>)>>> =
+                const { std::cell::RefCell::new(None) };
+        }
+        static CUBE_PNG: &[u8] = include_bytes!("../assets/orityrust/logo_cube.png");
+        CUBE.with(|cell| {
+            let mut cell = cell.borrow_mut();
+            if cell.is_none() {
+                *cell = Some(image::load_from_memory(CUBE_PNG).ok().map(|img| {
+                    let img = img.to_rgba8();
+                    (img.width(), img.height(), img.into_raw())
+                }));
+            }
+            match cell.as_ref().and_then(|o| o.as_ref()) {
+                Some((iw, ih, px)) => {
+                    let dh = size;
+                    let dw = size * *iw as f32 / *ih as f32;
+                    self.image("orityrust-logo-cube", *iw, *ih, px, cx - dw * 0.5, cy - dh * 0.5, dw, dh)
+                }
+                None => false,
+            }
+        })
+    }
+
+    #[cfg(not(target_os = "android"))]
+    pub fn orityrust_logo(&mut self, _cx: f32, _cy: f32, _size: f32) -> bool {
+        false
+    }
+
     /// Renders a clean, modern, minimal animated Horizon intro screen centered on the
     /// procedural Horizon `H` logo with real initialization progress and smooth cross-dissolve.
     pub fn draw_horizon_intro(&mut self, elapsed: f32, loading_progress: f32, status_text: &str) {
@@ -1978,7 +2008,15 @@ impl<'a> Ui<'a> {
         let cx = w * 0.5;
         let cy = (h * 0.37).clamp(110.0, h - 150.0);
         let mark_size = (h * 0.19).clamp(64.0, 88.0);
-        self.draw_animated_horizon_mark(cx, cy, mark_size, elapsed, dissolve);
+        if !self.orityrust_logo(cx, cy, mark_size * 1.7) {
+            self.icon(
+                Icon::HorizonLogo,
+                cx - mark_size * 0.5,
+                cy - mark_size * 0.5,
+                mark_size,
+                color::with_alpha(active_theme().text_primary, dissolve),
+            );
+        }
 
         let title_t =
             motion::ease_out_cubic(((elapsed - 0.18).max(0.0) / 0.42).clamp(0.0, 1.0)) * dissolve;
@@ -1991,7 +2029,7 @@ impl<'a> Ui<'a> {
                 cx,
                 title_y,
                 color::with_alpha(theme.text_primary, title_t),
-                "STARLING",
+                "ORITYRUST",
             );
             let sub_y = title_y + 32.0;
             self.text_centered(
@@ -2239,8 +2277,6 @@ impl ThemePreset {
     pub fn label(self) -> &'static str {
         match self {
             Self::OrityBlue => "Ority Blue",
-            Self::OrityBlue => "Ority Blue",
-            Self::OrityBlue => "Ority Blue",
             Self::ObsidianViolet => "Obsidian Violet",
             Self::CyberCyan => "Cyber Cyan",
             Self::EmeraldForest => "Emerald Forest",
@@ -2254,8 +2290,6 @@ impl ThemePreset {
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::OrityBlue => "Dark navy with a blue-to-cyan gradient",
-            Self::OrityBlue => "Dark navy with a blue-to-cyan gradient",
             Self::OrityBlue => "Dark navy with a blue-to-cyan gradient",
             Self::ObsidianViolet => "Signature Horizon dark violet",
             Self::CyberCyan => "Deep slate with electric cyan",

@@ -1,6 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
-// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
-// Copyright (c) 2026 Natzxdev and Ority team. Modifications to OrityRust (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Mobile launcher state. Browser operations reuse the desktop backend unchanged.
 use crate::ha_launcher::browser::{self, Kind, Project, Query, Source, installed::Installed};
@@ -127,6 +125,8 @@ pub struct Config {
     pub experimental_leaf_culling: bool,
     #[serde(default)]
     pub disable_launcher_animations: bool,
+    pub solid_surfaces: bool,
+    pub wallpaper: String,
     #[serde(default)]
     pub disable_game_animations: bool,
     #[serde(default)]
@@ -478,8 +478,6 @@ impl SettingsCategory {
             Self::Experimental => "Experimental Stuff",
             Self::Diagnostics => "Diagnostics & Logs",
             Self::Account => "Account",
-            Self::About => "About",
-            Self::About => "About",
             Self::About => "About",
         }
     }
