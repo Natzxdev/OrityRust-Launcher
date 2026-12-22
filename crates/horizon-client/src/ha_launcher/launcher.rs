@@ -382,13 +382,16 @@ impl Launcher {
             && self.catalog.settings_category
                 != crate::ha_launcher::catalog::SettingsCategory::Overview
         {
-            self.catalog.settings_category = if self.catalog.settings_category
+            if self.catalog.settings_category
                 == crate::ha_launcher::catalog::SettingsCategory::Theme
             {
-                crate::ha_launcher::catalog::SettingsCategory::Launcher
+                self.catalog.settings_category =
+                    crate::ha_launcher::catalog::SettingsCategory::Launcher;
             } else {
-                crate::ha_launcher::catalog::SettingsCategory::Overview
-            };
+                self.catalog.settings_category =
+                    crate::ha_launcher::catalog::SettingsCategory::Overview;
+                self.catalog.page = Page::Play;
+            }
             self.catalog.scroll = 0.0;
             self.anim.trigger_page_transition();
         } else if self.catalog.editing.take().is_none() {
@@ -713,7 +716,7 @@ impl ApplicationHandler for Launcher {
         {
             16
         } else {
-            33
+            100
         };
         events.set_control_flow(ControlFlow::WaitUntil(
             Instant::now() + Duration::from_millis(frame_ms),

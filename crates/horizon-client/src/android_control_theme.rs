@@ -143,6 +143,8 @@ pub enum Icon {
     FileText,
     Trash,
     Share,
+    Download,
+    Info,
 }
 
 struct Fonts {
@@ -268,6 +270,18 @@ fn segs_hit(u: f32, v: f32, segs: &[(f32, f32, f32, f32)], t: f32) -> bool {
 
 fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
     match icon {
+        Icon::Download => {
+            seg_dist(u, v, 0.50, 0.12, 0.50, 0.64) <= 0.05
+                || seg_dist(u, v, 0.28, 0.43, 0.50, 0.65) <= 0.05
+                || seg_dist(u, v, 0.72, 0.43, 0.50, 0.65) <= 0.05
+                || seg_dist(u, v, 0.18, 0.86, 0.82, 0.86) <= 0.05
+        }
+        Icon::Info => {
+            let d = ((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5)).sqrt();
+            (d - 0.42).abs() <= 0.05
+                || seg_dist(u, v, 0.50, 0.46, 0.50, 0.70) <= 0.055
+                || seg_dist(u, v, 0.50, 0.31, 0.50, 0.31) <= 0.065
+        }
         Icon::HorizonLogo => LOGO_POLYS.iter().any(|poly| point_in_poly(u, v, poly)),
         Icon::NavHome => segs_hit(
             u,
