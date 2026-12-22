@@ -280,3 +280,7 @@ path = "../horizon-client/tests/wide_states.rs"
 [[example]]
 name = "chunk_encoding_bench"
 path = "../horizon-client/examples/chunk_encoding_bench.rs"
+
+# OrityRust cube logo (android_control_theme.rs).
+[target.'cfg(target_os = "android")'.dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
