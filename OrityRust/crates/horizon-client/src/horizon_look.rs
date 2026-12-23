@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Horizon's look, given to the engine's extension points at startup (docs/layers.md): the
 //! windows' icon and the colours, sizes and fonts of the menus vanilla doesn't have
 //! (`docs/design-system.md`).
@@ -20,7 +22,7 @@ pub(crate) fn give() {
             accent: blocks.accent,
             face: blocks.face,
             // The face's hover, lighter than `face`: the settings screen's own shade.
-            face_hover: 0x6a50e6,
+            face_hover: 0x1a8ce8,
             success: blocks.success,
             warn: blocks.warn,
             danger: blocks.danger,

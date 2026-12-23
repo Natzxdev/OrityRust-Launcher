@@ -1415,8 +1415,9 @@ impl HudAtlas {
     /// transparent black. Nothing from a pack: the boot screen draws with
     /// the theme's bundled faces, so the font here has no sheets to read.
     pub fn boot() -> Self {
-        let (width, height) = (1024, 1024);
-        let text_rows = 512;
+        // Room for the launcher's wallpaper (768x432) and its frosted copy beside the glyphs.
+        let (width, height) = (2048, 2048);
+        let text_rows = 1024;
         let glyph_top = text_rows + 4;
         let mut pixels = vec![0u8; (width * height * 4) as usize];
         // The white sprite the fills and the font's underline pass sample.

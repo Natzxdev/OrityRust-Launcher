@@ -549,6 +549,95 @@ fn tr(key: &str) -> String {
     horizon_client::lang::get(&format!("starling.account.{key}"))
 }
 
+/// `text` in Indonesian when the phone is set to it; anything not listed stays as it is.
+fn local(text: &str) -> String {
+    #[cfg(target_os = "android")]
+    if super::files_offer::indonesian() {
+        let whole = match text {
+            "Set up OrityRust" => "Siapkan OrityRust",
+            "Are you sure?" => "Yakin?",
+            "You will not be able to play on most servers! We highly recommend signing in with Microsoft." => {
+                "Kamu tidak akan bisa main di kebanyakan server! Sangat disarankan masuk dengan Microsoft."
+            }
+            "Sign in with Microsoft" => "Masuk dengan Microsoft",
+            "Checking game files" => "Memeriksa file game",
+            "Checking the version and asset list." => "Memeriksa versi dan daftar aset.",
+            "Downloading the game" => "Mengunduh game",
+            "From Mojang's servers, checked file by file." => {
+                "Dari server Mojang, diperiksa per file."
+            }
+            "Downloading Java" => "Mengunduh Java",
+            "Java is needed to prepare the game files on this device." => {
+                "Java diperlukan untuk menyiapkan file game di perangkat ini."
+            }
+            "Preparing the game" => "Menyiapkan game",
+            "Unpacking Java." => "Mengekstrak Java.",
+            "This takes a few minutes. Keep OrityRust open." => {
+                "Butuh beberapa menit. Biarkan OrityRust tetap terbuka."
+            }
+            "OrityRust is ready" => "OrityRust siap",
+            "Starting OrityRust" => "Memulai OrityRust",
+            "The game files are ready." => "File game sudah siap.",
+            "Something went wrong" => "Terjadi kesalahan",
+            "Go fishing" => "Mancing dulu",
+            "Settings" => "Pengaturan",
+            "Try again" => "Coba lagi",
+            "Next" => "Lanjut",
+            "Back" => "Kembali",
+            "Cancel" => "Batal",
+            "Open link" => "Buka tautan",
+            "Copy code" => "Salin kode",
+            "Game" => "Game",
+            "Launcher" => "Launcher",
+            "Play offline" => "Main offline",
+            "Log in to Ely.by" => "Masuk ke Ely.by",
+            "Files from a computer" => "File dari komputer",
+            "Bring them over" => "Pindahkan",
+            "Pick the folder again" => "Pilih folder lagi",
+            "Not now" => "Nanti saja",
+            "Later" => "Nanti",
+            "Set up" => "Siapkan",
+            "Restart" => "Mulai ulang",
+            "Open again" => "Buka lagi",
+            "Keep your files where you can reach them" => "Simpan file di tempat yang mudah dibuka",
+            "Allow access to files" => "Izinkan akses file",
+            "Ready" => "Siap",
+            "Sign in with Microsoft or Ely.by, or choose an offline profile. OrityRust downloads the original files from Mojang and prepares them on this phone (about 1.5 GB)." => {
+                "Masuk dengan Microsoft atau Ely.by, atau pilih profil offline. OrityRust mengunduh file asli dari Mojang dan menyiapkannya di HP ini (sekitar 1,5 GB)."
+            }
+            "Waiting for you to finish in the browser. OrityRust checks automatically." => {
+                "Menunggu kamu selesai di browser. OrityRust memeriksa otomatis."
+            }
+            "Sign-in complete. Preparing the game files…" => {
+                "Berhasil masuk. Menyiapkan file game…"
+            }
+            "Signing in to Ely.by" => "Masuk ke Ely.by",
+            "Restoring the selected profile…" => "Memulihkan profil terpilih…",
+            "Requesting a Microsoft sign-in code…" => "Meminta kode masuk Microsoft…",
+            _ => "",
+        };
+        if !whole.is_empty() {
+            return whole.to_owned();
+        }
+        // Download progress lines carry numbers: translate their words.
+        return text
+            .replace(" of ", " dari ")
+            .replace(" files", " file")
+            .replace(" elapsed", " berjalan")
+            .replace(" left", " lagi")
+            .replace(" avg", " rata-rata");
+    }
+    text.to_owned()
+}
+
+/// The main button's gradient (Android's; elsewhere a flat accent).
+fn gradient_pill(ui: &mut Ui, rect: [f32; 4], radius: f32) {
+    #[cfg(target_os = "android")]
+    super::files_offer::gradient_pill(ui, rect, radius);
+    #[cfg(not(target_os = "android"))]
+    ui.rounded(rect[0], rect[1], rect[2], rect[3], radius, color::ACCENT);
+}
+
 /// Words of `text` in lines no wider than `max` dp; a word wider than that (a path) is cut where
 /// it reaches the edge.
 fn wrap(ui: &Ui<'_>, size: f32, text: &str, max: f32) -> Vec<String> {
@@ -680,6 +769,10 @@ impl Loading {
         };
         let step = step(&self.setup, failure);
         let (title, body, note) = texts(&step);
+        let title = local(title);
+        let title = title.as_str();
+        let body = local(&body);
+        let note = note.map(|n| local(&n));
         let mut ui = Ui::new(atlas, batch, (-1.0, -1.0));
         let (w, h) = (ui.w, ui.h);
         if let Some(form) = &self.setup.form {
@@ -719,6 +812,9 @@ impl Loading {
             Vec::new()
         } else {
             buttons(&step)
+                .into_iter()
+                .map(|(text, action)| (local(&text), action))
+                .collect()
         };
         // Wider for three buttons, so "Sign in with Microsoft" fits in a third.
         let three = actions.len() >= 3;
@@ -832,7 +928,11 @@ impl Loading {
                 } else {
                     (color::raised(), color::text())
                 };
-                ui.rounded(rect[0], rect[1], rect[2], rect[3], 10.0, fill);
+                if primary {
+                    gradient_pill(&mut ui, rect, 20.0);
+                } else {
+                    ui.rounded(rect[0], rect[1], rect[2], rect[3], 20.0, fill);
+                }
                 ui.text_centered(
                     Face::Semibold,
                     15.0,

@@ -117,7 +117,7 @@ fn card_texts(card: Card) -> [&'static str; 4] {
 }
 
 /// True when the phone's language is Indonesian (Android reports "in" or "id").
-fn indonesian() -> bool {
+pub(super) fn indonesian() -> bool {
     matches!(
         crate::android::android_app().config().language().as_deref(),
         Some("in" | "id")
@@ -161,6 +161,24 @@ fn card_texts_id(card: Card) -> [&'static str; 4] {
             "Selesai",
             "Pilih folder lagi",
         ],
+    }
+}
+
+/// The main button: the launcher's blue fading to its light tint.
+pub(super) fn gradient_pill(ui: &mut Ui, rect: [f32; 4], radius: f32) {
+    let [x, y, w, h] = rect;
+    let r = radius.min(h * 0.5).min(w * 0.25);
+    let at = |t: f32| {
+        let mix = |a: f32, b: f32| (a + (b - a) * t) as u32;
+        color::hex(mix(0.0, 158.0) << 16 | mix(174.0, 222.0) << 8 | 255, 255)
+    };
+    ui.rounded(x, y, r * 2.0, h, r, at(0.0));
+    ui.rounded(x + w - r * 2.0, y, r * 2.0, h, r, at(1.0));
+    let steps = 16;
+    let strip = (w - 2.0 * r) / steps as f32;
+    for i in 0..steps {
+        let t = (i as f32 + 0.5) / steps as f32;
+        ui.fill(x + r + i as f32 * strip, y, strip + 0.5, h, at(t));
     }
 }
 
@@ -279,7 +297,11 @@ impl Game<'_> {
             (primary_rect, primary, color::ACCENT, color::ON_ACCENT),
             (other_rect, other, color::bg(), color::text()),
         ] {
-            ui.rounded(rect[0], rect[1], rect[2], rect[3], 23.0, fill);
+            if fill == color::ACCENT {
+                gradient_pill(&mut ui, rect, 23.0);
+            } else {
+                ui.rounded(rect[0], rect[1], rect[2], rect[3], 23.0, fill);
+            }
             ui.text_centered(
                 Face::Semibold,
                 15.0,

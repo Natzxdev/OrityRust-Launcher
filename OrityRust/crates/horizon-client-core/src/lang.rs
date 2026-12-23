@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Languages (ClientLanguage / LanguageManager): `lang/<code>.json` from the
 //! resource root and enabled packs layered over `en_us`, the language list
 //! from `pack.mcmeta` `language` sections, and a process-wide current
@@ -757,10 +759,30 @@ pub fn code() -> String {
 pub fn get(key: &str) -> String {
     current()
         .and_then(|l| l.get(key).map(str::to_owned))
+        .or_else(|| builtin(key))
         .unwrap_or_else(|| {
             missed(key);
             key.to_owned()
         })
+}
+/// The bundled English text of one of the launcher's own keys, for screens drawn before any
+/// language is loaded (first-start setup).
+fn builtin(key: &str) -> Option<String> {
+    static ENGLISH: std::sync::OnceLock<HashMap<String, String>> = std::sync::OnceLock::new();
+    if !key.starts_with("starling.") {
+        return None;
+    }
+    ENGLISH
+        .get_or_init(|| {
+            let mut map = HashMap::new();
+            read_lang_file(
+                include_str!("../../horizon-client/assets/horizon/lang/en_us.json").as_bytes(),
+                &mut map,
+            );
+            map
+        })
+        .get(key)
+        .cloned()
 }
 /// The translation, or `fallback` when the key is missing.
 pub fn get_or(key: &str, fallback: &str) -> String {

@@ -1,13 +1,13 @@
 // Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 use super::*;
-use crate::ha_launcher::ority_ui::{accent_gradient, gradient_rounded};
 use crate::ha_launcher::catalog::SettingsCategory;
 use crate::ha_launcher::client::{
     android_display::DisplayOption,
     osk::Output,
     ui_theme::{Icon, color},
 };
+use crate::ha_launcher::ority_ui::{accent_gradient, gradient_rounded};
 #[path = "display_settings.rs"]
 mod display_settings;
 use crate::ha_launcher::game::Renderer;
@@ -29,23 +29,23 @@ fn my3_bg() -> u32 {
 }
 #[inline]
 fn my3_surface() -> u32 {
-    color::hex(0x1A202C, (crate::ha_launcher::ority_ui::alpha(0.40) * 255.0) as u8)
+    crate::ha_launcher::ority_ui::pane(0x0E1A30, 0.42)
 }
 #[inline]
 fn my3_card_bg() -> u32 {
-    color::hex(0x141A26, (crate::ha_launcher::ority_ui::alpha(0.36) * 255.0) as u8)
+    crate::ha_launcher::ority_ui::pane(0x12203A, 0.34)
 }
 #[inline]
 fn my3_card_border() -> u32 {
-    color::hex(0xFFFFFF, 64)
+    color::hex(0xD8ECFF, 90)
 }
 #[inline]
 fn my3_surface_high() -> u32 {
-    color::hex(0x2A3242, (crate::ha_launcher::ority_ui::alpha(0.52) * 255.0) as u8)
+    crate::ha_launcher::ority_ui::pane(0x8FC4FF, 0.20)
 }
 #[inline]
 fn my3_border() -> u32 {
-    color::hex(0xFFFFFF, 64)
+    color::hex(0xD8ECFF, 90)
 }
 /// Popups sit over other text, so they stay nearly opaque.
 #[inline]
@@ -70,7 +70,10 @@ fn my3_on_accent() -> u32 {
 }
 #[inline]
 fn my3_track() -> u32 {
-    color::with_alpha(crate::ha_launcher::client::ui_theme::active_theme().surface_dim, 0.70)
+    color::with_alpha(
+        crate::ha_launcher::client::ui_theme::active_theme().surface_dim,
+        0.70,
+    )
 }
 #[inline]
 fn my3_pause_bg() -> u32 {
@@ -528,7 +531,14 @@ fn toggle(
     if on {
         let (g0, g1) = accent_gradient();
         gradient_rounded(ui, tx, ty, 52.0, 28.0, 14.0, g0, g1);
-        ui.rounded(tx + 27.0, ty + 3.0, 22.0, 22.0, 11.0, color::hex(0xFFFFFF, 255));
+        ui.rounded(
+            tx + 27.0,
+            ty + 3.0,
+            22.0,
+            22.0,
+            11.0,
+            color::hex(0xFFFFFF, 255),
+        );
         ui.icon(Icon::Check, tx + 31.0, ty + 7.0, 14.0, my3_on_accent());
     } else {
         ui.rounded(tx, ty, 52.0, 28.0, 14.0, my3_track());
@@ -1149,6 +1159,7 @@ impl Launcher {
                 &active_th,
                 &backdrop_home,
                 &self.catalog.config.wallpaper,
+                self.catalog.page != Page::Play,
             );
         }
 
@@ -1219,7 +1230,13 @@ impl Launcher {
             ui.avatar_head_2d(pill_x + 6.0, 11.0, 30.0, &account_name);
             let name = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 70.0);
             ui.text(Face::Medium, 13.0, pill_x + 46.0, 16.0, my3_text(), &name);
-            ui.icon(Icon::ChevronDown, pill_x + pill_w - 22.0, 20.0, 12.0, my3_muted());
+            ui.icon(
+                Icon::ChevronDown,
+                pill_x + pill_w - 22.0,
+                20.0,
+                12.0,
+                my3_muted(),
+            );
             self.targets
                 .push(([pill_x, 6.0, pill_w, 40.0], Action::Account));
         } else {
@@ -1401,8 +1418,22 @@ impl Launcher {
                 ui.border(card_x, card_y, card_w, card_h, 22.0, my3_border());
                 let left = card_x + 20.0;
                 let inner = card_w - 40.0;
-                ui.text(Face::Medium, 11.0, left, card_y + 18.0, my3_accent(), "ACTIVE INSTANCE");
-                ui.text(Face::SemiBold, 30.0, left, card_y + 34.0, my3_text(), "Minecraft 26.3");
+                ui.text(
+                    Face::Medium,
+                    11.0,
+                    left,
+                    card_y + 18.0,
+                    my3_accent(),
+                    "ACTIVE INSTANCE",
+                );
+                ui.text(
+                    Face::SemiBold,
+                    30.0,
+                    left,
+                    card_y + 34.0,
+                    my3_text(),
+                    "Minecraft 26.3",
+                );
                 let profile = format!("Profile {}", self.catalog.config.profile + 1);
                 let sub = format!(
                     "{}  •  {}",
@@ -1858,7 +1889,8 @@ impl Launcher {
         if !in_progress_dialog {
             let status = self.error.as_deref().unwrap_or(&self.catalog.status);
             // Catalog search messages must not follow the user to other pages.
-            let catalog_note = status.contains("select Install") || status.contains("mods available");
+            let catalog_note =
+                status.contains("select Install") || status.contains("mods available");
             if !status.is_empty() && !page.is_catalog() && page != Page::Play && !catalog_note {
                 let fitted =
                     ui.fit_text(Face::Regular, 12.5, status, (content_w - 116.0).max(60.0));
@@ -1889,9 +1921,19 @@ impl Launcher {
         );
         for (i, (page, icon, label)) in DOCK.iter().copied().enumerate() {
             let x = dock_x + 4.0 + i as f32 * step;
-            let fg = if page == shown { my3_on_accent() } else { my3_muted() };
+            let fg = if page == shown {
+                my3_on_accent()
+            } else {
+                my3_muted()
+            };
             ui.icon(icon, x + (step - 22.0) * 0.5, dock_y + 8.0, 22.0, fg);
-            ui.centered_fit(Face::Medium, 10.0, [x + 2.0, dock_y + 33.0, step - 4.0, 14.0], fg, label);
+            ui.centered_fit(
+                Face::Medium,
+                10.0,
+                [x + 2.0, dock_y + 33.0, step - 4.0, 14.0],
+                fg,
+                label,
+            );
             self.targets
                 .push(([x, dock_y, step, dock_h], Action::Page(page)));
         }
@@ -2144,7 +2186,12 @@ impl Launcher {
                 (InstalledSubTab::FileManager, Icon::Folder, "Game folder"),
             ];
             for (i, (tab, icon, name)) in kinds.into_iter().enumerate() {
-                let r = [content_x + content_w - side + 12.0, top + i as f32 * 46.0, side - 12.0, 40.0];
+                let r = [
+                    content_x + content_w - side + 12.0,
+                    top + i as f32 * 46.0,
+                    side - 12.0,
+                    40.0,
+                ];
                 let active = self.catalog.installed_sub_tab == tab;
                 if active {
                     ui.rounded(r[0], r[1], r[2], r[3], 16.0, my3_surface_high());
@@ -2174,30 +2221,30 @@ impl Launcher {
 
         // Top right segmented sub-tab switcher (Library vs File Manager)
         if compact {
-        let tab_w = 104.0;
-        let lib_rect = [
-            content_x + content_w - tab_w * 2.0 - 6.0,
-            header_y - 1.0,
-            tab_w,
-            32.0,
-        ];
-        let fm_rect = [content_x + content_w - tab_w, header_y - 1.0, tab_w, 32.0];
-        button(
-            ui,
-            &mut self.targets,
-            lib_rect,
-            "Library",
-            Action::SetInstalledSubTab(InstalledSubTab::Library),
-            self.catalog.installed_sub_tab == InstalledSubTab::Library,
-        );
-        button(
-            ui,
-            &mut self.targets,
-            fm_rect,
-            "File Manager",
-            Action::SetInstalledSubTab(InstalledSubTab::FileManager),
-            self.catalog.installed_sub_tab == InstalledSubTab::FileManager,
-        );
+            let tab_w = 104.0;
+            let lib_rect = [
+                content_x + content_w - tab_w * 2.0 - 6.0,
+                header_y - 1.0,
+                tab_w,
+                32.0,
+            ];
+            let fm_rect = [content_x + content_w - tab_w, header_y - 1.0, tab_w, 32.0];
+            button(
+                ui,
+                &mut self.targets,
+                lib_rect,
+                "Library",
+                Action::SetInstalledSubTab(InstalledSubTab::Library),
+                self.catalog.installed_sub_tab == InstalledSubTab::Library,
+            );
+            button(
+                ui,
+                &mut self.targets,
+                fm_rect,
+                "File Manager",
+                Action::SetInstalledSubTab(InstalledSubTab::FileManager),
+                self.catalog.installed_sub_tab == InstalledSubTab::FileManager,
+            );
         }
 
         if self.catalog.installed_sub_tab == InstalledSubTab::Library {
@@ -3754,12 +3801,17 @@ impl Launcher {
         let side = 150.0_f32;
         let tab_step = ((h - 50.0) / tabs.len() as f32).clamp(34.0, 48.0);
         for (i, (tab, name)) in tabs.into_iter().enumerate() {
-            let active = cat == tab
-                || (tab == SettingsCategory::Launcher && cat == SettingsCategory::Theme);
+            let active =
+                cat == tab || (tab == SettingsCategory::Launcher && cat == SettingsCategory::Theme);
             button_rounded(
                 ui,
                 &mut self.targets,
-                [content_x, 46.0 + slide_y + i as f32 * tab_step, side - 12.0, tab_step - 6.0],
+                [
+                    content_x,
+                    46.0 + slide_y + i as f32 * tab_step,
+                    side - 12.0,
+                    tab_step - 6.0,
+                ],
                 name,
                 Action::SettingsCat(tab),
                 active,
@@ -5279,14 +5331,70 @@ impl Launcher {
                 let about_badge = format!("v{}", self.app_version.trim_start_matches('v'));
                 let about_sub = format!("Launcher version {} · Made by NatzxDev", about_badge);
                 let rows: [(&str, &str, SettingControl<'_>); 8] = [
-                    ("OrityRust Launcher", &about_sub, SettingControl::SectionHeader(&about_badge, Icon::Gear)),
-                    ("Check for updates", "Open the latest releases on GitHub", SettingControl::Button("Check for updates", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/releases"), true)),
-                    ("Project link", "Source code on GitHub", SettingControl::Button("Project link", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"), false)),
-                    ("NatzxDev", "Author of OrityRust Launcher", SettingControl::SectionHeader("Author", Icon::Gear)),
-                    ("Donate", "Free to use. Donations help keep it updated", SettingControl::Button("Donate", Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"), true)),
-                    ("Based on Starling", "Unofficial fork of the Starling project", SettingControl::Button("Starling", Action::OpenUrl("https://github.com/starling-client/starling"), false)),
-                    ("Not affiliated", "Not a product of Mojang, Microsoft or the Starling team", SettingControl::SectionHeader("Info", Icon::Gear)),
-                    ("Licence", "PolyForm Shield 1.0.0 with the Starling Additional Terms", SettingControl::Button("View licence", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE"), false)),
+                    (
+                        "OrityRust Launcher",
+                        &about_sub,
+                        SettingControl::SectionHeader(&about_badge, Icon::Gear),
+                    ),
+                    (
+                        "Check for updates",
+                        "Open the latest releases on GitHub",
+                        SettingControl::Button(
+                            "Check for updates",
+                            Action::OpenUrl(
+                                "https://github.com/Natzxdev/OrityRust-Launcher/releases",
+                            ),
+                            true,
+                        ),
+                    ),
+                    (
+                        "Project link",
+                        "Source code on GitHub",
+                        SettingControl::Button(
+                            "Project link",
+                            Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"),
+                            false,
+                        ),
+                    ),
+                    (
+                        "NatzxDev",
+                        "Author of OrityRust Launcher",
+                        SettingControl::SectionHeader("Author", Icon::Gear),
+                    ),
+                    (
+                        "Donate",
+                        "Free to use. Donations help keep it updated",
+                        SettingControl::Button(
+                            "Donate",
+                            Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"),
+                            true,
+                        ),
+                    ),
+                    (
+                        "Based on Starling",
+                        "Unofficial fork of the Starling project",
+                        SettingControl::Button(
+                            "Starling",
+                            Action::OpenUrl("https://github.com/starling-client/starling"),
+                            false,
+                        ),
+                    ),
+                    (
+                        "Not affiliated",
+                        "Not a product of Mojang, Microsoft or the Starling team",
+                        SettingControl::SectionHeader("Info", Icon::Gear),
+                    ),
+                    (
+                        "Licence",
+                        "PolyForm Shield 1.0.0 with the Starling Additional Terms",
+                        SettingControl::Button(
+                            "View licence",
+                            Action::OpenUrl(
+                                "https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE",
+                            ),
+                            false,
+                        ),
+                    ),
                 ];
                 ui.set_clip(Some([
                     content_x - 2.0,

@@ -244,8 +244,35 @@ fn seg_dist(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
 }
 
 const LOGO_POLYS: &[&[(f32, f32)]] = &[
-    &[(0.494, 0.097), (0.761, 0.355), (0.761, 0.645), (0.596, 0.81), (0.531, 0.81), (0.674, 0.946), (0.929, 0.691), (0.929, 0.579), (0.88, 0.53), (0.88, 0.337), (0.64, 0.097)],
-    &[(0.31, 0.054), (0.071, 0.293), (0.071, 0.48), (0.111, 0.52), (0.111, 0.657), (0.351, 0.897), (0.519, 0.897), (0.438, 0.81), (0.394, 0.81), (0.226, 0.642), (0.226, 0.358), (0.394, 0.19), (0.484, 0.19), (0.363, 0.054)],
+    &[
+        (0.494, 0.097),
+        (0.761, 0.355),
+        (0.761, 0.645),
+        (0.596, 0.81),
+        (0.531, 0.81),
+        (0.674, 0.946),
+        (0.929, 0.691),
+        (0.929, 0.579),
+        (0.88, 0.53),
+        (0.88, 0.337),
+        (0.64, 0.097),
+    ],
+    &[
+        (0.31, 0.054),
+        (0.071, 0.293),
+        (0.071, 0.48),
+        (0.111, 0.52),
+        (0.111, 0.657),
+        (0.351, 0.897),
+        (0.519, 0.897),
+        (0.438, 0.81),
+        (0.394, 0.81),
+        (0.226, 0.642),
+        (0.226, 0.358),
+        (0.394, 0.19),
+        (0.484, 0.19),
+        (0.363, 0.054),
+    ],
 ];
 
 fn point_in_poly(u: f32, v: f32, poly: &[(f32, f32)]) -> bool {
@@ -281,18 +308,20 @@ fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
                 || seg_dist(u, v, 0.50, 0.31, 0.50, 0.31) <= 0.065
         }
         Icon::HorizonLogo => LOGO_POLYS.iter().any(|poly| point_in_poly(u, v, poly)),
-        Icon::NavHome => segs_hit(
-            u,
-            v,
-            &[
-                (0.14, 0.50, 0.50, 0.17),
-                (0.50, 0.17, 0.86, 0.50),
-                (0.25, 0.44, 0.25, 0.83),
-                (0.75, 0.44, 0.75, 0.83),
-                (0.25, 0.83, 0.75, 0.83),
-            ],
-            0.07,
-        ) || (u >= 0.43 && u <= 0.57 && v >= 0.60 && v <= 0.84),
+        Icon::NavHome => {
+            segs_hit(
+                u,
+                v,
+                &[
+                    (0.14, 0.50, 0.50, 0.17),
+                    (0.50, 0.17, 0.86, 0.50),
+                    (0.25, 0.44, 0.25, 0.83),
+                    (0.75, 0.44, 0.75, 0.83),
+                    (0.25, 0.83, 0.75, 0.83),
+                ],
+                0.07,
+            ) || (u >= 0.43 && u <= 0.57 && v >= 0.60 && v <= 0.84)
+        }
         Icon::NavMods => segs_hit(
             u,
             v,
@@ -346,7 +375,9 @@ fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
         ),
         Icon::NavSkins => {
             let head = (((u - 0.50).powi(2) + (v - 0.32).powi(2)).sqrt() - 0.15).abs() <= 0.065;
-            let shoulders = (((u - 0.50).powi(2) + (v - 0.98).powi(2)).sqrt() - 0.34).abs() <= 0.065 && v <= 0.84;
+            let shoulders = (((u - 0.50).powi(2) + (v - 0.98).powi(2)).sqrt() - 0.34).abs()
+                <= 0.065
+                && v <= 0.84;
             head || shoulders
         }
         Icon::NavGear => {
@@ -832,7 +863,14 @@ impl Cache {
         }
         rect
     }
-    fn image_sharp(&mut self, atlas: &HudAtlas, key: &str, w: u32, h: u32, rgba: &[u8]) -> Option<Rect> {
+    fn image_sharp(
+        &mut self,
+        atlas: &HudAtlas,
+        key: &str,
+        w: u32,
+        h: u32,
+        rgba: &[u8],
+    ) -> Option<Rect> {
         if let Some(&rect) = self.images.get(key) {
             return Some(rect);
         }
@@ -2025,7 +2063,16 @@ impl<'a> Ui<'a> {
                 Some((iw, ih, px)) => {
                     let dh = size;
                     let dw = size * *iw as f32 / *ih as f32;
-                    self.image("orityrust-logo-cube", *iw, *ih, px, cx - dw * 0.5, cy - dh * 0.5, dw, dh)
+                    self.image(
+                        "orityrust-logo-cube",
+                        *iw,
+                        *ih,
+                        px,
+                        cx - dw * 0.5,
+                        cy - dh * 0.5,
+                        dw,
+                        dh,
+                    )
                 }
                 None => false,
             }
@@ -3133,7 +3180,9 @@ pub mod i18n {
             "Try again" => "Coba lagi",
             "Search" => "Cari",
             "Search catalog..." => "Cari katalog...",
-            "Search mods or paste .hmod HTTPS link..." => "Cari mod atau tempel tautan HTTPS .hmod...",
+            "Search mods or paste .hmod HTTPS link..." => {
+                "Cari mod atau tempel tautan HTTPS .hmod..."
+            }
             "Search installed mods, packs & shaders..." => "Cari mod, paket & shader terpasang...",
             "Open folder" => "Buka folder",
             "Import file" => "Impor file",
@@ -3224,10 +3273,18 @@ pub mod i18n {
             "Quick-join server address" => "Alamat server gabung cepat",
             "Open game & world folders" => "Buka folder game & dunia",
             "Open Files" => "Buka File",
-            "Preset themes, custom solid/accent colors, multi-stop gradients & light/dark mode" => "Tema gradien, warna kustom, dan mode terang/gelap",
-            "Translucent glass panels over your wallpaper; off makes them solid" => "Panel kaca transparan di atas gambar latar; mati berarti solid",
-            "Isolated game profiles, CPU worker threads, RAM cache & direct server launch" => "Profil game terpisah, thread CPU, cache RAM & gabung server",
-            "Hide Android system navigation bars during launcher and gameplay" => "Sembunyikan bilah navigasi Android",
+            "Preset themes, custom solid/accent colors, multi-stop gradients & light/dark mode" => {
+                "Tema gradien, warna kustom, dan mode terang/gelap"
+            }
+            "Translucent glass panels over your wallpaper; off makes them solid" => {
+                "Panel kaca transparan di atas gambar latar; mati berarti solid"
+            }
+            "Isolated game profiles, CPU worker threads, RAM cache & direct server launch" => {
+                "Profil game terpisah, thread CPU, cache RAM & gabung server"
+            }
+            "Hide Android system navigation bars during launcher and gameplay" => {
+                "Sembunyikan bilah navigasi Android"
+            }
             "Blue" => "Biru",
             "Pink" => "Pink",
             "Purple" => "Ungu",
@@ -3309,7 +3366,240 @@ pub mod i18n {
             "Home" => "Beranda",
             "Latest log" => "Log terbaru",
             "Choose photo" => "Pilih foto",
-            "Use your own picture as the launcher background" => "Pakai fotomu sendiri sebagai latar launcher",
+            "Use your own picture as the launcher background" => {
+                "Pakai fotomu sendiri sebagai latar launcher"
+            }
+            "Hardware GPU backend, 3D resolution scale, refresh rate & display geometry" => {
+                "Backend GPU, skala resolusi 3D, refresh rate & ukuran layar"
+            }
+            "Hardware GPU driver pipeline used when launching Minecraft" => {
+                "Driver GPU yang dipakai saat menjalankan Minecraft"
+            }
+            "3D framebuffer resolution percentage (also adjustable live in-game via Floating Menu)" => {
+                "Persentase resolusi 3D (bisa diubah saat main lewat menu melayang)"
+            }
+            "Preferred Android screen refresh rate (60Hz / 90Hz / 120Hz)" => {
+                "Refresh rate layar yang diinginkan (60/90/120 Hz)"
+            }
+            "Chunk visibility, simulation radius, FOV, framerate & animation controls" => {
+                "Jarak chunk, simulasi, FOV, framerate & animasi"
+            }
+            "Minecraft Video" => "Video Minecraft",
+            "Visible chunk radius (6–8 chunks recommended on Mali-G52 with shaders)" => {
+                "Radius chunk terlihat (disarankan 6–8 di Mali-G52 dengan shader)"
+            }
+            "Active entity and block-tick radius around the player" => {
+                "Radius entitas dan blok yang aktif di sekitar pemain"
+            }
+            "Horizontal camera view angle in degrees" => {
+                "Sudut pandang kamera horizontal (derajat)"
+            }
+            "Cycle between Fast, Fancy and Fabulous rendering modes" => {
+                "Ganti mode grafis Fast, Fancy, dan Fabulous"
+            }
+            "Cap gameplay FPS to save power or unlock for high-refresh displays" => {
+                "Batasi FPS agar hemat daya atau buka untuk layar refresh tinggi"
+            }
+            "Tap switch to toggle VSync, or cycle Clouds in in-game video options" => {
+                "Ketuk sakelar untuk VSync; awan diatur di opsi video game"
+            }
+            "Cached zero-lag backdrop blur when opening inventory or pause menus" => {
+                "Latar buram tanpa lag saat membuka inventaris atau jeda"
+            }
+            "Turn off animated block textures, chunk fade, hand bobbing & UI transitions completely" => {
+                "Matikan animasi tekstur, pudar chunk, ayunan tangan & transisi"
+            }
+            "Material 3 Expressive theme studio, adaptive phone DPI scaling & animation toggles" => {
+                "Tema, skala layar otomatis & pengaturan animasi"
+            }
+            "Adapts launcher cards, text and buttons to your screen DPI" => {
+                "Menyesuaikan kartu, teks, dan tombol dengan layarmu"
+            }
+            "Turn off page transitions, nav rail slides, shimmer & modal animations in launcher" => {
+                "Matikan transisi halaman dan animasi launcher"
+            }
+            "Turn off animated block textures, chunk fade, view bobbing & HUD animations in-game" => {
+                "Matikan animasi tekstur, chunk, kamera & HUD di game"
+            }
+            "Each profile isolates its own worlds, mods and options" => {
+                "Tiap profil punya world, mod, dan opsi sendiri"
+            }
+            "Start in the selected instance. H > Launcher and the pause menu can still open the launcher" => {
+                "Langsung masuk instance; launcher tetap bisa dibuka dari menu jeda"
+            }
+            "Switch between touchscreen HUD and physical mouse/keyboard" => {
+                "Ganti antara layar sentuh dan mouse/keyboard"
+            }
+            "Background worldgen and chunk meshing worker limit" => {
+                "Batas thread pembuatan world dan chunk"
+            }
+            "Pooled audio & mesh buffer cache ceiling" => "Batas cache audio & mesh",
+            "Optional server IP:port to connect immediately on Play" => {
+                "IP:port server untuk langsung terhubung (opsional)"
+            }
+            "Manage saves, resource packs and mods in Android Files" => {
+                "Kelola save, resource pack, dan mod di File Android"
+            }
+            "Cycle through the pictures in the wallpapers folder; after the last one, the default" => {
+                "Ganti gambar di folder wallpapers secara berurutan"
+            }
+            "Customize MCPE controls with exact Minecraft sprites, size, opacity & alignment" => {
+                "Atur ukuran, transparansi & posisi kontrol MCPE"
+            }
+            "Customize GoyControl buttons, custom keys, toggle, swipe & pass-through" => {
+                "Atur tombol GoyControl, tombol kustom, toggle & geser"
+            }
+            "Default layout is protected and cannot be renamed or overwritten; use Copy Preset" => {
+                "Layout bawaan terkunci; gunakan Salin Preset"
+            }
+            "Visual HUD canvas editor, multi-profile switcher, duplication & JSON export" => {
+                "Editor HUD, ganti profil, duplikasi & ekspor JSON"
+            }
+            "Duplicate selected layout into a new independent preset with custom name & description" => {
+                "Gandakan layout jadi preset baru dengan nama sendiri"
+            }
+            "Export Active Control Preset" => "Ekspor preset kontrol aktif",
+            "Export current layout JSON to Horizon Reports & controls folder" => {
+                "Ekspor layout ke folder laporan & kontrol"
+            }
+            "Export JSON" => "Ekspor JSON",
+            "Copy Preset" => "Salin preset",
+            "Protected" => "Terkunci",
+            "Touch swipe responsiveness, 3D look multiplier, Y-axis inversion & crosshair mode" => {
+                "Respons geser, pengali kamera, balik sumbu Y & mode bidik"
+            }
+            "Direct finger drag camera rotation speed multiplier" => {
+                "Pengali kecepatan putar kamera saat digeser"
+            }
+            "3D Camera Base Sensitivity" => "Sensitivitas dasar kamera 3D",
+            "Base in-game 3D look sensitivity stored in options.txt" => {
+                "Sensitivitas pandang dasar, disimpan di options.txt"
+            }
+            "Inverts vertical camera look direction for touch and mouse" => {
+                "Balik arah vertikal kamera untuk sentuh dan mouse"
+            }
+            "Split Touch (Aim & Look)" => "Sentuh terpisah (bidik & lihat)",
+            "Separates aiming and camera look with center crosshair" => {
+                "Pisahkan bidik dan kamera dengan crosshair tengah"
+            }
+            "On-screen button scale, thumbstick vs D-Pad, active touch zone & haptics" => {
+                "Ukuran tombol, joystick/D-Pad, area sentuh & getar"
+            }
+            "Global size multiplier for on-screen touch buttons" => {
+                "Pengali ukuran semua tombol sentuh"
+            }
+            "Movement Control Scheme" => "Skema gerak",
+            "Switch between classic D-Pad buttons and analog thumb joystick" => {
+                "Ganti antara D-Pad klasik dan joystick analog"
+            }
+            "Joystick Active Touch Zone" => "Area aktif joystick",
+            "Choose Follow Finger, Mid-Bottom Left, Right Side, or Fixed origin" => {
+                "Ikuti jari, kiri bawah, sisi kanan, atau tetap"
+            }
+            "Left-Handed HUD Mirroring" => "Mode kidal",
+            "Mirrors movement controls to the right side of the screen" => {
+                "Pindahkan kontrol gerak ke sisi kanan"
+            }
+            "Latch sprint on a single tap instead of holding the sprint button" => {
+                "Sekali ketuk untuk terus berlari"
+            }
+            "Inventory Walk Controls" => "Jalan saat inventaris",
+            "Keep movement controls active while inventory or chest screens are open" => {
+                "Kontrol gerak tetap aktif saat inventaris terbuka"
+            }
+            "Automatically jump when walking up 1-block terrain steps" => {
+                "Lompat otomatis saat naik 1 blok"
+            }
+            "Control Hub Button" => "Tombol pusat kontrol",
+            "Show the top-left control menu button" => "Tampilkan tombol menu kontrol kiri atas",
+            "Vibration when pressing interface buttons" => "Getar saat menekan tombol",
+            "Vibration for damage and block breaking" => {
+                "Getar saat kena damage dan menghancurkan blok"
+            }
+            "Authoritative Virtual Mouse" => "Mouse virtual",
+            "Enable virtual mouse pointer in menus and on-demand in GoyControl" => {
+                "Aktifkan kursor virtual di menu dan GoyControl"
+            }
+            "Virtual Cursor Scale" => "Ukuran kursor virtual",
+            "Adjust size of the Windows 11 virtual mouse arrow in menus" => {
+                "Atur ukuran kursor di menu"
+            }
+            "Tilt your phone for fine bow and crosshair aiming adjustments" => {
+                "Miringkan HP untuk membidik halus"
+            }
+            "Fine-tune motion tilt speed when Gyroscope Aiming is enabled" => {
+                "Atur kecepatan giroskop"
+            }
+            "Vanilla touch sprites, D-Pad & thumbstick" => "Tombol asli, D-Pad & joystick",
+            "Custom multi-bind HUD, macros & pass-through" => "HUD kustom, makro & tembus sentuh",
+            "Hardware-tuned presets for Mali-G52 / Adreno GPUs and high-refresh displays" => {
+                "Preset untuk GPU Mali-G52/Adreno dan layar refresh tinggi"
+            }
+            "Super Performance Mode" => "Mode super performa",
+            "Aggressive chunk culling, fast clouds, minimal particles & Vulkan batching" => {
+                "Culling chunk agresif, awan cepat, partikel minimal"
+            }
+            "Battery Performance Mode" => "Mode hemat baterai",
+            "Caps framerate to 60 FPS with VSync and reduces background worker wakeups" => {
+                "Batasi 60 FPS dengan VSync dan kurangi kerja latar"
+            }
+            "Max FPS Mode (Uncapped 260 FPS)" => "Mode FPS maksimum (260)",
+            "Disables VSync, unlocks framerate ceiling and requests maximum display Hz" => {
+                "Matikan VSync dan buka batas FPS"
+            }
+            "Direct touch dispatch, 4 MiB chunk upload budget boost & Android ADPF thermal hints" => {
+                "Sentuhan langsung, unggah chunk lebih besar & petunjuk ADPF"
+            }
+            "Zero-Latency Touch Pipeline" => "Sentuhan tanpa jeda",
+            "Bypasses redundant pointer filtering for instant camera & virtual mouse response" => {
+                "Lewati filter berlebih agar kamera langsung merespons"
+            }
+            "Fast Chunk Mesh Upload Boost" => "Percepat unggah chunk",
+            "Increases per-frame GPU upload budget to 4 MiB to eliminate movement stutter" => {
+                "Naikkan jatah unggah GPU ke 4 MiB agar tidak patah-patah"
+            }
+            "Android ADPF Performance Hints" => "Petunjuk performa Android (ADPF)",
+            "Sends real-time CPU thermal & frame-work hints to the Android scheduler" => {
+                "Kirim info beban CPU ke penjadwal Android"
+            }
+            "Detailed GPU Pass Profiling" => "Profil GPU detail",
+            "Records per-pass GPU timings in diagnostic reports (adds minor overhead)" => {
+                "Catat waktu GPU di laporan (sedikit membebani)"
+            }
+            "Experimental Leaf Culling" => "Culling daun (eksperimental)",
+            "Simplifies dense foliage and changes its appearance; applies on next Play" => {
+                "Daun lebat disederhanakan; berlaku saat main berikutnya"
+            }
+            "Live engine summary, shader/Vulkan health check, crash logs & ZIP bundle export" => {
+                "Ringkasan mesin, cek Vulkan, log crash & ekspor ZIP"
+            }
+            "Inspect logs & device summary" => "Lihat log & info perangkat",
+            "Open interactive Diagnostics & Runtime Health Summary dialog" => {
+                "Buka ringkasan diagnostik"
+            }
+            "Export diagnostic report (.zip)" => "Ekspor laporan diagnostik (.zip)",
+            "Packages logs and device info into a local ZIP for troubleshooting" => {
+                "Kemas log dan info perangkat ke ZIP"
+            }
+            "JSONL frame-time recorder and direct access to profile world saves" => {
+                "Perekam frame-time dan akses save world"
+            }
+            "Record gameplay performance" => "Rekam performa game",
+            "Captures frame-time and chunk-build telemetry during Play (up to 30 min)" => {
+                "Catat frame-time saat main (maks 30 menit)"
+            }
+            "Export raw performance data (.jsonl)" => "Ekspor data performa (.jsonl)",
+            "Share or inspect recorded frame telemetry in Android Files" => {
+                "Bagikan atau lihat data di File Android"
+            }
+            "World backup & file manager" => "Cadangan world & pengelola file",
+            "Open worlds folder in system Files to back up or copy saves" => {
+                "Buka folder world untuk mencadangkan save"
+            }
+            "Open the latest releases on GitHub" => "Buka rilis terbaru di GitHub",
+            "Runtime Healthy" => "Kondisi baik",
+            "Crash Log Recorded" => "Ada log crash",
+            "Balanced Default" => "Seimbang",
             _ => return None,
         })
     }
