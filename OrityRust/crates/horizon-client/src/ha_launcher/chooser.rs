@@ -400,103 +400,119 @@ impl Chooser {
         let slide = (1.0 - modal_anim.clamp(0.0, 1.0)) * 16.0;
         targets.clear();
         crate::ha_launcher::ority_ui::draw_cached_backdrop(ui, w, h);
+        let title_w = ui.measure(Face::SemiBold, 24.0, self.title);
         ui.text(
             Face::SemiBold,
             24.0,
-            32.0,
-            32.0 + slide,
+            (w - title_w) * 0.5,
+            24.0 + slide,
             theme.text_primary,
             self.title,
         );
+        let help = ui.fit_text(Face::Regular, 13.0, self.help, w - 48.0);
+        let help_w = ui.measure(Face::Regular, 13.0, &help);
         ui.text(
             Face::Regular,
-            14.0,
-            32.0,
-            74.0 + slide,
+            13.0,
+            (w - help_w) * 0.5,
+            60.0 + slide,
             theme.text_muted,
-            self.help,
+            &help,
         );
         if let Some(device) = &self.device {
-            ui.hint_line(32.0, 100.0 + slide, w - 64.0, device, theme.accent);
+            ui.hint_line(24.0, 82.0 + slide, w - 48.0, device, theme.accent);
         }
-        let top = 132.0 + slide;
-        let bottom = h - 94.0;
+        let top = 108.0 + slide;
+        let bottom = h - 70.0;
+        let columns = if w >= 700.0 { 3 } else { 2 };
+        let (gap, tile_h) = (12.0, 108.0);
+        let tile_w = (w - 48.0 - gap * (columns - 1) as f32) / columns as f32;
+        let rows = self.choices.len().div_ceil(columns);
         self.scroll = self.scroll.clamp(
             0.0,
-            (self.choices.len() as f32 * 84.0 - (bottom - top)).max(0.0),
+            (rows as f32 * (tile_h + gap) - (bottom - top)).max(0.0),
         );
         ui.set_clip(Some([0.0, top, w, (bottom - top).max(1.0)]));
         for (i, (label, detail, action, selected)) in self.choices.iter().enumerate() {
-            let y = top + i as f32 * 84.0 - self.scroll;
-            if y + 76.0 < top || y > bottom {
+            let x = 24.0 + (i % columns) as f32 * (tile_w + gap);
+            let y = top + (i / columns) as f32 * (tile_h + gap) - self.scroll;
+            if y + tile_h < top || y > bottom {
                 continue;
             }
-            ui.rounded(
-                32.0,
-                y,
-                w - 64.0,
-                74.0,
-                16.0,
-                if *selected {
-                    theme.surface_selected
-                } else {
-                    theme.surface
-                },
-            );
+            let fill = if *selected {
+                theme.surface_selected
+            } else {
+                theme.surface
+            };
+            let edge = if *selected {
+                theme.accent
+            } else {
+                theme.border
+            };
+            ui.rounded(x, y, tile_w, tile_h, 20.0, fill);
             ui.stroke_rounded(
-                32.0,
+                x,
                 y,
-                w - 64.0,
-                74.0,
-                16.0,
-                if *selected { 1.6 } else { 1.0 },
-                if *selected {
-                    theme.accent
-                } else {
-                    theme.border
-                },
-            );
-            ui.stroke_rounded(
-                48.0,
-                y + 26.0,
-                22.0,
-                22.0,
-                11.0,
-                1.8,
-                if *selected {
-                    theme.accent
-                } else {
-                    theme.text_muted
-                },
+                tile_w,
+                tile_h,
+                20.0,
+                if *selected { 1.8 } else { 1.0 },
+                edge,
             );
             if *selected {
-                ui.rounded(53.0, y + 31.0, 12.0, 12.0, 6.0, theme.accent);
+                ui.rounded(x + 16.0, y + 10.0, 28.0, 4.0, 2.0, theme.accent);
             }
+            let name = ui.fit_text(Face::SemiBold, 15.0, label, tile_w - 32.0);
             ui.text(
                 Face::SemiBold,
-                17.0,
-                84.0,
-                y + 11.0,
+                15.0,
+                x + 16.0,
+                y + 22.0,
                 theme.text_primary,
-                label,
+                &name,
             );
-            ui.text(
-                Face::Regular,
-                13.0,
-                84.0,
-                y + 40.0,
-                theme.text_muted,
-                detail,
-            );
-            if let Some(c) = ui.clip_rect([32.0, y, w - 64.0, 74.0]) {
+            let has_delete = self.deletes.get(i).copied().flatten().is_some();
+            let most = if has_delete { 2 } else { 3 };
+            let mut lines: Vec<String> = Vec::new();
+            let mut line = String::new();
+            for word in detail.split_whitespace() {
+                let next = if line.is_empty() {
+                    word.to_owned()
+                } else {
+                    format!("{line} {word}")
+                };
+                if !line.is_empty() && ui.measure(Face::Regular, 11.5, &next) > tile_w - 32.0 {
+                    lines.push(std::mem::replace(&mut line, word.to_owned()));
+                } else {
+                    line = next;
+                }
+            }
+            lines.push(line);
+            let cut = lines.len() > most;
+            lines.truncate(most);
+            if cut && let Some(last) = lines.last_mut() {
+                last.push('…');
+            }
+            for (n, text) in lines.iter().enumerate() {
+                let text = ui.fit_text(Face::Regular, 11.5, text, tile_w - 32.0);
+                ui.text(
+                    Face::Regular,
+                    11.5,
+                    x + 16.0,
+                    y + 46.0 + n as f32 * 17.0,
+                    theme.text_muted,
+                    &text,
+                );
+            }
+            if let Some(c) = ui.clip_rect([x, y, tile_w, tile_h]) {
                 targets.push((c, *action));
             }
-            // After the card's own target: the last one under a finger wins.
+            // After the tile's own target: the last one under a finger wins.
             if let Some(delete) = self.deletes.get(i).copied().flatten() {
-                let r = [w - 48.0 - 96.0, y + 17.0, 96.0, 40.0];
+                let r = [x + tile_w - 90.0, y + tile_h - 36.0, 80.0, 28.0];
                 ui.rounded(r[0], r[1], r[2], r[3], 10.0, with_alpha(theme.danger, 0.16));
                 ui.border(r[0], r[1], r[2], r[3], 10.0, theme.danger);
-                ui.centered_fit(Face::Medium, 14.0, r, theme.danger, "Delete");
+                ui.centered_fit(Face::Medium, 12.0, r, theme.danger, "Delete");
                 if let Some(c) = ui.clip_rect(r) {
                     targets.push((c, delete));
                 }
@@ -506,7 +522,7 @@ impl Chooser {
         button_rounded(
             ui,
             targets,
-            [32.0, h - 74.0, 160.0, 44.0],
+            [(w - 220.0) * 0.5, h - 58.0, 220.0, 44.0],
             "Cancel",
             Action::Dismiss,
             false,

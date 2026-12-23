@@ -195,8 +195,8 @@ impl Form {
     ) {
         let w = ui.w;
         let cw = (w - 32.).min(520.);
-        let ch = if self.kind == Kind::Ely { 352. } else { 206. };
-        let x = (w - cw - 16.).max(8.);
+        let ch = if self.kind == Kind::Ely { 320. } else { 206. };
+        let x = 16_f32.min((w - cw).max(0.) / 2.);
         let y = ((available_h - ch) / 2.).max(8.);
         let inner = cw - 32.;
         ui.rounded(x, y, cw, ch, 14., color::bg());
@@ -285,13 +285,16 @@ impl Form {
                 (tr("back"), Action::AccountBack),
             ]
         };
+        let others = (specs.len() - 1) as f32;
         for (i, (label, action)) in specs.into_iter().enumerate() {
-            let row = i / 2;
-            let right = i % 2 == 0;
-            let bw = (inner - 10.) / 2.;
+            let bw = if i == 0 {
+                inner
+            } else {
+                (inner - 10. * (others - 1.)) / others
+            };
             let rect = [
-                x + 16. + if right { bw + 10. } else { 0. },
-                y + ch - 48. - row as f32 * 44.,
+                x + 16. + i.saturating_sub(1) as f32 * (bw + 10.),
+                y + ch - if i == 0 { 88. } else { 44. },
                 bw,
                 36.,
             ];
@@ -300,7 +303,7 @@ impl Form {
                 rect[1],
                 rect[2],
                 rect[3],
-                8.,
+                18.,
                 if i == 0 {
                     color::ACCENT
                 } else {
@@ -329,7 +332,9 @@ impl Drop for Form {
     }
 }
 fn tr(key: &str) -> String {
-    horizon_client::lang::get(&format!("starling.account.{key}"))
+    super::local(&horizon_client::lang::get(&format!(
+        "starling.account.{key}"
+    )))
 }
 
 #[cfg(test)]

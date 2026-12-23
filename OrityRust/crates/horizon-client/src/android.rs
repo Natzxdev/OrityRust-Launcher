@@ -1630,6 +1630,7 @@ pub fn main(
         crate::ha_launcher::run(android_app(), folder);
         finish_and_exit()
     }
+    crate::android_control_theme::i18n::set_system_language(android_app().config().language());
     crate::ha_launcher::game_started(&folder, &home);
     if let Err(error) =
         crate::diagnostics::initialize(&private, serde_json::json!({"abi":std::env::consts::ARCH}))

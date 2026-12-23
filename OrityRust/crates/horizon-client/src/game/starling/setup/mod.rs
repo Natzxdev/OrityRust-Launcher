@@ -71,6 +71,8 @@ enum Step {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Action {
+    /// Put the progress card away, or bring it back.
+    ToggleCard,
     /// The OrityRust folder: Android's setting that allows it, or, allowed, the restart that moves
     /// the files.
     #[cfg(target_os = "android")]
@@ -144,6 +146,8 @@ pub(super) struct Setup {
     pub(super) starting: bool,
     #[cfg(target_os = "android")]
     onboarding: Option<onboarding::Onboarding>,
+    /// The progress card put away: a small pill shows the percentage.
+    hidden: bool,
     /// The buttons as last drawn (dp): rectangle and what it does.
     buttons: Cell<[Option<([f32; 4], Action)>; 5]>,
     fishing: fishing::Fishing,
@@ -590,6 +594,15 @@ fn local(text: &str) -> String {
             "Game" => "Game",
             "Launcher" => "Launcher",
             "Play offline" => "Main offline",
+            "Player name" => "Nama pemain",
+            "Ely.by username or email" => "Username atau email Ely.by",
+            "Password" => "Kata sandi",
+            "Two-factor code (if enabled)" => "Kode dua faktor (jika aktif)",
+            "Log in" => "Masuk",
+            "Register" => "Daftar",
+            "Show password" => "Lihat sandi",
+            "Hide password" => "Sembunyikan sandi",
+            "Use profile" => "Pakai profil",
             "Log in to Ely.by" => "Masuk ke Ely.by",
             "Files from a computer" => "File dari komputer",
             "Bring them over" => "Pindahkan",
@@ -832,8 +845,13 @@ impl Loading {
             _ => None,
         };
         let bar = fraction(&step);
+        let loader = if pond.is_none() && (bar.is_some() || waiting(&step)) {
+            62.0
+        } else {
+            0.0
+        };
         let button_h = 40.0;
-        let mut card_h = pad + 26.0 + 12.0 + lines.len() as f32 * 21.0;
+        let mut card_h = pad + loader + 26.0 + 12.0 + lines.len() as f32 * 21.0;
         if code.is_some() {
             card_h += 52.0;
         }
@@ -854,19 +872,50 @@ impl Loading {
         let (x, y) = if pond.is_some() {
             ((w - card_w) / 2.0, 16.0)
         } else {
-            ((w - card_w - 24.0).max(8.0), ((h - card_h) / 2.0).max(8.0))
+            (((w - card_w) / 2.0).max(8.0), ((h - card_h) / 2.0).max(8.0))
         };
         let card = if pond.is_some() {
             color::with_alpha(color::bg(), 0.88)
         } else {
             color::bg()
         };
-        ui.rounded(x, y, card_w, card_h, 14.0, card);
-        ui.border(x, y, card_w, card_h, 14.0, color::border());
-        ui.text(Face::Semibold, 18.0, x + pad, y + pad, color::text(), title);
-        let mut ty = y + pad + 26.0 + 12.0;
+        if let (true, true, Some(done)) = (self.setup.hidden, pond.is_none(), bar) {
+            let rect = [(w - 240.0) / 2.0, h - 64.0, 240.0, 46.0];
+            ui.rounded(rect[0], rect[1], rect[2], rect[3], 23.0, card);
+            let clock = horizon_client::ui_theme::loader_clock();
+            ui.block_loader(rect[0] + 28.0, rect[1] + 23.0, 22.0, clock, color::ACCENT);
+            let label = format!("{:.0}% · Tampilkan", done.clamp(0.0, 1.0) * 100.0);
+            ui.text_centered(
+                Face::Semibold,
+                14.0,
+                rect[0] + rect[2] / 2.0 + 14.0,
+                rect[1] + 14.0,
+                color::text(),
+                &label,
+            );
+            let mut buttons = [None; 5];
+            buttons[0] = Some((rect, Action::ToggleCard));
+            ui.finish();
+            self.setup.buttons.set(buttons);
+            self.setup.pond.set(None);
+            self.imports.draw(atlas, batch);
+            return;
+        }
+        // "Hide" at the card's corner while something is in progress.
+        let hide = [x + card_w - 112.0, y + 8.0, 104.0, 30.0];
+        let mid = x + card_w / 2.0;
+        if pond.is_some() {
+            ui.rounded(x, y, card_w, card_h, 24.0, card);
+        }
+        if loader > 0.0 {
+            let clock = horizon_client::ui_theme::loader_clock();
+            ui.block_loader(mid, y + pad + 24.0, 44.0, clock, color::ACCENT);
+        }
+        let ty = y + pad + loader;
+        ui.text_centered(Face::Semibold, 20.0, mid, ty, color::text(), title);
+        let mut ty = ty + 26.0 + 12.0;
         for line in &lines {
-            ui.text(Face::Regular, 14.0, x + pad, ty, color::MUTED, line);
+            ui.text_centered(Face::Regular, 14.0, mid, ty, color::MUTED, line);
             ty += 21.0;
         }
         if let Some(code) = &code {
@@ -882,21 +931,24 @@ impl Loading {
         }
         if let Some(done) = bar {
             ty += 6.0;
-            ui.rounded(x + pad, ty, inner, 8.0, 4.0, color::raised());
-            ui.rounded(
-                x + pad,
-                ty,
-                inner * done.clamp(0.0, 1.0),
-                8.0,
-                4.0,
-                color::ACCENT,
-            );
+            const BLOCKS: usize = 24;
+            let step_w = inner / BLOCKS as f32;
+            let lit = (done.clamp(0.0, 1.0) * BLOCKS as f32).round() as usize;
+            for i in 0..BLOCKS {
+                let fill = if i < lit {
+                    color::ACCENT
+                } else {
+                    color::raised()
+                };
+                let bx = x + pad + i as f32 * step_w;
+                ui.rounded(bx, ty, step_w - 3.0, 10.0, 2.0, fill);
+            }
             ty += 16.0;
         }
         if let Some(note) = &note {
             ty += 8.0;
             for line in note {
-                ui.text(Face::Regular, 12.0, x + pad, ty, color::MUTED, line);
+                ui.text_centered(Face::Regular, 12.0, mid, ty, color::MUTED, line);
                 ty += 18.0;
             }
         }
@@ -943,6 +995,18 @@ impl Loading {
                 );
                 drawn[i] = Some((rect, *action));
             }
+        }
+        if bar.is_some() && pond.is_none() {
+            ui.rounded(hide[0], hide[1], hide[2], hide[3], 15.0, color::raised());
+            ui.text_centered(
+                Face::Semibold,
+                13.0,
+                hide[0] + hide[2] / 2.0,
+                hide[1] + 7.0,
+                color::text(),
+                "Sembunyikan",
+            );
+            drawn[3] = Some((hide, Action::ToggleCard));
         }
         // Why the game could not start, small, under the card: for a report. Not on a first start,
         // where the game files are simply not there yet.
@@ -1107,6 +1171,7 @@ impl Loading {
     }
     fn setup_action(&mut self, action: Action) {
         match action {
+            Action::ToggleCard => self.setup.hidden = !self.setup.hidden,
             #[cfg(target_os = "android")]
             Action::FinishOnboarding(directly) => self.finish_onboarding(directly),
             Action::Ely => {

@@ -294,9 +294,7 @@ pub fn start(private: &Path, home: &Path) -> Start {
     }
     let config = catalog::Config::load(home);
     display::migrate_preferences(&config, home);
-    if !open
-        && (play || config.open_directly || config.onboarding == catalog::OnboardingState::Chosen)
-    {
+    if !open && (play || config.open_game_directly) {
         let instance = config.profile_home(home);
         let _ = std::fs::create_dir_all(&instance);
         return Start::Game(instance);
@@ -374,7 +372,9 @@ pub fn game_started(folder: &Path, home: &Path) {
     }
     let _ = home;
     // The theme and its motion came with Config::load.
-    client::ui_theme::set_ui_scale_percent(crate::ha_launcher::ority_ui::scale_for(config.ui_scale_percent));
+    client::ui_theme::set_ui_scale_percent(crate::ha_launcher::ority_ui::scale_for(
+        config.ui_scale_percent,
+    ));
 }
 
 /// `OrityRustActivity.nativeDocumentResult`: the file the launcher's picker chose (android_lib.rs).

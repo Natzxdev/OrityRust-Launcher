@@ -451,6 +451,57 @@ pub(super) fn button(
     button_rounded(ui, targets, rect, label, action, accent, radius);
 }
 
+/// The icon a button or a settings row carries, from its English label.
+fn icon_for(label: &str) -> Option<Icon> {
+    let label = label.to_ascii_lowercase();
+    let has = |words: &[&str]| words.iter().any(|word| label.contains(word));
+    Some(if has(&["delete", "remove", "clear"]) {
+        Icon::Trash
+    } else if has(&["cancel", "close"]) {
+        Icon::Close
+    } else if has(&["back"]) {
+        Icon::ArrowLeft
+    } else if has(&["installed", "done", "save", "apply"]) {
+        Icon::Check
+    } else if has(&["install", "download", "update"]) {
+        Icon::Download
+    } else if has(&["import", "create", "add ", "+ "]) {
+        Icon::Plus
+    } else if has(&["folder", "directory"]) {
+        Icon::Folder
+    } else if has(&["search", "browse"]) {
+        Icon::Search
+    } else if has(&["launch", "set up", "try again", "play", "game"]) {
+        Icon::Play
+    } else if has(&["shader"]) {
+        Icon::Shaders
+    } else if has(&["resource"]) {
+        Icon::Packs
+    } else if has(&["mods"]) {
+        Icon::Mods
+    } else if has(&["copy"]) {
+        Icon::Copy
+    } else if has(&["share", "export"]) {
+        Icon::Share
+    } else if has(&["diagnostic", "log", "report"]) {
+        Icon::Terminal
+    } else if has(&["control", "keypad", "controller", "input", "touch"]) {
+        Icon::Gamepad
+    } else if has(&["render", "resolution", "display", "fps", "refresh", "scale"]) {
+        Icon::Monitor
+    } else if has(&["experimental"]) {
+        Icon::Flask
+    } else if has(&["edit", "name", "rename"]) {
+        Icon::Pencil
+    } else if has(&["setting", "launcher", "option"]) {
+        Icon::Gear
+    } else if has(&["about", "version", "info"]) {
+        Icon::Info
+    } else {
+        return None;
+    })
+}
+
 /// As [`button`], with corners of `radius` (OrityRust's choosers: squarer than the pills).
 pub(super) fn button_rounded(
     ui: &mut Ui,
@@ -482,11 +533,14 @@ pub(super) fn button_rounded(
     let dropdown = label.strip_suffix(" v");
     let label = dropdown.unwrap_or(label);
     let chevron = if dropdown.is_some() { 12.0 + 6.0 } else { 0.0 };
+    // The icon goes left of the label, where the button has the room.
+    let icon = icon_for(label).filter(|_| w >= 96.0 && dropdown.is_none());
+    let icon_room = if icon.is_some() { 22.0 } else { 0.0 };
     let fitted = ui.fit_text(
         Face::Medium,
         font,
         label,
-        (w - 2.0 * padding - chevron).max(16.0),
+        (w - 2.0 * padding - chevron - icon_room).max(16.0),
     );
     let text_w = ui.measure(Face::Medium, font, &fitted);
     if dropdown.is_some() {
@@ -500,10 +554,19 @@ pub(super) fn button_rounded(
     }
     let left_align = matches!(action, Action::Field(_)) || dropdown.is_some();
     let tx = if left_align {
-        x + padding
+        x + padding + icon_room
     } else {
-        x + ((w - text_w) * 0.5).max(padding)
+        x + ((w - text_w - icon_room) * 0.5).max(padding) + icon_room
     };
+    if let Some(icon) = icon {
+        ui.icon(
+            icon,
+            tx - icon_room,
+            y + (h - 16.0) * 0.5,
+            16.0,
+            if accent { my3_on_accent() } else { my3_text() },
+        );
+    }
     let ty = y + ((h - font * 1.45) * 0.5).max(2.0);
     ui.text(
         Face::Medium,
@@ -602,6 +665,7 @@ fn draw_setting_card(
         return;
     }
 
+    let row_icon = icon_for(title);
     let is_active_card = matches!(
         right_control,
         SettingControl::Toggle(true, _)
@@ -632,12 +696,26 @@ fn draw_setting_card(
         );
     }
 
-    let text_max = (w - 236.0).max(90.0);
+    let icon_room = if let Some(icon) = row_icon {
+        ui.rounded(
+            x + 12.0,
+            y + (h - 30.0) * 0.5,
+            30.0,
+            30.0,
+            10.0,
+            my3_accent_soft(),
+        );
+        ui.icon(icon, x + 19.0, y + (h - 16.0) * 0.5, 16.0, my3_accent());
+        38.0
+    } else {
+        0.0
+    };
+    let text_max = (w - 236.0 - icon_room).max(90.0);
     let fitted_title = ui.fit_text(Face::SemiBold, 15.0, title, text_max);
     ui.text(
         Face::SemiBold,
         15.0,
-        x + 16.0,
+        x + 16.0 + icon_room,
         y + 10.0,
         my3_text(),
         &fitted_title,
@@ -646,7 +724,7 @@ fn draw_setting_card(
     ui.text(
         Face::Regular,
         12.5,
-        x + 16.0,
+        x + 16.0 + icon_room,
         y + 32.0,
         my3_muted(),
         &fitted_sub,
@@ -909,26 +987,24 @@ fn draw_my3_progress_view(
         subtitle_right,
     );
 
-    // Thick Material You 3 rounded progress bar (#9A7BFF on #2B2937) with animated shimmer.
+    // A row of blocks filling up; the next one pulses while the transfer runs.
+    const BLOCKS: usize = 28;
     let bar_y = center_y + 2.0;
-    let bar_h = 12.0;
-    ui.rounded(content_x, bar_y, content_w, bar_h, 6.0, my3_track());
-    let clamped = fraction.clamp(0.0, 1.0);
-    if clamped > 0.0 {
-        let fill_w = (content_w * clamped).max(bar_h).min(content_w);
-        ui.rounded(content_x, bar_y, fill_w, bar_h, 6.0, my3_accent());
-        if !paused && fill_w > 36.0 {
-            let sw = (fill_w * 0.25).clamp(24.0, 72.0);
-            let sx = content_x + (fill_w - sw) * shimmer_phase.clamp(0.0, 1.0);
-            ui.rounded(
-                sx,
-                bar_y + 2.0,
-                sw,
-                bar_h - 4.0,
-                4.0,
-                color::hex(0xC9B8FF, 165),
-            );
-        }
+    let step_w = content_w / BLOCKS as f32;
+    let lit = (fraction.clamp(0.0, 1.0) * BLOCKS as f32) as usize;
+    let pulse = (shimmer_phase.clamp(0.0, 1.0) * std::f32::consts::PI).sin();
+    for i in 0..BLOCKS {
+        let next = i == lit && !paused;
+        let lift = if next { pulse * 4.0 } else { 0.0 };
+        let fill = if i < lit {
+            my3_accent()
+        } else if next {
+            my3_accent_soft()
+        } else {
+            my3_track()
+        };
+        let x = content_x + i as f32 * step_w;
+        ui.rounded(x, bar_y - lift, step_w - 3.0, 12.0, 3.0, fill);
     }
 
     // Stage description on left + Download Speed & ETA on right
@@ -1395,15 +1471,74 @@ impl Launcher {
                     Action::CancelInstall,
                 );
             } else {
-                // Large skin doll on the left, one launch card on the right.
-                let card_w = (w * 0.38).clamp(280.0, 380.0);
-                let card_h = 214.0_f32.min(h - 60.0);
-                let card_x = w - card_w - 16.0;
-                let card_y = 56.0 + (h - 56.0 - card_h) * 0.5 + slide_y;
-
-                let doll_h = (h - 52.0).max(120.0);
-                let doll_w = (doll_h * 0.8).min(card_x - 32.0);
-                let doll_rect = [(card_x - doll_w) * 0.5, 50.0 + slide_y, doll_w, doll_h];
+                // Title and launch bar bottom left over a soft shade; the skin stands free on the right.
+                let col = (w * 0.46).clamp(280.0, 440.0).min(w - 48.0);
+                let left = 24.0;
+                let play_y = h - 66.0 - 62.0;
+                ui.fill_gradient(
+                    0.0,
+                    0.0,
+                    col + 100.0,
+                    h,
+                    crate::ha_launcher::client::ui_theme::GradientDirection::Horizontal,
+                    color::hex(0x040A16, 190),
+                    color::hex(0x040A16, 0),
+                    None,
+                    16,
+                );
+                // Top three of each catalog, down the right edge.
+                let card_w = if w >= 700.0 { 200.0 } else { 0.0 };
+                if card_w > 0.0 {
+                    let tops =
+                        crate::ha_launcher::catalog::home_top(self.catalog.config.shader_source);
+                    let cx = w - card_w - 12.0;
+                    let card_h = ((h - 66.0 - 46.0 - 16.0) / 3.0).clamp(72.0, 100.0);
+                    for (i, (title, icon, target)) in [
+                        ("Mods", Icon::Mods, Page::Mods),
+                        ("Resource packs", Icon::Packs, Page::Packs),
+                        ("Shaders", Icon::Shaders, Page::Shaders),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let cy = 46.0 + slide_y + i as f32 * (card_h + 8.0);
+                        ui.rounded(cx, cy, card_w, card_h, 14.0, my3_surface());
+                        ui.icon(icon, cx + 10.0, cy + 7.0, 14.0, my3_accent());
+                        ui.text(Face::SemiBold, 12.0, cx + 30.0, cy + 6.0, my3_text(), title);
+                        let line_h = (card_h - 28.0) / 3.0;
+                        for (n, name) in tops[i].iter().enumerate() {
+                            let line = format!("{}. {name}", n + 1);
+                            let line = ui.fit_text(Face::Regular, 11.0, &line, card_w - 20.0);
+                            ui.text(
+                                Face::Regular,
+                                11.0,
+                                cx + 10.0,
+                                cy + 26.0 + n as f32 * line_h,
+                                my3_muted(),
+                                &line,
+                            );
+                        }
+                        if tops[i].is_empty() {
+                            ui.text(
+                                Face::Regular,
+                                11.0,
+                                cx + 10.0,
+                                cy + 30.0,
+                                my3_muted(),
+                                "Loading…",
+                            );
+                        }
+                        self.targets
+                            .push(([cx, cy, card_w, card_h], Action::Page(target)));
+                    }
+                }
+                let doll_x = left + col;
+                let doll_rect = [
+                    doll_x,
+                    48.0 + slide_y,
+                    (w - doll_x - card_w - 16.0).max(80.0),
+                    (h - 110.0).max(120.0),
+                ];
                 crate::ha_launcher::ority_ui::draw_doll(
                     &mut ui,
                     self.wardrobe.doll(),
@@ -1414,36 +1549,43 @@ impl Launcher {
                 );
                 self.targets.push((doll_rect, Action::Page(Page::Skins)));
 
-                ui.rounded(card_x, card_y, card_w, card_h, 22.0, my3_surface());
-                ui.border(card_x, card_y, card_w, card_h, 22.0, my3_border());
-                let left = card_x + 20.0;
-                let inner = card_w - 40.0;
+                let title_y = play_y - 110.0 + slide_y;
                 ui.text(
                     Face::Medium,
-                    11.0,
+                    12.0,
                     left,
-                    card_y + 18.0,
+                    title_y,
                     my3_accent(),
                     "ACTIVE INSTANCE",
                 );
                 ui.text(
                     Face::SemiBold,
-                    30.0,
+                    48.0,
                     left,
-                    card_y + 34.0,
+                    title_y + 16.0,
                     my3_text(),
                     "Minecraft 26.3",
                 );
                 let profile = format!("Profile {}", self.catalog.config.profile + 1);
-                let sub = format!(
-                    "{}  •  {}",
-                    self.catalog.config.renderer.label(),
-                    crate::ha_launcher::client::ui_theme::i18n::tr(&profile)
-                );
-                let sub = ui.fit_text(Face::Medium, 12.0, &sub, inner);
-                ui.text(Face::Medium, 12.0, left, card_y + 78.0, my3_muted(), &sub);
+                let chips = [
+                    self.catalog.config.renderer.label().to_string(),
+                    crate::ha_launcher::client::ui_theme::i18n::tr(&profile).to_string(),
+                ];
+                let mut cx = left;
+                for chip in &chips {
+                    let chip_w = ui.measure(Face::Medium, 12.0, chip) + 22.0;
+                    ui.rounded(cx, play_y - 36.0, chip_w, 26.0, 13.0, my3_surface());
+                    ui.text(
+                        Face::Medium,
+                        12.0,
+                        cx + 11.0,
+                        play_y - 31.0,
+                        my3_text(),
+                        chip,
+                    );
+                    cx += chip_w + 8.0;
+                }
 
-                let play = [left, card_y + card_h - 112.0, inner, 56.0];
                 let label = if self.launching {
                     "Starting…"
                 } else if self.error.is_some() {
@@ -1453,15 +1595,25 @@ impl Launcher {
                 } else {
                     "Set up"
                 };
-                button(&mut ui, &mut self.targets, play, label, Action::Play, true);
                 button(
                     &mut ui,
                     &mut self.targets,
-                    [left, card_y + card_h - 46.0, inner, 34.0],
-                    "Settings - Renderer",
-                    Action::OpenSettings(SettingsCategory::Video),
-                    false,
+                    [left, play_y, col - 66.0, 56.0],
+                    label,
+                    Action::Play,
+                    true,
                 );
+                let gear = [left + col - 56.0, play_y, 56.0, 56.0];
+                ui.rounded(gear[0], gear[1], 56.0, 56.0, 18.0, my3_surface());
+                ui.icon(
+                    Icon::NavGear,
+                    gear[0] + 16.0,
+                    gear[1] + 16.0,
+                    24.0,
+                    my3_text(),
+                );
+                self.targets
+                    .push((gear, Action::OpenSettings(SettingsCategory::Video)));
             }
         } else if page == Page::Skins {
             self.wardrobe.draw(
@@ -1475,32 +1627,77 @@ impl Launcher {
             self.list_view = Some(self.wardrobe.view);
             self.catalog.scroll = self.catalog.scroll.min(self.wardrobe.view[2]);
         } else if page.is_catalog() {
-            // Left panel: category, source, search and import. Right: the list.
-            let panel_w = 210.0_f32;
+            // Categories on the left, the list in the middle, filters on the right.
+            let rail_w = 132.0_f32;
+            let filter_w = 176.0_f32;
             let px = content_x;
             let mut py = 46.0 + slide_y;
-            for (tab, name) in [
-                (Page::Mods, "Mods"),
-                (Page::Packs, "Resource packs"),
-                (Page::Shaders, "Shaders"),
+            for (tab, name, icon) in [
+                (Page::Mods, "Mods", Icon::Mods),
+                (Page::Packs, "Resource packs", Icon::Packs),
+                (Page::Shaders, "Shaders", Icon::Shaders),
             ] {
-                button_rounded(
-                    &mut ui,
-                    &mut self.targets,
-                    [px, py, panel_w, 32.0],
-                    name,
-                    Action::Page(tab),
-                    page == tab,
-                    12.0,
-                );
-                py += 36.0;
+                let rect = [px, py, rail_w, 44.0];
+                let active = page == tab;
+                if active {
+                    let (g0, g1) = accent_gradient();
+                    gradient_rounded(&mut ui, px, py, rail_w, 44.0, 14.0, g0, g1);
+                } else {
+                    ui.rounded(px, py, rail_w, 44.0, 14.0, my3_surface());
+                }
+                let ink = if active { my3_on_accent() } else { my3_text() };
+                ui.icon(icon, px + 12.0, py + 13.0, 18.0, ink);
+                let label = ui.fit_text(Face::Medium, 12.5, name, rail_w - 46.0);
+                ui.text(Face::Medium, 12.5, px + 38.0, py + 13.0, ink, &label);
+                self.targets.push((rect, Action::Page(tab)));
+                py += 50.0;
             }
-            py += 4.0;
+
+            let fx = content_x + content_w - filter_w;
+            let mut fy = 46.0 + slide_y;
+            ui.rounded(
+                fx - 8.0,
+                fy - 6.0,
+                filter_w + 16.0,
+                h - fy - 4.0,
+                16.0,
+                my3_surface(),
+            );
+            let search_hint = if page == Page::Mods {
+                "Search mods or paste .hmod HTTPS link..."
+            } else {
+                "Search catalog..."
+            };
+            let search_rect = ui.text_field(
+                fx,
+                fy,
+                filter_w,
+                34.0,
+                "",
+                &self.catalog.query,
+                search_hint,
+                self.catalog.editing == Some("search"),
+            );
+            self.targets.push((search_rect, Action::Field("search")));
+            fy += 40.0;
+            button(
+                &mut ui,
+                &mut self.targets,
+                [fx, fy, filter_w, 32.0],
+                if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
+                    "Import .hmod"
+                } else {
+                    "Search"
+                },
+                Action::Search,
+                true,
+            );
+            fy += 40.0;
             if matches!(page, Page::Shaders | Page::Mods) {
                 use crate::ha_launcher::shader_catalog::Origin;
-                let seg_w = (panel_w - 6.0) * 0.5;
+                let seg_w = (filter_w - 6.0) * 0.5;
                 for (i, origin) in [Origin::Horizon, Origin::Modrinth].into_iter().enumerate() {
-                    let rect = [px + i as f32 * (seg_w + 6.0), py, seg_w, 28.0];
+                    let rect = [fx + i as f32 * (seg_w + 6.0), fy, seg_w, 30.0];
                     let active = (if page == Page::Mods {
                         self.catalog.config.mod_source
                     } else {
@@ -1519,70 +1716,34 @@ impl Launcher {
                         active,
                     );
                 }
-                py += 34.0;
+                fy += 38.0;
             }
-
-            let search_hint = if page == Page::Mods {
-                "Search mods or paste .hmod HTTPS link..."
-            } else {
-                "Search catalog..."
-            };
-            let search_rect = ui.text_field(
-                px,
-                py,
-                panel_w,
-                34.0,
-                "",
-                &self.catalog.query,
-                search_hint,
-                self.catalog.editing == Some("search"),
-            );
-            self.targets.push((search_rect, Action::Field("search")));
-            py += 40.0;
-            button(
-                &mut ui,
-                &mut self.targets,
-                [px, py, panel_w, 32.0],
-                if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
-                    "Import .hmod"
-                } else {
-                    "Search"
-                },
-                Action::Search,
-                true,
-            );
-            py += 38.0;
-
             let kind = match page {
                 Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
                 Page::Shaders => crate::ha_launcher::client::content_files::Kind::Shaders,
                 _ => crate::ha_launcher::client::content_files::Kind::Packs,
             };
-            let half = (panel_w - 6.0) * 0.5;
-            button(
-                &mut ui,
-                &mut self.targets,
-                [px, py, half, 29.0],
-                "Open folder",
-                Action::OpenFolder(kind),
-                false,
-            );
-            button(
-                &mut ui,
-                &mut self.targets,
-                [px + half + 6.0, py, half, 29.0],
-                "Import file",
-                Action::Import(kind),
-                false,
-            );
-            py += 35.0;
-            if py + 18.0 < h - 40.0 {
-                let status_line = self.error.as_deref().unwrap_or(&self.catalog.status);
-                let fitted = ui.fit_text(Face::Regular, 11.0, status_line, panel_w);
-                ui.text(Face::Regular, 11.0, px, py, my3_muted(), &fitted);
+            for (label, action) in [
+                ("Open folder", Action::OpenFolder(kind)),
+                ("Import file", Action::Import(kind)),
+            ] {
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [fx, fy, filter_w, 30.0],
+                    label,
+                    action,
+                    false,
+                );
+                fy += 36.0;
             }
-            let content_x = content_x + panel_w + 14.0;
-            let content_w = content_w - panel_w - 14.0;
+            if fy + 18.0 < h - 40.0 {
+                let status_line = self.error.as_deref().unwrap_or(&self.catalog.status);
+                let fitted = ui.fit_text(Face::Regular, 11.0, status_line, filter_w);
+                ui.text(Face::Regular, 11.0, fx, fy, my3_muted(), &fitted);
+            }
+            let content_x = content_x + rail_w + 10.0;
+            let content_w = content_w - rail_w - filter_w - 28.0;
 
             let bundled: Vec<_> = if page == Page::Mods
                 && self.catalog.config.mod_source
@@ -4091,7 +4252,7 @@ impl Launcher {
                     (
                         "Open directly in the game",
                         "Start in the selected instance. H > Launcher and the pause menu can still open the launcher",
-                        SettingControl::Toggle(c.open_directly, Action::ToggleOpenDirectly),
+                        SettingControl::Toggle(c.open_game_directly, Action::ToggleOpenDirectly),
                     ),
                     (
                         "Input host mode",
@@ -6443,9 +6604,9 @@ impl Launcher {
                 };
             }
             Some(Action::ToggleOpenDirectly) => {
-                self.catalog.config.open_directly = !self.catalog.config.open_directly;
+                self.catalog.config.open_game_directly = !self.catalog.config.open_game_directly;
                 self.catalog.config.save(&self.home)?;
-                self.catalog.status = if self.catalog.config.open_directly {
+                self.catalog.status = if self.catalog.config.open_game_directly {
                     format!(
                         "OrityRust now opens directly in profile {}. Press Launcher in the H menu or the pause menu to come back.",
                         self.catalog.config.profile + 1

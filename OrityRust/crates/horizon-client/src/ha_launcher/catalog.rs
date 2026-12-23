@@ -32,12 +32,14 @@ pub fn native_unsupported(project: &Project) -> bool {
 /// Asked once: the list asks for every row of every frame.
 fn native_mods_load() -> bool {
     static LOADS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *LOADS.get_or_init(|| match std::env::var("ORITYRUST_STORE_LOADER").as_deref() {
-        Ok("1") => true,
-        Ok("0") => false,
-        _ => std::fs::read_to_string("/proc/self/maps")
-            .is_ok_and(|maps| maps.contains("/libhorizon_mod_host.so")),
-    })
+    *LOADS.get_or_init(
+        || match std::env::var("ORITYRUST_STORE_LOADER").as_deref() {
+            Ok("1") => true,
+            Ok("0") => false,
+            _ => std::fs::read_to_string("/proc/self/maps")
+                .is_ok_and(|maps| maps.contains("/libhorizon_mod_host.so")),
+        },
+    )
 }
 
 /// Temporary dev registration published as Minecraft Nintendo Switch by PrismarineJS.
@@ -87,6 +89,10 @@ pub struct Config {
     /// button of the title screen and the pause menu comes back here.
     #[serde(default)]
     pub open_directly: bool,
+    /// Set only by the Settings switch: a cold start skips the launcher. `open_directly` is the
+    /// first-run choice and no longer decides this.
+    #[serde(default)]
+    pub open_game_directly: bool,
     #[serde(skip_serializing_if = "OnboardingState::is_unseen")]
     pub onboarding: OnboardingState,
     pub proxy: Option<String>,
@@ -736,6 +742,46 @@ pub struct Catalog {
         Vec<Project>,
     >,
 }
+/// The three most downloaded mods, resource packs and shader packs, for Home. Fetched once a
+/// run, off the window's thread; a list stays empty until it arrives.
+pub fn home_top(shaders: crate::ha_launcher::shader_catalog::Origin) -> [Vec<String>; 3] {
+    static TOP: std::sync::Mutex<[Vec<String>; 3]> =
+        std::sync::Mutex::new([Vec::new(), Vec::new(), Vec::new()]);
+    static STARTED: std::sync::Once = std::sync::Once::new();
+    let shader_source = shaders.source();
+    STARTED.call_once(move || {
+        std::thread::spawn(move || {
+            for (slot, kind) in [Kind::Mod, Kind::ResourcePack, Kind::Shader]
+                .into_iter()
+                .enumerate()
+            {
+                let mut query = Query::new("", kind);
+                query.limit = 30;
+                query.everything = true;
+                let found = match kind {
+                    Kind::ResourcePack => browser::modrinth::Modrinth.search(&query),
+                    Kind::Shader if shader_source == browser::SourceId::Modrinth => {
+                        browser::modrinth::search_shader_packs(&query)
+                    }
+                    _ => browser::horizon::Registry.search(&query),
+                };
+                match found {
+                    Ok(mut items) => {
+                        items.sort_by_key(|item| std::cmp::Reverse(item.downloads));
+                        TOP.lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner)[slot] =
+                            items.into_iter().take(3).map(|item| item.title).collect();
+                    }
+                    Err(error) => log::warn!("Launcher: Home's top list: {error}"),
+                }
+            }
+        });
+    });
+    TOP.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
 #[derive(Clone)]
 pub struct LocalItem {
     pub kind: crate::ha_launcher::client::content_files::Kind,

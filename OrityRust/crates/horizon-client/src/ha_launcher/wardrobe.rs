@@ -692,7 +692,7 @@ impl Wardrobe {
         } else {
             (h * 0.30).clamp(138.0, 192.0)
         };
-        let px = x;
+        let px = if wide { x + w - preview_w } else { x };
         self.rect = [px, preview_y, preview_w, preview_h];
 
         // Studio stage background with subtle inner rim and pedestal
@@ -706,14 +706,6 @@ impl Wardrobe {
             theme.surface_dim,
         );
         ui.stroke_rounded(px, preview_y, preview_w, preview_h, 16.0, 1.2, theme.border);
-
-        // Studio floor pedestal oval beneath the character
-        let ped_w = (preview_w * 0.46).clamp(72.0, 124.0);
-        let ped_h = 12.0;
-        let ped_x = px + (preview_w - ped_w) * 0.5;
-        let ped_y = preview_y + preview_h - 48.0;
-        ui.rounded(ped_x, ped_y, ped_w, ped_h, 6.0, theme.accent_soft);
-        ui.stroke_rounded(ped_x, ped_y, ped_w, ped_h, 6.0, 1.0, theme.border);
 
         // Top-left status badge inside studio card
         let badge_txt = if self.capes {
@@ -864,7 +856,7 @@ impl Wardrobe {
         }
 
         // 3. Right / Bottom Gallery & Details Column
-        let lx = if wide { x + preview_w + 16.0 } else { x };
+        let lx = x;
         let lw = if wide { w - preview_w - 16.0 } else { w };
         let listtop = if wide {
             preview_y + slide_y

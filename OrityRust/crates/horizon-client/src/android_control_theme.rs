@@ -364,12 +364,12 @@ fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
             u,
             v,
             &[
-                (0.16, 0.62, 0.16, 0.82),
-                (0.16, 0.82, 0.84, 0.82),
-                (0.84, 0.82, 0.84, 0.62),
-                (0.50, 0.14, 0.50, 0.62),
-                (0.30, 0.44, 0.50, 0.64),
-                (0.50, 0.64, 0.70, 0.44),
+                (0.14, 0.24, 0.40, 0.24),
+                (0.40, 0.24, 0.50, 0.36),
+                (0.14, 0.36, 0.86, 0.36),
+                (0.86, 0.36, 0.86, 0.80),
+                (0.86, 0.80, 0.14, 0.80),
+                (0.14, 0.80, 0.14, 0.24),
             ],
             0.065,
         ),
@@ -3600,6 +3600,231 @@ pub mod i18n {
             "Runtime Healthy" => "Kondisi baik",
             "Crash Log Recorded" => "Ada log crash",
             "Balanced Default" => "Seimbang",
+            "ACTIVE TOUCH ZONE & VISIBILITY RULES" => "ZONA SENTUH AKTIF & ATURAN TAMPIL",
+            "AIMING, VIRTUAL MOUSE & GYROSCOPE" => "BIDIKAN, MOUSE VIRTUAL & GIROSKOP",
+            "ANALOG BASE RING GEOMETRY & INPUT MODE" => "BENTUK CINCIN ANALOG & MODE INPUT",
+            "Add" => "Tambah",
+            "Advanced" => "Lanjutan",
+            "Aiming" => "Bidikan",
+            "Animated block textures, view bobbing, FOV transitions & menu motion" => {
+                "Animasi tekstur blok, goyangan pandangan, transisi FOV & menu"
+            }
+            "Applied preset visibility to all controls." => {
+                "Visibilitas preset diterapkan ke semua kontrol."
+            }
+            "Apply Standard Menu Visibility" => "Terapkan visibilitas menu standar",
+            "Area: Fixed" => "Area: Tetap",
+            "Area: Follow" => "Area: Mengikuti",
+            "Area: Mid-Left" => "Area: Tengah kiri",
+            "Area: Right Side" => "Area: Sisi kanan",
+            "Attack" => "Serang",
+            "Authoritative toggle for MCPE and GoyControl menus" => {
+                "Sakelar utama menu MCPE dan GoyControl"
+            }
+            "Automatically jump when walking into 1-block ledges" => {
+                "Lompat otomatis saat menabrak blok setinggi 1"
+            }
+            "BASE COLOR" => "WARNA DASAR",
+            "BTN" => "TBL",
+            "BUTTON COLOR" => "WARNA TOMBOL",
+            "BUTTON SIZING, HANDEDNESS & BEHAVIOR" => "UKURAN TOMBOL, TANGAN & PERILAKU",
+            "BUTTON STYLE, ICON BADGE & OPACITY" => "GAYA TOMBOL, IKON & TRANSPARANSI",
+            "Built-in" => "Bawaan",
+            "Button" => "Tombol",
+            "Buttons" => "Tombol",
+            "CONTROL MODE" => "MODE KONTROL",
+            "Camera" => "Kamera",
+            "Centered component horizontally (X = 50%)." => {
+                "Komponen diposisikan di tengah (X = 50%)."
+            }
+            "Circle/Pill" => "Bulat/Pil",
+            "Component Properties" => "Properti komponen",
+            "Configure control appearance & behavior" => "Atur tampilan & perilaku kontrol",
+            "Configure touch controls, virtual mouse & feedback" => {
+                "Atur kontrol sentuh, mouse virtual & getaran"
+            }
+            "Confirm" => "Konfirmasi",
+            "Control Presets" => "Preset kontrol",
+            "Copy Preset Layout — Enter Name & Description" => {
+                "Salin preset — isi nama & deskripsi"
+            }
+            "Create Independent Preset Copy" => "Buat salinan preset",
+            "Create New Preset & Save" => "Buat preset baru & simpan",
+            "Crosshair" => "Bidik tengah",
+            "Custom layout & keybinds" => "Tata letak & tombol kustom",
+            "Customize stick knob, analog base ring, active zone & visibility" => {
+                "Atur knob, cincin analog, zona aktif & visibilitas"
+            }
+            "Customize style, icon, opacity, shape, stroke & visibility" => {
+                "Atur gaya, ikon, transparansi, bentuk, garis & visibilitas"
+            }
+            "Customize visual style, icon badge, geometry, stroke & events" => {
+                "Atur gaya, ikon, bentuk, garis & aksi"
+            }
+            "Cut Octagon" => "Segi delapan",
+            "DESCRIPTION" => "DESKRIPSI",
+            "Default layout cannot be overwritten. Please create a new preset below." => {
+                "Tata letak bawaan tidak bisa ditimpa. Buat preset baru di bawah."
+            }
+            "Default preset is protected and cannot be replaced. Create a new preset below." => {
+                "Preset bawaan dilindungi. Buat preset baru di bawah."
+            }
+            "Delete Button" => "Hapus tombol",
+            "Diamond" => "Wajik",
+            "Discard & Exit" => "Buang & keluar",
+            "Edit Preset Name & Description" => "Ubah nama & deskripsi preset",
+            "Exclusive Binding (Keyboard OR Mouse) • Icon, style & geometry" => {
+                "Satu fungsi (keyboard ATAU mouse) • Ikon, gaya & bentuk"
+            }
+            "FAST AIM, VIRTUAL MOUSE & CONTROLS" => "BIDIK CEPAT, MOUSE VIRTUAL & KONTROL",
+            "FEEDBACK, GAMEPLAY & SHORTCUTS" => "GETARAN, PERMAINAN & PINTASAN",
+            "Force Kill" => "Paksa tutup",
+            "Gameplay vibration: OFF" => "Getar permainan: MATI",
+            "Gameplay vibration: ON" => "Getar permainan: NYALA",
+            "Global Button Scale" => "Skala semua tombol",
+            "Grid Snap: OFF" => "Tempel kisi: MATI",
+            "Grid Snap: ON" => "Tempel kisi: NYALA",
+            "HIDDEN" => "TERSEMBUNYI",
+            "Hexagon" => "Segi enam",
+            "Hidden: HIDE" => "Sembunyi: YA",
+            "Hidden: SHOWN" => "Sembunyi: TIDAK",
+            "Hint Label" => "Label petunjuk",
+            "Icon Badge" => "Ikon",
+            "In-Game Animations" => "Animasi dalam game",
+            "Inactive (Cleared)" => "Nonaktif (kosong)",
+            "Inventory" => "Inventaris",
+            "Joystick & Analog Base Inspector" => "Pengaturan joystick & analog",
+            "Joystick + Crosshair" => "Joystick + bidik tengah",
+            "Joystick + Tap to Interact" => "Joystick + ketuk untuk interaksi",
+            "Joystick Active Zone" => "Zona aktif joystick",
+            "KEYBOARD BINDING (EXCLUSIVE)" => "TOMBOL KEYBOARD (EKSKLUSIF)",
+            "Keep movement controls active while inventory is open" => {
+                "Kontrol gerak tetap aktif saat inventaris terbuka"
+            }
+            "Keyboard Button" => "Tombol keyboard",
+            "Keys" => "Tombol",
+            "Latch sprint on tap instead of holding" => "Lari tetap aktif cukup diketuk",
+            "Left-Handed Layout" => "Tata letak kidal",
+            "MCPE (Default)" => "MCPE (bawaan)",
+            "MCPE Controls" => "Kontrol MCPE",
+            "MOUSE / ACTION BINDING (EXCLUSIVE)" => "TOMBOL MOUSE / AKSI (EKSKLUSIF)",
+            "Mirror movement and action buttons horizontally" => {
+                "Tukar posisi tombol gerak dan aksi"
+            }
+            "Mode: Hold" => "Mode: Tahan",
+            "Mode: Toggle" => "Mode: Sakelar",
+            "Move: D-Pad" => "Gerak: D-Pad",
+            "Move: Joystick" => "Gerak: Joystick",
+            "Move: Tap Stick" => "Gerak: Stik ketuk",
+            "Movement & Aim Mode" => "Mode gerak & bidik",
+            "NEW PRESET NAME" => "NAMA PRESET BARU",
+            "None" => "Tidak ada",
+            "OPTION B: CREATE A NEW PRESET AS..." => "OPSI B: BUAT PRESET BARU...",
+            "Off by default; enable for desktop pointer in menus & inventory" => {
+                "Bawaan mati; nyalakan untuk kursor di menu & inventaris"
+            }
+            "Off uses crouching to raise the shield" => "Jika mati, jongkok mengangkat perisai",
+            "Offhand Button" => "Tombol tangan kiri",
+            "Open 104-key PC keyboard, mouse buttons, scroll wheel & actions" => {
+                "Buka keyboard PC 104 tombol, mouse, roda & aksi"
+            }
+            "Open Logs" => "Buka log",
+            "Open layout & property studio" => "Buka editor tata letak & properti",
+            "Open layout editor" => "Buka editor tata letak",
+            "Option A: Replace existing preset" => "Opsi A: Ganti preset yang ada",
+            "Option A: Replace existing preset (Protected)" => "Opsi A: Ganti preset (dilindungi)",
+            "OrityRust Control Hub" => "Pusat Kontrol OrityRust",
+            "POINTER, CAMERA & AIM" => "KURSOR, KAMERA & BIDIKAN",
+            "PRESET NAME" => "NAMA PRESET",
+            "Pass-Thru: OFF" => "Tembus: MATI",
+            "Pass-Thru: ON" => "Tembus: NYALA",
+            "Pause" => "Jeda",
+            "Pause in the Background" => "Jeda saat di latar belakang",
+            "Pause the game and its sound when OrityRust leaves the screen" => {
+                "Jeda game dan suaranya saat OrityRust tidak di layar"
+            }
+            "Pointer Size" => "Ukuran kursor",
+            "Preset Vis for All" => "Visibilitas untuk semua",
+            "Press any key on your keyboard to bind it to this slot." => {
+                "Tekan tombol keyboard untuk dipasang di slot ini."
+            }
+            "Props" => "Properti",
+            "QUICK DESKTOP KEYS & CUSTOM INPUT" => "TOMBOL PC CEPAT & INPUT KUSTOM",
+            "REAL-TIME 3D RESOLUTION & PERFORMANCE" => "RESOLUSI 3D & PERFORMA",
+            "Real-Time 3D Resolution Scale (Zero-Lag)" => "Skala resolusi 3D (tanpa jeda)",
+            "Recommended" => "Utama",
+            "Redid change." => "Perubahan diulang.",
+            "Replace & Save" => "Ganti & simpan",
+            "Reset Canvas to Default Layout" => "Kembalikan tata letak bawaan",
+            "Reset Shape & Scale" => "Reset bentuk & skala",
+            "Reset in-game vs in-menu visibility flags for active system" => {
+                "Reset visibilitas di game/menu"
+            }
+            "Resume" => "Lanjutkan",
+            "Reverse vertical camera look direction" => "Balik arah kamera vertikal",
+            "Rounded" => "Membulat",
+            "SHAPE GEOMETRY, STROKE & ASPECT RATIO" => "BENTUK, GARIS & RASIO",
+            "STICK COLOR" => "WARNA STIK",
+            "STICK KNOB DIMENSIONS & STROKE" => "UKURAN KNOB & GARIS",
+            "STROKE COLOR" => "WARNA GARIS",
+            "Save" => "Simpan",
+            "Save Preset (Replace / Save As...)" => "Simpan preset (ganti / simpan sebagai)",
+            "Save Preset Details" => "Simpan detail preset",
+            "Save your changes before leaving, or go back without saving?" => {
+                "Simpan perubahan sebelum keluar?"
+            }
+            "Send Custom Input (Keyboard / Mouse / Action)" => {
+                "Kirim input kustom (keyboard / mouse / aksi)"
+            }
+            "Separate Shield Button" => "Tombol perisai terpisah",
+            "Show Keys beside Back; fields still open the keyboard automatically" => {
+                "Tampilkan tombol keyboard di samping Kembali"
+            }
+            "Show the swap-hands button" => "Tampilkan tombol tukar tangan",
+            "Square" => "Kotak",
+            "Swap/Drop" => "Tukar/Buang",
+            "Swipe: OFF" => "Geser: MATI",
+            "Swipe: ON" => "Geser: NYALA",
+            "Switch Control System" => "Ganti sistem kontrol",
+            "Tap Name or Desc to type; press Enter, then tap Create New Preset." => {
+                "Ketuk Nama/Deskripsi untuk mengetik; tekan Enter lalu Buat preset baru."
+            }
+            "Tap a field to type; press Enter to close keyboard, then tap Save below." => {
+                "Ketuk kolom untuk mengetik; tekan Enter lalu Simpan."
+            }
+            "Tap to type" => "Ketuk untuk mengetik",
+            "Text Only" => "Teks saja",
+            "Tilt device for fine camera and bow aiming" => {
+                "Miringkan HP untuk membidik kamera dan panah"
+            }
+            "Toggle Sprint" => "Lari sakelar",
+            "Touch Look Sensitivity" => "Sensitivitas pandangan sentuh",
+            "Type the label, then press Enter. Empty = default name." => {
+                "Ketik label lalu Enter. Kosong = nama bawaan."
+            }
+            "UI vibration: OFF" => "Getar UI: MATI",
+            "UI vibration: ON" => "Getar UI: NYALA",
+            "Unassigned" => "Belum dipasang",
+            "Undid last change." => "Perubahan dibatalkan.",
+            "Unsaved Layout Changes" => "Tata letak belum disimpan",
+            "Use center crosshair instead of tap-anywhere interaction" => {
+                "Pakai bidik tengah, bukan ketuk di mana saja"
+            }
+            "Use/Potion" => "Pakai/Ramuan",
+            "Vanilla touch controls" => "Kontrol sentuh vanilla",
+            "Virtual Mouse Button" => "Tombol mouse virtual",
+            "Virtual Mouse Speed" => "Kecepatan mouse virtual",
+            "Visible in Game" => "Tampil di game",
+            "Visible in Menu" => "Tampil di menu",
+            "Visible: NO" => "Tampil: TIDAK",
+            "Visible: YES" => "Tampil: YA",
+            "Windows 11 pointer; auto-shows when MCPE controls are hidden" => {
+                "Kursor ala Windows 11; muncul saat kontrol MCPE disembunyikan"
+            }
+            "You have modified your control layout in this session." => {
+                "Tata letak kontrolmu sudah diubah."
+            }
+            "Zoom" => "Perbesar",
             _ => return None,
         })
     }

@@ -67,6 +67,8 @@ pub(super) struct Launcher {
     pub(super) launch_pending_tick: bool,
     pub(super) diagnostics_modal_open: bool,
     focus: Option<usize>,
+    /// When the next frame is due; input pulls it to now.
+    next_frame: Instant,
     diagnostic_export: Option<mpsc::Receiver<std::result::Result<String, String>>>,
 }
 
@@ -147,7 +149,9 @@ impl Launcher {
         }
         crate::ha_launcher::configure_input_mode(catalog.config.input_host);
         crate::ha_launcher::device_runtime::configure(catalog.config.device);
-        crate::ha_launcher::client::ui_theme::set_ui_scale_percent(crate::ha_launcher::ority_ui::scale_for(catalog.config.ui_scale_percent));
+        crate::ha_launcher::client::ui_theme::set_ui_scale_percent(
+            crate::ha_launcher::ority_ui::scale_for(catalog.config.ui_scale_percent),
+        );
         crate::ha_launcher::client::ui_theme::motion::set_launcher_animations_disabled(
             catalog.config.disable_launcher_animations,
         );
@@ -206,7 +210,8 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            pending_focus: None,
+            pending_next_frame: Instant::now(),
+            focus: None,
             drag: None,
             chooser: None,
             exit_confirmation: false,
@@ -509,6 +514,9 @@ impl ApplicationHandler for Launcher {
         if matches!(event, WindowEvent::Focused(true)) {
             self.configure_screen();
         }
+        if !matches!(event, WindowEvent::RedrawRequested) {
+            self.next_frame = Instant::now();
+        }
         let result = match event {
             WindowEvent::CloseRequested => {
                 self.request_back();
@@ -680,7 +688,10 @@ impl ApplicationHandler for Launcher {
                 crate::ha_launcher::client::ui_theme::reset_atlas();
                 crate::ha_launcher::ority_ui::reload_wallpaper();
                 self.catalog.refresh(&self.home);
-                if !matches!(self.catalog.page, crate::ha_launcher::catalog::Page::Settings) {
+                if !matches!(
+                    self.catalog.page,
+                    crate::ha_launcher::catalog::Page::Settings
+                ) {
                     self.catalog.show_installed(notice.kind);
                 }
             }
@@ -697,9 +708,6 @@ impl ApplicationHandler for Launcher {
             if let Err(error) = self.launch_game() {
                 self.fail(error);
             }
-        }
-        if let Some(window) = &self.window {
-            window.request_redraw();
         }
         let frame_ms = if self.worker.is_some()
             || self.launching
@@ -722,9 +730,18 @@ impl ApplicationHandler for Launcher {
         } else {
             100
         };
-        events.set_control_flow(ControlFlow::WaitUntil(
-            Instant::now() + Duration::from_millis(frame_ms),
-        ));
+        // Asking for a redraw on every wake kept the loop spinning at full rate on an idle menu.
+        let now = Instant::now();
+        let frame = Duration::from_millis(frame_ms);
+        if now >= self.next_frame {
+            if let Some(window) = &self.window {
+                window.request_redraw();
+            }
+            self.next_frame = now + frame;
+        } else {
+            self.next_frame = self.next_frame.min(now + frame);
+        }
+        events.set_control_flow(ControlFlow::WaitUntil(self.next_frame));
     }
     fn exiting(&mut self, _events: &ActiveEventLoop) {}
 }

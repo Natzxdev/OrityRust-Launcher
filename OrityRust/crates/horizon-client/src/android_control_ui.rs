@@ -1705,16 +1705,27 @@ pub fn draw_goy_hud(
     ui.finish();
 }
 
+/// The hub's category tab `index`, in the bar under its header (drawn and hit there).
+fn hub_tab_rect(dx: f32, dy: f32, dw: f32, index: usize) -> [f32; 4] {
+    let width = (dw - 20.0) / 5.0;
+    [
+        dx + 10.0 + index as f32 * width,
+        dy + 53.0,
+        width - 4.0,
+        34.0,
+    ]
+}
+
 fn hub_metrics(w: f32, h: f32) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32) {
     let dw = (w - 16.0).clamp(352.0, 610.0);
     let dh = (h - 12.0).clamp(264.0, 420.0);
     let dx = (w - dw) * 0.5;
     let dy = (h - dh) * 0.5;
     let side_w = (dw * 0.25).clamp(114.0, 148.0);
-    let cx = dx + side_w + 16.0;
-    let cw = dw - side_w - 32.0;
-    let body_top = dy + 54.0;
-    let body_h = (dh - 64.0).max(160.0);
+    let cx = dx + 16.0;
+    let cw = dw - 32.0;
+    let body_top = dy + 94.0;
+    let body_h = (dh - 104.0).max(160.0);
     (dw, dh, dx, dy, side_w, cx, cw, body_top, body_h)
 }
 
@@ -1878,7 +1889,7 @@ impl TouchUi {
             return None;
         }
 
-        let (dw, dh, dx, dy, side_w, cx, cw, body_top, body_h) = hub_metrics(w, h);
+        let (dw, dh, dx, dy, _, cx, cw, body_top, body_h) = hub_metrics(w, h);
         let content_pane = [cx - 4.0, body_top, cw + 8.0, body_h];
 
         // A vertical swipe beginning on a slider scrolls the pane. Defer its
@@ -2352,10 +2363,8 @@ impl TouchUi {
             }
 
             // Left Sidebar Category Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
-            let tab_start_y = dy + 54.0;
             for ti in 0..5u8 {
-                let ty = tab_start_y + ti as f32 * 39.0;
-                if inside([dx + 10.0, ty, side_w - 16.0, 35.0]) {
+                if inside(hub_tab_rect(dx, dy, dw, ti as usize)) {
                     if self.hub_tab != ti {
                         self.hub_tab = ti;
                         self.hub_scroll = 0.0;
@@ -2760,6 +2769,18 @@ impl TouchUi {
         a: &HudAtlas,
         settings: &crate::android_controls::Settings,
     ) {
+        // Its words are translated like the launcher's (the game's own screens are not).
+        crate::android_control_theme::i18n::set_in_launcher(true);
+        self.draw_control_hub(b, a, settings);
+        crate::android_control_theme::i18n::set_in_launcher(false);
+    }
+
+    fn draw_control_hub(
+        &self,
+        b: &mut HudBatch,
+        a: &HudAtlas,
+        settings: &crate::android_controls::Settings,
+    ) {
         use crate::android_control_theme::{Face, Icon, Ui, color};
         use crate::android_controls::ControlStyle;
         if !settings.show_control_hub {
@@ -2881,7 +2902,7 @@ impl TouchUi {
         // Backdrop scrim & Modal Shell with expressive entrance slide
         let scrim_a = (185.0 * open_ease.clamp(0.35, 1.0)).round() as u8;
         ui.fill(0.0, 0.0, w, h, rgba(6, 5, 14, scrim_a));
-        let (dw, dh, dx, dy_base, side_w, cx, cw, body_top_base, body_h) = hub_metrics(w, h);
+        let (dw, dh, dx, dy_base, _, cx, cw, body_top_base, body_h) = hub_metrics(w, h);
         let slide_y = (1.0 - open_ease) * 18.0;
         let dy = dy_base + slide_y;
         let body_top = body_top_base + slide_y;
@@ -2889,9 +2910,8 @@ impl TouchUi {
         ui.rounded(dx + 2.0, dy + 6.0, dw, dh, 20.0, rgba(0, 0, 0, 170));
         ui.rounded(dx, dy, dw, dh, 20.0, surface_bg);
 
-        // Left Sidebar Background & Vertical Divider
-        ui.rounded(dx + 2.0, dy + 48.0, side_w, dh - 50.0, 16.0, sidebar_bg);
-        ui.fill(dx + side_w, dy + 48.0, 1.0, dh - 48.0, border_c);
+        // The category bar under the header
+        ui.rounded(dx + 8.0, dy + 51.0, dw - 16.0, 38.0, 19.0, sidebar_bg);
         ui.fill(dx, dy + 47.0, dw, 1.0, border_c);
         ui.stroke_rounded(dx, dy, dw, dh, 20.0, 1.4, border_c);
 
@@ -2967,25 +2987,26 @@ impl TouchUi {
             (Icon::MicrosoftGrid, "Buttons"),
             (Icon::Flask, "Advanced"),
         ];
-        let tab_start_y = dy + 54.0;
         for (ti, (ic, lbl)) in tabs.into_iter().enumerate() {
-            let ty = tab_start_y + ti as f32 * 39.0;
+            let tr = hub_tab_rect(dx, dy, dw, ti);
             let active = self.hub_tab == ti as u8;
-            let tr = [dx + 10.0, ty, side_w - 18.0, 34.0];
             if active {
-                ui.rounded(tr[0], tr[1], tr[2], tr[3], 10.0, accent);
-                ui.rounded(tr[0] - 4.0, tr[1] + 7.0, 3.0, 20.0, 1.5, accent_hi);
+                ui.rounded(tr[0], tr[1], tr[2], tr[3], 17.0, accent);
             }
-            let fg = if active { text_c } else { muted_c };
-            ui.icon(ic, tr[0] + 9.0, tr[1] + 9.0, 15.0, fg);
-            ui.text(
-                if active { Face::SemiBold } else { Face::Medium },
-                10.6,
-                tr[0] + 29.0,
-                tr[1] + 8.0,
-                fg,
-                lbl,
-            );
+            let fg = if active { accent_fg } else { muted_c };
+            // A narrow hub has room for the words or the icons, not both.
+            if tr[2] >= 100.0 {
+                ui.icon(ic, tr[0] + 10.0, tr[1] + 10.0, 14.0, fg);
+                ui.centered_fit(
+                    Face::SemiBold,
+                    10.6,
+                    [tr[0] + 26.0, tr[1], tr[2] - 30.0, tr[3]],
+                    fg,
+                    lbl,
+                );
+            } else {
+                ui.centered_fit(Face::SemiBold, 10.0, tr, fg, lbl);
+            }
         }
 
         // Scrollable Right Content Panel with scissor clip and tab transition slide

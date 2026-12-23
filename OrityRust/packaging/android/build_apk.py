@@ -44,7 +44,7 @@ LABEL = "OrityRust Launcher"
 # OrityRustPreview) and its own sign-in and game files. Preview is what Natzxdev/OrityRust-Launcher's
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
-VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", " Preview")}
+VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", "")}
 VERSION_NAME = "0.0.1-beta"
 VERSION_CODE = 1
 MIN_SDK = 26  # AAudio (cpal)

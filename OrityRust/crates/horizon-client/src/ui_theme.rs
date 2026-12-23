@@ -705,6 +705,32 @@ impl<'a> Ui<'a> {
         self.text(face, size, cx - w / 2.0, y, color, text);
     }
 
+    /// OrityRust's loader: nine blocks rising in a diagonal wave, `size` across.
+    pub fn block_loader(&mut self, cx: f32, cy: f32, size: f32, secs: f32, ink: u32) {
+        let cell = size / 3.0;
+        let block = cell * 0.76;
+        for row in 0..3 {
+            for col in 0..3 {
+                let wave = (secs * 0.9 - (row + col) as f32 * 0.12).rem_euclid(1.0);
+                let rise = if wave < 0.5 {
+                    (wave * std::f32::consts::TAU).sin()
+                } else {
+                    0.0
+                };
+                let x = cx - size / 2.0 + col as f32 * cell + (cell - block) / 2.0;
+                let y = cy - size / 2.0 + row as f32 * cell + (cell - block) / 2.0;
+                self.rounded(
+                    x,
+                    y - rise * cell * 0.45,
+                    block,
+                    block,
+                    block * 0.2,
+                    color::with_alpha(ink, 0.3 + 0.7 * rise),
+                );
+            }
+        }
+    }
+
     // ---- the launcher's components ----
 }
 
@@ -733,6 +759,15 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
     draw_boot_log(atlas, batch, logs);
 }
 
+/// Seconds since the first loading frame: the loader's clock.
+pub fn loader_clock() -> f32 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START
+        .get_or_init(std::time::Instant::now)
+        .elapsed()
+        .as_secs_f32()
+}
+
 /// The wordmark with its tagline, centred.
 fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let mut ui = Ui::new(atlas, batch, (0.0, 0.0));
@@ -755,6 +790,8 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
         BOOT_LOG,
         tagline,
     );
+    let (cx, below) = (ui.w / 2.0, top + block + 36.0);
+    ui.block_loader(cx, below, 40.0, loader_clock(), color::ACCENT);
     ui.finish();
 }
 

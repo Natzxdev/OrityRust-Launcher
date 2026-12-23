@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Files handed to the game from outside its folder (Android's "Open with", share and file picker,
 //! Horizon Android's folder): the inbox installed on a worker (horizon_client::import), told by a
 //! banner across the top of every screen, the setup's too. It drops in with a sound as a file
@@ -500,23 +502,9 @@ fn fit(ui: &Ui<'_>, text: &str, max: f32, most: usize) -> Vec<String> {
     lines
 }
 
-/// Eight dots round the tile's middle, the brightest going round.
+/// The launcher's block loader on the tile.
 fn spinner(ui: &mut Ui<'_>, cx: f32, cy: f32, running: Duration, ink: u32) {
-    let turn = running.as_secs_f32() / 0.9;
-    for i in 0..8 {
-        let a = i as f32 / 8.0 * std::f32::consts::TAU;
-        let behind = (turn * 8.0 - i as f32).rem_euclid(8.0) / 8.0;
-        let alpha = 0.25 + 0.75 * (1.0 - behind).powi(2);
-        let (x, y) = (cx + a.cos() * 17.0, cy + a.sin() * 17.0);
-        ui.rounded(
-            x - 3.7,
-            y - 3.7,
-            7.4,
-            7.4,
-            3.7,
-            color::with_alpha(ink, alpha),
-        );
-    }
+    ui.block_loader(cx, cy, 36.0, running.as_secs_f32(), ink);
 }
 
 /// Our own pixel icons, a cell to a character (palette in `shade`; '.' is clear).

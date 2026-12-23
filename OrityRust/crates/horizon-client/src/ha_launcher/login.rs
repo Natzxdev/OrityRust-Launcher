@@ -339,7 +339,7 @@ impl Login {
         let scale_in = 0.95 + 0.05 * modal_t;
         let w = (ui.w - 24.0).min(620.0) * scale_in;
         let h = (ui.h - 20.0).min(600.0) * scale_in;
-        let x = ui.w - w - 10.0;
+        let x = 10.0;
         let mut y = (ui.h - h) * 0.5 + (1.0 - modal_t) * 14.0;
         if editing.is_some()
             && let Some(bottom_px) = crate::ha_launcher::native_ime::viewport_bottom()
@@ -464,9 +464,9 @@ impl Login {
         let field_h = ((content_h - 116.0) / 3.0 - gap).clamp(42.0, 56.0);
 
         if self.providers {
-            let gap = 12.0;
-            let cw = ((w - 40.0 - gap) * 0.5).max(120.0);
-            let ch = ((content_h - 54.0 - gap) * 0.5).clamp(84.0, 96.0);
+            let gap = 8.0;
+            let ch = ((footer_y - content_y - gap * 4.0) / 4.0).clamp(36.0, 60.0);
+            let cw = w - 40.0;
             for (i, (label, note, action, mark)) in [
                 (
                     "Microsoft",
@@ -491,33 +491,42 @@ impl Login {
             .into_iter()
             .enumerate()
             {
-                let cx = x + 20.0 + (i % 2) as f32 * (cw + gap);
-                let cy = content_y + (i / 2) as f32 * (ch + gap);
-                ui.rounded(cx, cy, cw, ch, 16.0, login_surface());
-                ui.border(cx, cy, cw, ch, 16.0, login_border());
-                ui.rounded(cx + 14.0, cy + 14.0, 34.0, 34.0, 11.0, login_accent_soft());
+                let cx = x + 20.0;
+                let cy = content_y + i as f32 * (ch + gap);
+                let badge = (ch - 12.0).min(34.0);
+                ui.rounded(cx, cy, cw, ch, 14.0, login_surface());
+                ui.border(cx, cy, cw, ch, 14.0, login_border());
+                ui.rounded(
+                    cx + 10.0,
+                    cy + (ch - badge) * 0.5,
+                    badge,
+                    badge,
+                    badge * 0.5,
+                    login_accent_soft(),
+                );
                 ui.text(
                     Face::SemiBold,
-                    15.0,
-                    cx + 23.0,
-                    cy + 21.0,
+                    13.0,
+                    cx + 10.0 + badge * 0.5 - ui.measure(Face::SemiBold, 13.0, mark) * 0.5,
+                    cy + ch * 0.5 - 8.0,
                     login_accent(),
                     mark,
                 );
+                let tx = cx + badge + 22.0;
                 ui.text(
                     Face::SemiBold,
-                    15.0,
-                    cx + 14.0,
-                    cy + 50.0,
+                    14.0,
+                    tx,
+                    cy + ch * 0.5 - 16.0,
                     login_text(),
                     label,
                 );
-                let note = ui.fit_text(Face::Regular, 11.5, note, cw - 28.0);
+                let note = ui.fit_text(Face::Regular, 11.0, note, cx + cw - tx - 10.0);
                 ui.text(
                     Face::Regular,
-                    11.5,
-                    cx + 14.0,
-                    cy + 68.0,
+                    11.0,
+                    tx,
+                    cy + ch * 0.5 + 2.0,
                     login_muted(),
                     &note,
                 );
