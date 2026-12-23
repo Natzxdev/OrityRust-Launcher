@@ -116,6 +116,54 @@ fn card_texts(card: Card) -> [&'static str; 4] {
     }
 }
 
+/// True when the phone's language is Indonesian (Android reports "in" or "id").
+fn indonesian() -> bool {
+    matches!(
+        crate::android::android_app().config().language().as_deref(),
+        Some("in" | "id")
+    )
+}
+
+fn card_texts_id(card: Card) -> [&'static str; 4] {
+    match card {
+        Card::Folder(Stage::Ask) => [
+            "Simpan file di tempat yang mudah dibuka",
+            "OrityRust bisa menyimpan world, pack, mod, dan screenshot di folder OrityRust pada \
+             penyimpanan HP, yang bisa dibuka pengelola file apa pun (atau komputer lewat USB). \
+             Android akan meminta izin akses file.",
+            "Siapkan",
+            "Nanti saja",
+        ],
+        Card::Folder(Stage::Waiting) => [
+            "Izinkan akses file",
+            "Aktifkan izin untuk OrityRust di layar yang terbuka, lalu kembali ke sini.",
+            "Buka lagi",
+            "Nanti saja",
+        ],
+        Card::Folder(Stage::Restart) => [
+            "Siap",
+            "Mulai ulang OrityRust untuk memindahkan world, pack, dan pengaturan ke folder \
+             OrityRust. File disalin dulu, tidak ada yang hilang.",
+            "Mulai ulang",
+            "Nanti",
+        ],
+        Card::Horizon(false) => [
+            "Pindah dari Horizon Android?",
+            "Horizon Android sekarang bagian dari OrityRust. Tutup Horizon Android, lalu di folder \
+             yang terbuka pilih Gunakan folder ini dan Izinkan. World dan resource pack disalin.",
+            "Pindahkan",
+            "Nanti saja",
+        ],
+        Card::Horizon(true) => [
+            "Pindah dari Horizon Android?",
+            "World dan resource pack sedang disalin. Catatan di atas menunjukkan hasilnya. Tekan \
+             Selesai kalau sudah masuk.",
+            "Selesai",
+            "Pilih folder lagi",
+        ],
+    }
+}
+
 /// The UI's scale for a window of `w` x `h` pixels (as `Ui::new`).
 fn density(w: f32, h: f32) -> f32 {
     (w / 1040.0).min(h / 700.0).clamp(1.0, 4.0)
@@ -182,12 +230,20 @@ impl Game<'_> {
         let Some(card) = self.files_offer_shown() else {
             return;
         };
-        let [title, body, primary, other] = card_texts(card);
+        let [title, body, primary, other] = if indonesian() {
+            card_texts_id(card)
+        } else {
+            card_texts(card)
+        };
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
         let (w, h) = (ui.w, ui.h);
-        ui.fill(0.0, 0.0, w, h, color::with_alpha(color::bg(), 0.72));
-        let card_w = (w - 48.0).min(470.0);
-        let pad = 22.0;
+        // OrityRust sheet: docked to the bottom, text on the left, stacked buttons on the right.
+        ui.fill(0.0, 0.0, w, h, color::with_alpha(color::bg(), 0.55));
+        let sheet_w = (w - 32.0).min(900.0);
+        let pad = 24.0;
+        let button_w = (sheet_w * 0.26).clamp(150.0, 220.0);
+        let button_h = 46.0;
+        let text_w = sheet_w - button_w - 3.0 * pad;
         let mut lines = Vec::new();
         let mut line = String::new();
         for word in body.split(' ') {
@@ -196,33 +252,34 @@ impl Game<'_> {
             } else {
                 format!("{line} {word}")
             };
-            if !line.is_empty() && ui.measure(Face::Regular, 14.0, &next) > card_w - 2.0 * pad {
+            if !line.is_empty() && ui.measure(Face::Regular, 14.0, &next) > text_w {
                 lines.push(std::mem::replace(&mut line, word.to_owned()));
             } else {
                 line = next;
             }
         }
         lines.push(line);
-        let button_h = 40.0;
-        let card_h = pad + 26.0 + 12.0 + lines.len() as f32 * 21.0 + 22.0 + button_h + pad;
-        let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0));
-        ui.rounded(x, y, card_w, card_h, 14.0, color::bg());
-        ui.border(x, y, card_w, card_h, 14.0, color::border());
-        ui.text(Face::Semibold, 18.0, x + pad, y + pad, color::text(), title);
-        let mut ty = y + pad + 26.0 + 12.0;
+        let text_h = 30.0 + 10.0 + lines.len() as f32 * 21.0;
+        let buttons_h = 2.0 * button_h + 10.0;
+        let sheet_h = text_h.max(buttons_h) + 2.0 * pad;
+        let (x, y) = ((w - sheet_w) / 2.0, (h - sheet_h - 16.0).max(8.0));
+        ui.rounded(x, y, sheet_w, sheet_h, 24.0, color::raised());
+        ui.rounded(x + 24.0, y, 64.0, 4.0, 2.0, color::ACCENT);
+        ui.text(Face::Semibold, 20.0, x + pad, y + pad, color::text(), title);
+        let mut ty = y + pad + 30.0 + 10.0;
         for line in &lines {
             ui.text(Face::Regular, 14.0, x + pad, ty, color::MUTED, line);
             ty += 21.0;
         }
-        let by = y + card_h - pad - button_h;
-        let bw = (card_w - 2.0 * pad - 12.0) / 2.0;
-        let primary_rect = [x + card_w - pad - bw, by, bw, button_h];
-        let other_rect = [x + pad, by, bw, button_h];
+        let bx = x + sheet_w - pad - button_w;
+        let by = y + (sheet_h - buttons_h) / 2.0;
+        let primary_rect = [bx, by, button_w, button_h];
+        let other_rect = [bx, by + button_h + 10.0, button_w, button_h];
         for (rect, text, fill, ink) in [
             (primary_rect, primary, color::ACCENT, color::ON_ACCENT),
-            (other_rect, other, color::raised(), color::text()),
+            (other_rect, other, color::bg(), color::text()),
         ] {
-            ui.rounded(rect[0], rect[1], rect[2], rect[3], 10.0, fill);
+            ui.rounded(rect[0], rect[1], rect[2], rect[3], 23.0, fill);
             ui.text_centered(
                 Face::Semibold,
                 15.0,
