@@ -677,8 +677,12 @@ impl ApplicationHandler for Launcher {
             self.wardrobe.reload();
             self.catalog.status = notice.text;
             if notice.changed {
+                crate::ha_launcher::client::ui_theme::reset_atlas();
+                crate::ha_launcher::ority_ui::reload_wallpaper();
                 self.catalog.refresh(&self.home);
-                self.catalog.show_installed(notice.kind);
+                if !matches!(self.catalog.page, crate::ha_launcher::catalog::Page::Settings) {
+                    self.catalog.show_installed(notice.kind);
+                }
             }
         }
         for result in crate::ha_launcher::gallery::poll() {

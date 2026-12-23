@@ -245,6 +245,7 @@ pub(super) enum Action {
     OpenSettings(SettingsCategory),
     ToggleGlass,
     NextWallpaper,
+    PickWallpaper,
     Page(Page),
     SettingsCat(SettingsCategory),
     Play,
@@ -1443,30 +1444,32 @@ impl Launcher {
             self.list_view = Some(self.wardrobe.view);
             self.catalog.scroll = self.catalog.scroll.min(self.wardrobe.view[2]);
         } else if page.is_catalog() {
-            let header_y = 62.0 + slide_y;
-            let mut tab_x = content_x;
+            // Left panel: category, source, search and import. Right: the list.
+            let panel_w = 210.0_f32;
+            let px = content_x;
+            let mut py = 46.0 + slide_y;
             for (tab, name) in [
                 (Page::Mods, "Mods"),
                 (Page::Packs, "Resource packs"),
                 (Page::Shaders, "Shaders"),
             ] {
-                let tab_w = ui.measure(Face::Medium, 14.0, name) + 30.0;
-                button(
+                button_rounded(
                     &mut ui,
                     &mut self.targets,
-                    [tab_x, header_y - 2.0, tab_w, 30.0],
+                    [px, py, panel_w, 32.0],
                     name,
                     Action::Page(tab),
                     page == tab,
+                    12.0,
                 );
-                tab_x += tab_w + 6.0;
+                py += 36.0;
             }
+            py += 4.0;
             if matches!(page, Page::Shaders | Page::Mods) {
                 use crate::ha_launcher::shader_catalog::Origin;
-                let seg_w = 100.0;
+                let seg_w = (panel_w - 6.0) * 0.5;
                 for (i, origin) in [Origin::Horizon, Origin::Modrinth].into_iter().enumerate() {
-                    let rx = content_x + content_w - (2 - i) as f32 * (seg_w + 6.0) + 6.0;
-                    let rect = [rx, header_y - 2.0, seg_w, 30.0];
+                    let rect = [px + i as f32 * (seg_w + 6.0), py, seg_w, 28.0];
                     let active = (if page == Page::Mods {
                         self.catalog.config.mod_source
                     } else {
@@ -1485,33 +1488,30 @@ impl Launcher {
                         active,
                     );
                 }
+                py += 34.0;
             }
 
-            // Search bar + Search button + Open folder / Import file pills
-            let search_y = 98.0 + slide_y;
-            let search_btn_w = 98.0;
-            let field_w = (content_w - search_btn_w - 8.0).max(120.0);
             let search_hint = if page == Page::Mods {
                 "Search mods or paste .hmod HTTPS link..."
             } else {
                 "Search catalog..."
             };
             let search_rect = ui.text_field(
-                content_x,
-                search_y,
-                field_w,
-                36.0,
+                px,
+                py,
+                panel_w,
+                34.0,
                 "",
                 &self.catalog.query,
                 search_hint,
                 self.catalog.editing == Some("search"),
             );
             self.targets.push((search_rect, Action::Field("search")));
-
+            py += 40.0;
             button(
                 &mut ui,
                 &mut self.targets,
-                [content_x + field_w + 8.0, search_y, search_btn_w, 36.0],
+                [px, py, panel_w, 32.0],
                 if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
                     "Import .hmod"
                 } else {
@@ -1520,17 +1520,18 @@ impl Launcher {
                 Action::Search,
                 true,
             );
+            py += 38.0;
 
             let kind = match page {
                 Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
                 Page::Shaders => crate::ha_launcher::client::content_files::Kind::Shaders,
                 _ => crate::ha_launcher::client::content_files::Kind::Packs,
             };
-            let sub_y = 140.0 + slide_y;
+            let half = (panel_w - 6.0) * 0.5;
             button(
                 &mut ui,
                 &mut self.targets,
-                [content_x, sub_y, 114.0, 29.0],
+                [px, py, half, 29.0],
                 "Open folder",
                 Action::OpenFolder(kind),
                 false,
@@ -1538,28 +1539,19 @@ impl Launcher {
             button(
                 &mut ui,
                 &mut self.targets,
-                [content_x + 122.0, sub_y, 114.0, 29.0],
+                [px + half + 6.0, py, half, 29.0],
                 "Import file",
                 Action::Import(kind),
                 false,
             );
-            if !compact {
+            py += 35.0;
+            if py + 18.0 < h - 40.0 {
                 let status_line = self.error.as_deref().unwrap_or(&self.catalog.status);
-                let fitted_status = ui.fit_text(
-                    Face::Regular,
-                    12.5,
-                    status_line,
-                    (content_w - 248.0).max(60.0),
-                );
-                ui.text(
-                    Face::Regular,
-                    12.5,
-                    content_x + 246.0,
-                    sub_y + 5.0,
-                    my3_muted(),
-                    &fitted_status,
-                );
+                let fitted = ui.fit_text(Face::Regular, 11.0, status_line, panel_w);
+                ui.text(Face::Regular, 11.0, px, py, my3_muted(), &fitted);
             }
+            let content_x = content_x + panel_w + 14.0;
+            let content_w = content_w - panel_w - 14.0;
 
             let bundled: Vec<_> = if page == Page::Mods
                 && self.catalog.config.mod_source
@@ -1590,8 +1582,8 @@ impl Launcher {
                 .collect();
             let row_h = 72.0;
             let row_count = bundled.len() + catalog_rows.len();
-            let top = 176.0 + slide_y;
-            let bottom = h - 46.0;
+            let top = 46.0 + slide_y;
+            let bottom = h - 4.0;
             self.catalog.scroll = self
                 .catalog
                 .scroll
@@ -1835,11 +1827,11 @@ impl Launcher {
             }
 
             ui.set_clip(None);
-            let pager_y = h - 42.0;
+            let pager_y = h - 36.0;
             button(
                 &mut ui,
                 &mut self.targets,
-                [content_x, pager_y, 102.0, 32.0],
+                [px, pager_y, 102.0, 32.0],
                 "Previous",
                 Action::Previous,
                 false,
@@ -1847,7 +1839,7 @@ impl Launcher {
             button(
                 &mut ui,
                 &mut self.targets,
-                [content_x + 110.0, pager_y, 102.0, 32.0],
+                [px + 108.0, pager_y, 102.0, 32.0],
                 "Next",
                 Action::Next,
                 false,
@@ -2152,7 +2144,7 @@ impl Launcher {
                 (InstalledSubTab::FileManager, Icon::Folder, "Game folder"),
             ];
             for (i, (tab, icon, name)) in kinds.into_iter().enumerate() {
-                let r = [content_x, top + i as f32 * 46.0, side - 12.0, 40.0];
+                let r = [content_x + content_w - side + 12.0, top + i as f32 * 46.0, side - 12.0, 40.0];
                 let active = self.catalog.installed_sub_tab == tab;
                 if active {
                     ui.rounded(r[0], r[1], r[2], r[3], 16.0, my3_surface_high());
@@ -2164,7 +2156,6 @@ impl Launcher {
                 self.targets.push((r, Action::SetInstalledSubTab(tab)));
             }
         }
-        let content_x = content_x + side;
         let content_w = content_w - side;
 
         let header_y = 60.0 + slide_y;
@@ -3760,28 +3751,25 @@ impl Launcher {
             (SettingsCategory::Diagnostics, "Diagnostics"),
             (SettingsCategory::About, "About"),
         ];
-        let text_w: f32 = tabs
-            .iter()
-            .map(|(_, n)| ui.measure(Face::Medium, 13.0, n))
-            .sum();
-        let pad = ((content_w - text_w - 6.0 * 5.0) / 6.0).clamp(10.0, 40.0);
-        let mut tab_x = content_x;
-        for (tab, name) in tabs {
-            let tab_w = ui.measure(Face::Medium, 13.0, name) + pad;
+        let side = 150.0_f32;
+        let tab_step = ((h - 50.0) / tabs.len() as f32).clamp(34.0, 48.0);
+        for (i, (tab, name)) in tabs.into_iter().enumerate() {
             let active = cat == tab
                 || (tab == SettingsCategory::Launcher && cat == SettingsCategory::Theme);
-            button(
+            button_rounded(
                 ui,
                 &mut self.targets,
-                [tab_x, 46.0 + slide_y, tab_w, 36.0],
+                [content_x, 46.0 + slide_y + i as f32 * tab_step, side - 12.0, tab_step - 6.0],
                 name,
                 Action::SettingsCat(tab),
                 active,
+                12.0,
             );
-            tab_x += tab_w + 6.0;
         }
+        let content_x = content_x + side;
+        let content_w = content_w - side;
 
-        let list_top = 90.0 + slide_y;
+        let list_top = 46.0 + slide_y;
         let list_bottom = h - 42.0;
         let card_h = 58.0;
         let step_y = 66.0;
@@ -4093,6 +4081,11 @@ impl Launcher {
                         "Wallpaper",
                         "Cycle through the pictures in the wallpapers folder; after the last one, the default",
                         SettingControl::Button(&wallpaper_label, Action::NextWallpaper, false),
+                    ),
+                    (
+                        "Choose photo",
+                        "Use your own picture as the launcher background",
+                        SettingControl::Button("Choose photo", Action::PickWallpaper, true),
                     ),
                 ];
 
@@ -6105,6 +6098,16 @@ impl Launcher {
                     "Liquid glass on."
                 }
                 .into();
+            }
+            Some(Action::PickWallpaper) => {
+                let game_home = self.catalog.config.game_home(&self.home);
+                match crate::ha_launcher::documents::begin_into_dir(game_home.join("wallpapers")) {
+                    Ok(()) => {
+                        self.catalog.config.wallpaper = "@newest".into();
+                        self.catalog.config.save(&self.home)?;
+                    }
+                    Err(error) => self.catalog.status = error,
+                }
             }
             Some(Action::NextWallpaper) => {
                 let game_home = self.catalog.config.game_home(&self.home);

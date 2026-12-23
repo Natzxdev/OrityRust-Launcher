@@ -834,6 +834,17 @@ impl Cache {
         }
         rect
     }
+    fn image_sharp(&mut self, atlas: &HudAtlas, key: &str, w: u32, h: u32, rgba: &[u8]) -> Option<Rect> {
+        if let Some(&rect) = self.images.get(key) {
+            return Some(rect);
+        }
+        if w == 0 || h == 0 || rgba.len() != (w * h * 4) as usize {
+            return None;
+        }
+        let rect = self.upload_rgba(atlas, w, h, rgba.to_vec())?;
+        self.images.insert(key.to_owned(), rect);
+        Some(rect)
+    }
     fn image(&mut self, atlas: &HudAtlas, key: &str, w: u32, h: u32, rgba: &[u8]) -> Option<Rect> {
         if let Some(&rect) = self.images.get(key) {
             return Some(rect);
@@ -1276,6 +1287,33 @@ impl<'a> Ui<'a> {
     ) -> bool {
         let atlas = self.atlas;
         let Some(rect) = with_cache(atlas, |c| c.image(atlas, key, w, h, rgba)) else {
+            return false;
+        };
+        let (x0, y0, x1, y1) = (
+            self.px_x(x),
+            self.px_y(y),
+            self.px_x(x + dw),
+            self.px_y(y + dh),
+        );
+        self.emit_clipped_uv(x0, y0, x1, y1, rect.u0, rect.v0, rect.u1, rect.v1, u32::MAX);
+        true
+    }
+
+    /// As [`Ui::image`] without the rounded-corner mask (full-screen wallpaper).
+    #[allow(clippy::too_many_arguments)]
+    pub fn image_sharp(
+        &mut self,
+        key: &str,
+        w: u32,
+        h: u32,
+        rgba: &[u8],
+        x: f32,
+        y: f32,
+        dw: f32,
+        dh: f32,
+    ) -> bool {
+        let atlas = self.atlas;
+        let Some(rect) = with_cache(atlas, |c| c.image_sharp(atlas, key, w, h, rgba)) else {
             return false;
         };
         let (x0, y0, x1, y1) = (
@@ -3272,6 +3310,8 @@ pub mod i18n {
             "Default profile" => "Profil bawaan",
             "Home" => "Beranda",
             "Latest log" => "Log terbaru",
+            "Choose photo" => "Pilih foto",
+            "Use your own picture as the launcher background" => "Pakai fotomu sendiri sebagai latar launcher",
             _ => return None,
         })
     }

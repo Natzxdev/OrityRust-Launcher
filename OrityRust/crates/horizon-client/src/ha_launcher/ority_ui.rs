@@ -52,6 +52,25 @@ pub fn next_wallpaper(home: &Path, current: &str) -> String {
 
 static DEFAULT_WALLPAPER: &[u8] = include_bytes!("../../assets/orityrust/default_wallpaper.jpg");
 
+/// Forces the wallpaper to be read again (after the player imports a new picture).
+pub fn reload_wallpaper() {
+    BACKDROP.with(|cell| *cell.borrow_mut() = None);
+}
+
+/// The most recently modified picture in `wallpapers/`.
+fn newest_wallpaper(home: &Path) -> Option<std::path::PathBuf> {
+    std::fs::read_dir(home.join("wallpapers"))
+        .ok()?
+        .flatten()
+        .filter(|e| {
+            let l = e.file_name().to_string_lossy().to_lowercase();
+            l.ends_with(".jpg") || l.ends_with(".jpeg") || l.ends_with(".png") || l.ends_with(".webp")
+        })
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .max_by_key(|(time, _)| *time)
+        .map(|(_, path)| path)
+}
+
 // ---------------------------------------------------------------- accent gradient
 
 /// The chosen theme's accent and its lighter tint: every primary control follows these.
@@ -94,14 +113,19 @@ thread_local! {
 }
 
 fn decode(bytes: &[u8]) -> Option<Pixels> {
-    let img = image::load_from_memory(bytes).ok()?.thumbnail(960, 540).to_rgba8();
+    let img = image::load_from_memory(bytes).ok()?.thumbnail(768, 432).to_rgba8();
     Some((img.width(), img.height(), img.into_raw()))
 }
 
 /// The chosen picture in `wallpapers/`, else `wallpaper.jpg|png|webp` in the game folder, else the default.
 fn load_wallpaper(home: &Path, choice: &str) -> Option<Pixels> {
     if !choice.is_empty() {
-        if let Ok(bytes) = std::fs::read(home.join("wallpapers").join(choice)) {
+        let path = if choice == "@newest" {
+            newest_wallpaper(home)
+        } else {
+            Some(home.join("wallpapers").join(choice))
+        };
+        if let Some(Ok(bytes)) = path.map(std::fs::read) {
             if let Some(p) = decode(&bytes) {
                 return Some(p);
             }
@@ -173,7 +197,9 @@ pub fn draw_backdrop(ui: &mut Ui<'_>, w: f32, h: f32, theme: &ResolvedTheme, hom
                 let (fw, fh) = (*iw as f32, *ih as f32);
                 let k = (w / fw).max(h / fh);
                 let (dw, dh) = (fw * k, fh * k);
-                ui.image(&b.key, *iw, *ih, px, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+                if !ui.image_sharp(&b.key, *iw, *ih, px, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh) {
+                    ui.draw_theme_background(0.0, 0.0, w, h, theme);
+                }
             }
         }
     });
@@ -202,7 +228,7 @@ pub fn draw_cached_backdrop(ui: &mut Ui<'_>, w: f32, h: f32) {
             let (fw, fh) = (*iw as f32, *ih as f32);
             let k = (w / fw).max(h / fh);
             let (dw, dh) = (fw * k, fh * k);
-            ui.image(&b.key, *iw, *ih, px, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+            ui.image_sharp(&b.key, *iw, *ih, px, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
         }
     });
 }
