@@ -958,6 +958,7 @@ impl<'a> Ui<'a> {
     }
 
     pub fn fit_text(&self, face: Face, size: f32, text: &str, width: f32) -> String {
+        let text: &str = &i18n::tr(text);
         if text.is_empty() || width <= 0.0 {
             return String::new();
         }
@@ -1462,6 +1463,7 @@ impl<'a> Ui<'a> {
     // ---- text ----
     /// The advance of `text` in dp.
     pub fn measure(&self, face: Face, size: f32, text: &str) -> f32 {
+        let text: &str = &i18n::tr(text);
         let px = (size * self.density * 4.0).round() / 4.0;
         with_cache(self.atlas, |c| {
             let font = c.fonts.face(face);
@@ -1492,6 +1494,8 @@ impl<'a> Ui<'a> {
         color: u32,
         text: &str,
     ) -> f32 {
+        let text = i18n::tr(text);
+        let text: &str = &text;
         let px = (size * self.density * 4.0).round() / 4.0;
         let real = color >> 24 != 0;
         let (x0, y0) = (self.px_x(x), self.px_y(y));
@@ -3039,5 +3043,263 @@ mod tests {
         let grad = cfg.resolve();
         assert!(grad.is_gradient);
         assert_ne!(grad.bg_solid >> 24, 0, "solid fallback is always opaque");
+    }
+}
+
+/// Indonesian text for the launcher's menus, used when the phone's language is Indonesian.
+pub mod i18n {
+    use std::borrow::Cow;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static INDONESIAN: AtomicBool = AtomicBool::new(false);
+    static IN_LAUNCHER: AtomicBool = AtomicBool::new(false);
+
+    /// Android reports Indonesian as "in" or "id".
+    pub fn set_system_language(code: Option<String>) {
+        let id = matches!(code.as_deref(), Some("in" | "id"));
+        INDONESIAN.store(id, Ordering::Relaxed);
+    }
+
+    /// Only launcher pages are translated, never the game's own screens.
+    pub fn set_in_launcher(on: bool) {
+        IN_LAUNCHER.store(on, Ordering::Relaxed);
+    }
+
+    fn word(text: &str) -> Option<&'static str> {
+        Some(match text {
+            "Settings - Renderer" => "Pengaturan - Perender",
+            "Settings - Launcher" => "Pengaturan - Launcher",
+            "Settings - Controls" => "Pengaturan - Kontrol",
+            "Settings - Experimental" => "Pengaturan - Eksperimental",
+            "Settings - Diagnostics" => "Pengaturan - Diagnostik",
+            "Settings - About" => "Pengaturan - Tentang",
+            "Settings" => "Pengaturan",
+            "Renderer" => "Perender",
+            "Controls" => "Kontrol",
+            "Experimental" => "Eksperimental",
+            "Diagnostics" => "Diagnostik",
+            "About" => "Tentang",
+            "Account" => "Akun",
+            "Accounts" => "Akun",
+            "Files" => "File",
+            "Download" => "Unduh",
+            "Mods" => "Mod",
+            "Resource packs" => "Paket sumber daya",
+            "Resource Packs" => "Paket Sumber Daya",
+            "Shaders" => "Shader",
+            "Library" => "Pustaka",
+            "Game folder" => "Folder Game",
+            "ACTIVE INSTANCE" => "INSTANCE AKTIF",
+            "Launch" => "Luncurkan",
+            "Set up" => "Siapkan",
+            "Set up OrityRust" => "Siapkan OrityRust",
+            "Starting…" => "Memulai…",
+            "Try again" => "Coba lagi",
+            "Search" => "Cari",
+            "Search catalog..." => "Cari katalog...",
+            "Search mods or paste .hmod HTTPS link..." => "Cari mod atau tempel tautan HTTPS .hmod...",
+            "Search installed mods, packs & shaders..." => "Cari mod, paket & shader terpasang...",
+            "Open folder" => "Buka folder",
+            "Import file" => "Impor file",
+            "Import" => "Impor",
+            "+ Import" => "+ Impor",
+            "Import .hmod" => "Impor .hmod",
+            "Import Mod" => "Impor Mod",
+            "Import Pack" => "Impor Paket",
+            "Export" => "Ekspor",
+            "Install" => "Pasang",
+            "Installed" => "Terpasang",
+            "Previous" => "Sebelumnya",
+            "Next" => "Berikutnya",
+            "Cancel" => "Batal",
+            "Close" => "Tutup",
+            "Done" => "Selesai",
+            "Back" => "Kembali",
+            "← Back" => "← Kembali",
+            "Exit" => "Keluar",
+            "Exit OrityRust?" => "Keluar dari OrityRust?",
+            "Delete" => "Hapus",
+            "Remove" => "Hapus",
+            "Rename" => "Ganti nama",
+            "Copy" => "Salin",
+            "Cut" => "Potong",
+            "Paste" => "Tempel",
+            "Clear" => "Bersihkan",
+            "All" => "Semua",
+            "Info" => "Info",
+            "Details" => "Detail",
+            "+ Folder" => "+ Folder",
+            "New Folder" => "Folder Baru",
+            "This folder is empty" => "Folder ini kosong",
+            "Content Library" => "Pustaka Konten",
+            "File Manager" => "Pengelola File",
+            "Profile File Manager" => "Pengelola File Profil",
+            "No local add-ons installed yet" => "Belum ada add-on terpasang",
+            "No installed add-ons match your filter" => "Tidak ada add-on yang cocok",
+            "Sort: Name" => "Urut: Nama",
+            "Sort: Type" => "Urut: Jenis",
+            "Sort: Size" => "Urut: Ukuran",
+            "Sort: Status" => "Urut: Status",
+            "Delete selected item?" => "Hapus item terpilih?",
+            "Confirm Delete" => "Hapus",
+            "Rename File or Folder" => "Ganti Nama File atau Folder",
+            "NEW NAME" => "NAMA BARU",
+            "Enter new filename" => "Masukkan nama file baru",
+            "Save Name" => "Simpan Nama",
+            "Create New Folder" => "Buat Folder Baru",
+            "FOLDER NAME" => "NAMA FOLDER",
+            "Enter folder name" => "Masukkan nama folder",
+            "Create Folder" => "Buat Folder",
+            "Latest" => "Terbaru",
+            "About Project" => "Tentang Proyek",
+            "Screenshots" => "Tangkapan Layar",
+            "Available Versions" => "Versi Tersedia",
+            "Downloading add-on..." => "Mengunduh add-on...",
+            "Getting your game ready" => "Menyiapkan game",
+            "Resolve" => "Periksa",
+            "Verify" => "Verifikasi",
+            "Extract" => "Ekstrak",
+            "Ready" => "Siap",
+            "What should open after setup?" => "Apa yang dibuka setelah penyiapan?",
+            "Change this later in Settings > Launcher." => "Bisa diubah di Pengaturan > Launcher.",
+            "Game" => "Game",
+            "Rendering backend (Vulkan / GLES)" => "Mesin render (Vulkan / GLES)",
+            "Client resolution scale" => "Skala resolusi",
+            "Display refresh rate" => "Refresh rate layar",
+            "Immersive fullscreen" => "Layar penuh",
+            "Render Distance" => "Jarak Render",
+            "Simulation Distance" => "Jarak Simulasi",
+            "Field of View (FOV)" => "Sudut Pandang (FOV)",
+            "Graphics Quality Preset" => "Preset Kualitas Grafis",
+            "Max Framerate Ceiling" => "Batas FPS",
+            "Vertical Sync & Cloud Rendering" => "VSync & Awan",
+            "Menu Background Blur" => "Buram Latar Menu",
+            "Disable In-Game Animations" => "Matikan Animasi Game",
+            "Theme" => "Tema",
+            "Liquid glass" => "Liquid glass",
+            "Wallpaper" => "Gambar latar",
+            "Launcher UI scale (Phone DPI)" => "Skala UI launcher",
+            "Disable Launcher Animations" => "Matikan Animasi Launcher",
+            "Active game profile" => "Profil game aktif",
+            "Open directly in the game" => "Langsung buka game",
+            "Input host mode" => "Mode input",
+            "Chunk worker thread ceiling" => "Batas thread chunk",
+            "Reusable RAM cache budget" => "Batas cache RAM",
+            "Quick-join server address" => "Alamat server gabung cepat",
+            "Open game & world folders" => "Buka folder game & dunia",
+            "Open Files" => "Buka File",
+            "Preset themes, custom solid/accent colors, multi-stop gradients & light/dark mode" => "Tema gradien, warna kustom, dan mode terang/gelap",
+            "Translucent glass panels over your wallpaper; off makes them solid" => "Panel kaca transparan di atas gambar latar; mati berarti solid",
+            "Isolated game profiles, CPU worker threads, RAM cache & direct server launch" => "Profil game terpisah, thread CPU, cache RAM & gabung server",
+            "Hide Android system navigation bars during launcher and gameplay" => "Sembunyikan bilah navigasi Android",
+            "Blue" => "Biru",
+            "Pink" => "Pink",
+            "Purple" => "Ungu",
+            "Green" => "Hijau",
+            "Yellow" => "Kuning",
+            "Custom" => "Kustom",
+            "Light" => "Terang",
+            "Dark" => "Gelap",
+            "Reset Default" => "Atur Ulang",
+            "PRESET THEMES" => "TEMA GRADIEN",
+            "CUSTOM ACCENT COLOR" => "WARNA AKSEN KUSTOM",
+            "Customize Controls" => "Atur Kontrol",
+            "Sensitivity (Touch Look Speed)" => "Sensitivitas sentuh",
+            "Invert Y-Axis" => "Balik sumbu Y",
+            "HUD Button Scale" => "Ukuran tombol HUD",
+            "Toggle Sprint Mode" => "Mode tahan lari",
+            "Auto-Jump" => "Lompat otomatis",
+            "UI Vibration" => "Getar antarmuka",
+            "Gameplay Vibration" => "Getar saat bermain",
+            "Gyroscope Aiming" => "Bidik giroskop",
+            "Gyroscope Sensitivity" => "Sensitivitas giroskop",
+            "View Summary" => "Lihat Ringkasan",
+            "Open Reports" => "Buka Laporan",
+            "Export ZIP" => "Ekspor ZIP",
+            "World Files" => "File Dunia",
+            "Check for updates" => "Cek pembaruan",
+            "Project link" => "Tautan proyek",
+            "Source code on GitHub" => "Kode sumber di GitHub",
+            "Donate" => "Donasi",
+            "Author" => "Pembuat",
+            "Author of OrityRust Launcher" => "Pembuat OrityRust Launcher",
+            "Free to use. Donations help keep it updated" => "Gratis. Donasi membantu pembaruan",
+            "Based on Starling" => "Berbasis Starling",
+            "Unofficial fork of the Starling project" => "Fork tidak resmi dari Starling",
+            "Not affiliated" => "Tidak berafiliasi",
+            "Licence" => "Lisensi",
+            "View licence" => "Lihat lisensi",
+            "Choose how you want to play" => "Pilih cara bermain",
+            "Choose an account or play offline" => "Pilih akun atau main offline",
+            "Your accounts" => "Akun kamu",
+            "Saved accounts" => "Akun tersimpan",
+            "Switch account" => "Ganti akun",
+            "Add account" => "Tambah akun",
+            "Offline profile" => "Profil offline",
+            "Offline player" => "Pemain offline",
+            "Play without signing in" => "Main tanpa login",
+            "A local name for single-player and LAN" => "Nama lokal untuk singleplayer dan LAN",
+            "Username or email" => "Nama pengguna atau email",
+            "Password" => "Kata sandi",
+            "Two-factor code" => "Kode dua langkah",
+            "Optional" => "Opsional",
+            "Done editing" => "Selesai",
+            "Player name" => "Nama pemain",
+            "Enter a name" => "Masukkan nama",
+            "Use offline account" => "Pakai akun offline",
+            "Back to accounts" => "Kembali ke akun",
+            "SIGN-IN CODE" => "KODE LOGIN",
+            "Copy code" => "Salin kode",
+            "Open browser" => "Buka browser",
+            "Copy code and open browser" => "Salin kode dan buka browser",
+            "Requesting a sign-in code..." => "Meminta kode login...",
+            "Sign in with browser" => "Login lewat browser",
+            "Device code" => "Kode perangkat",
+            "Sign out" => "Keluar akun",
+            "Signing in..." => "Sedang login...",
+            "Skins" => "Skin",
+            "Capes" => "Jubah",
+            "Skins & Capes Studio" => "Studio Skin & Jubah",
+            "Loading default skin..." => "Memuat skin bawaan...",
+            "Skin loading…" => "Memuat skin…",
+            "Apply" => "Terapkan",
+            "Active" => "Aktif",
+            "+ Import Skin PNG" => "+ Impor Skin PNG",
+            "+ Import Cape PNG" => "+ Impor Jubah PNG",
+            "Choose profile" => "Pilih profil",
+            "Create profile" => "Buat profil",
+            "Delete profile?" => "Hapus profil?",
+            "Default profile" => "Profil bawaan",
+            "Home" => "Beranda",
+            "Latest log" => "Log terbaru",
+            _ => return None,
+        })
+    }
+
+    pub fn tr(text: &str) -> Cow<'_, str> {
+        if !INDONESIAN.load(Ordering::Relaxed) || !IN_LAUNCHER.load(Ordering::Relaxed) {
+            return Cow::Borrowed(text);
+        }
+        if let Some(found) = word(text) {
+            return Cow::Borrowed(found);
+        }
+        // Labels with a number or a dropdown mark: "Skins (3)", "Profile 1", "Default ›".
+        if let Some((head, tail)) = text.split_once(" (")
+            && let Some(found) = word(head)
+        {
+            return Cow::Owned(format!("{found} ({tail}"));
+        }
+        if let Some(number) = text.strip_prefix("Profile ") {
+            return Cow::Owned(format!("Profil {number}"));
+        }
+        if let Some(name) = text.strip_prefix("Installing ") {
+            return Cow::Owned(format!("Memasang {name}"));
+        }
+        if let Some(head) = text.strip_suffix(" ›")
+            && let Some(found) = word(head)
+        {
+            return Cow::Owned(format!("{found} ›"));
+        }
+        Cow::Borrowed(text)
     }
 }

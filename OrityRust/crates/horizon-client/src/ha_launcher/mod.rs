@@ -391,6 +391,7 @@ pub fn document_result(
 /// The launcher's run, from `android::main` once the process has its folders and platform hooks:
 /// its window until the player leaves or presses Play.
 pub fn run(app: AndroidApp, home: PathBuf) {
+    client::ui_theme::i18n::set_system_language(app.config().language());
     use winit::event_loop::EventLoop;
     use winit::platform::android::EventLoopBuilderExtAndroid;
     backend::initialize(home.clone());

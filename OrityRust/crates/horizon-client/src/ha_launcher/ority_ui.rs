@@ -94,7 +94,7 @@ thread_local! {
 }
 
 fn decode(bytes: &[u8]) -> Option<Pixels> {
-    let img = image::load_from_memory(bytes).ok()?.thumbnail(768, 432).to_rgba8();
+    let img = image::load_from_memory(bytes).ok()?.thumbnail(960, 540).to_rgba8();
     Some((img.width(), img.height(), img.into_raw()))
 }
 
@@ -151,7 +151,6 @@ fn bake(base: &Pixels, theme: &ResolvedTheme) -> Pixels {
 
 /// The theme's background with the wallpaper over it (tinted once, drawn as one image per frame).
 pub fn draw_backdrop(ui: &mut Ui<'_>, w: f32, h: f32, theme: &ResolvedTheme, home: &Path, choice: &str) {
-    ui.draw_theme_background(0.0, 0.0, w, h, theme);
     let tint = fnv(&[theme.bg_solid as u64, theme.gradient_start as u64, theme.gradient_end as u64]);
     let chash = fnv(&choice.bytes().map(u64::from).collect::<Vec<_>>());
     BACKDROP.with(|cell| {
@@ -160,6 +159,9 @@ pub fn draw_backdrop(ui: &mut Ui<'_>, w: f32, h: f32, theme: &ResolvedTheme, hom
         if stale {
             let base = load_wallpaper(home, choice);
             *cell = Some(Backdrop { choice: choice.to_string(), tint: 0, base, baked: None, key: String::new() });
+        }
+        if cell.as_ref().is_none_or(|b| b.base.is_none()) {
+            ui.draw_theme_background(0.0, 0.0, w, h, theme);
         }
         if let Some(b) = cell.as_mut() {
             if b.baked.is_none() || b.tint != tint {

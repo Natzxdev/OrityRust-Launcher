@@ -131,7 +131,7 @@ impl Default for AnimState {
             theme_pulse: 1.0,
             intro_start: Some(std::time::Instant::now()),
             intro_elapsed: 0.0,
-            intro_done: false,
+            intro_done: true,
         }
     }
 }
@@ -1084,7 +1084,9 @@ impl Launcher {
             self.renderer = Some(r);
             return Ok(());
         };
+        crate::ha_launcher::client::ui_theme::i18n::set_in_launcher(true);
         let result = self.draw_pages_with(&mut r, &gui);
+        crate::ha_launcher::client::ui_theme::i18n::set_in_launcher(false);
         self.renderer = Some(r);
         self.gui = Some(gui);
         result
@@ -1149,46 +1151,31 @@ impl Launcher {
             );
         }
 
-        // ---- OrityRust shell: floating glass icon rail, account and profile chips, version ----
+        // ---- OrityRust shell: centred bottom dock, header, full-width content ----
         let account_name = self
             .login
             .profile
             .clone()
             .unwrap_or_else(|| self.catalog.config.name.clone());
         let (grad0, grad1) = crate::ha_launcher::ority_ui::accent_gradient();
-        let rail_x = 9.0_f32;
-        let rail_y = 9.0_f32;
-        let rail_w = 54.0_f32;
-        let rail_h = (h - 18.0).max(150.0);
-        let sidebar_w = rail_x + rail_w;
-        ui.rounded(rail_x, rail_y, rail_w, rail_h, rail_w * 0.5, my3_surface());
-        ui.border(rail_x, rail_y, rail_w, rail_h, rail_w * 0.5, my3_border());
-        let mark = 34.0_f32;
-        if !ui.orityrust_logo(rail_x + rail_w * 0.5, rail_y + 8.0 + mark * 0.5, mark) {
-            ui.icon(Icon::HorizonLogo, rail_x + 10.0, rail_y + 8.0, mark, my3_text());
-        }
-        // Home, Download, Files, Skins; Settings sits at the bottom.
-        const NAV: [(Page, Icon); 4] = [
-            (Page::Play, Icon::NavHome),
-            (Page::Mods, Icon::Download),
-            (Page::Installed, Icon::NavFiles),
-            (Page::Skins, Icon::NavSkins),
+        const DOCK: [(Page, Icon, &str); 5] = [
+            (Page::Installed, Icon::NavFiles, "Files"),
+            (Page::Skins, Icon::NavSkins, "Skins"),
+            (Page::Play, Icon::NavHome, "Home"),
+            (Page::Mods, Icon::Download, "Download"),
+            (Page::Settings, Icon::NavGear, "Settings"),
         ];
-        let nav_top = rail_y + 8.0 + mark + 10.0;
-        let nav_step = ((rail_h - 8.0 - mark - 10.0 - 56.0) / NAV.len() as f32).clamp(36.0, 50.0);
-        let tile = (nav_step - 6.0).clamp(30.0, 44.0);
-        let tile_x = rail_x + (rail_w - tile) * 0.5;
-        let settings_y = rail_y + rail_h - 6.0 - tile;
+        let dock_w = (w - 24.0).min(520.0);
+        let dock_x = (w - dock_w) * 0.5;
+        let dock_h = 54.0_f32;
+        let dock_y = h - dock_h - 6.0;
+        let step = (dock_w - 8.0) / DOCK.len() as f32;
         let shown = match self.catalog.page {
             Page::Packs | Page::Shaders => Page::Mods,
             other => other,
         };
-        let target_nav_y = if shown == Page::Settings {
-            settings_y
-        } else {
-            let idx = NAV.iter().position(|(p, _)| *p == shown).unwrap_or(0);
-            nav_top + idx as f32 * nav_step
-        };
+        let active_index = DOCK.iter().position(|(p, _, _)| *p == shown).unwrap_or(2);
+        let target_nav_x = dock_x + 4.0 + active_index as f32 * step;
         let has_any_modal = self.catalog.project_modal.is_some()
             || self.catalog.fm_modal.is_some()
             || self.chooser.is_some()
@@ -1198,64 +1185,46 @@ impl Launcher {
         self.anim.step(
             self.catalog.page,
             self.catalog.settings_category,
-            target_nav_y,
+            target_nav_x,
             has_any_modal,
             self.catalog.sections,
         );
-        gradient_rounded(&mut ui, tile_x, self.anim.nav_pill_y, tile, tile, 16.0, grad0, grad1);
-        for (i, (page, icon)) in NAV
-            .iter()
-            .copied()
-            .chain(std::iter::once((Page::Settings, Icon::NavGear)))
-            .enumerate()
-        {
-            let ty = if page == Page::Settings {
-                settings_y
-            } else {
-                nav_top + i as f32 * nav_step
-            };
-            let fg = if page == shown { my3_on_accent() } else { my3_muted() };
-            ui.icon(icon, tile_x + tile * 0.23, ty + tile * 0.23, tile * 0.54, fg);
-            self.targets.push(([tile_x, ty, tile, tile], Action::Page(page)));
-        }
-
-        // Header: account pill and chips on Home, back / home / title elsewhere.
-        let pill_h = 38.0_f32;
-        let pill_y = 6.0_f32;
+        // Header: log and about on the left, account on the right; back and title elsewhere.
         if self.catalog.page == Page::Play {
-            let pill_x = sidebar_w + 34.0;
-            let text_w = ui.measure(Face::Medium, 12.5, &account_name).min(136.0);
-            let pill_w = (text_w + 76.0).clamp(118.0, 212.0);
-            ui.rounded(pill_x, pill_y, pill_w, pill_h, 19.0, my3_surface());
-            ui.border(pill_x, pill_y, pill_w, pill_h, 19.0, my3_border());
-            ui.avatar_head_2d(pill_x + 8.0, pill_y + 5.0, 28.0, &account_name);
-            let name = ui.fit_text(Face::Medium, 12.5, &account_name, pill_w - 68.0);
-            ui.text(Face::Medium, 12.5, pill_x + 46.0, pill_y + 10.0, my3_text(), &name);
-            ui.icon(Icon::ChevronDown, pill_x + pill_w - 24.0, pill_y + 13.0, 12.0, my3_muted());
-            self.targets
-                .push(([pill_x, pill_y, pill_w, pill_h], Action::Account));
-
-            let info = [w - 42.0, pill_y, 36.0, 36.0];
-            ui.rounded(info[0], info[1], 36.0, 36.0, 18.0, my3_surface());
-            ui.border(info[0], info[1], 36.0, 36.0, 18.0, my3_border());
+            let mark = 30.0_f32;
+            if !ui.orityrust_logo(16.0 + mark * 0.5, 8.0 + mark * 0.5, mark) {
+                ui.icon(Icon::HorizonLogo, 16.0, 8.0, mark, my3_text());
+            }
+            let log = [58.0, 6.0, 122.0, 36.0];
+            button(
+                &mut ui,
+                &mut self.targets,
+                log,
+                "Latest log",
+                Action::OpenSettings(SettingsCategory::Diagnostics),
+                false,
+            );
+            let info = [188.0, 6.0, 36.0, 36.0];
+            ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, my3_surface());
             ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
             self.targets
                 .push((info, Action::OpenSettings(SettingsCategory::About)));
-            let log = [w - 157.0, pill_y, 104.0, 36.0];
-            ui.rounded(log[0], log[1], log[2], log[3], 18.0, my3_surface());
-            ui.border(log[0], log[1], log[2], log[3], 18.0, my3_border());
-            ui.icon(Icon::FileText, log[0] + 13.0, log[1] + 10.0, 16.0, my3_text());
-            ui.text(Face::Medium, 12.0, log[0] + 36.0, log[1] + 9.0, my3_text(), "Latest log");
+
+            let text_w = ui.measure(Face::Medium, 13.0, &account_name).min(150.0);
+            let pill_w = (text_w + 78.0).clamp(130.0, 228.0);
+            let pill_x = w - pill_w - 16.0;
+            ui.rounded(pill_x, 6.0, pill_w, 40.0, 14.0, my3_surface());
+            ui.border(pill_x, 6.0, pill_w, 40.0, 14.0, my3_border());
+            ui.avatar_head_2d(pill_x + 6.0, 11.0, 30.0, &account_name);
+            let name = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 70.0);
+            ui.text(Face::Medium, 13.0, pill_x + 46.0, 16.0, my3_text(), &name);
+            ui.icon(Icon::ChevronDown, pill_x + pill_w - 22.0, 20.0, 12.0, my3_muted());
             self.targets
-                .push((log, Action::OpenSettings(SettingsCategory::Diagnostics)));
+                .push(([pill_x, 6.0, pill_w, 40.0], Action::Account));
         } else {
-            let x = sidebar_w + 24.0;
-            ui.icon(Icon::ArrowLeft, x + 6.0, 11.0, 20.0, my3_text());
+            ui.icon(Icon::ArrowLeft, 18.0, 11.0, 20.0, my3_text());
             self.targets
-                .push(([x, 5.0, 32.0, 32.0], Action::Page(Page::Play)));
-            ui.icon(Icon::NavHome, x + 52.0, 11.0, 20.0, my3_text());
-            self.targets
-                .push(([x + 46.0, 5.0, 32.0, 32.0], Action::Page(Page::Play)));
+                .push(([12.0, 5.0, 32.0, 32.0], Action::Page(Page::Play)));
             let title = match self.catalog.page {
                 Page::Settings => match self.catalog.settings_category {
                     SettingsCategory::Overview | SettingsCategory::Video => "Settings - Renderer",
@@ -1270,11 +1239,13 @@ impl Launcher {
                 Page::Skins => "Skins",
                 _ => "Download",
             };
-            ui.text(Face::Medium, 14.0, x + 100.0, 11.0, my3_text(), title);
+            ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), title);
         }
 
         // ---- Main Content Area (with smooth slide transition offset) ----
-        let content_x = sidebar_w + 24.0;
+        let full_h = h;
+        let h = h - dock_h - 12.0;
+        let content_x = 16.0_f32;
         let content_w = (w - content_x - 16.0).max(160.0);
         let compact = content_w < 430.0;
         let page = self.catalog.page;
@@ -1406,9 +1377,15 @@ impl Launcher {
                     Action::CancelInstall,
                 );
             } else {
-                // Skin doll above the active instance, straight on the wallpaper.
-                let doll_h = (h - 188.0).clamp(96.0, 170.0);
-                let doll_rect = [w - 176.0, 50.0 + slide_y, 80.0, doll_h];
+                // Large skin doll on the left, one launch card on the right.
+                let card_w = (w * 0.38).clamp(280.0, 380.0);
+                let card_h = 214.0_f32.min(h - 60.0);
+                let card_x = w - card_w - 16.0;
+                let card_y = 56.0 + (h - 56.0 - card_h) * 0.5 + slide_y;
+
+                let doll_h = (h - 52.0).max(120.0);
+                let doll_w = (doll_h * 0.8).min(card_x - 32.0);
+                let doll_rect = [(card_x - doll_w) * 0.5, 50.0 + slide_y, doll_w, doll_h];
                 crate::ha_launcher::ority_ui::draw_doll(
                     &mut ui,
                     self.wardrobe.doll(),
@@ -1419,29 +1396,22 @@ impl Launcher {
                 );
                 self.targets.push((doll_rect, Action::Page(Page::Skins)));
 
-                let left = w - 247.0;
-                let shade = color::hex(0x000000, 130);
-                for (face, size, y, label) in [
-                    (Face::Medium, 10.0, h - 136.0, "ACTIVE INSTANCE"),
-                    (Face::SemiBold, 30.0, h - 122.0, "Minecraft 26.3"),
-                ] {
-                    ui.text(face, size, left + 1.0, y + 1.5, shade, label);
-                    ui.text(face, size, left, y, my3_text(), label);
-                }
+                ui.rounded(card_x, card_y, card_w, card_h, 22.0, my3_surface());
+                ui.border(card_x, card_y, card_w, card_h, 22.0, my3_border());
+                let left = card_x + 20.0;
+                let inner = card_w - 40.0;
+                ui.text(Face::Medium, 11.0, left, card_y + 18.0, my3_accent(), "ACTIVE INSTANCE");
+                ui.text(Face::SemiBold, 30.0, left, card_y + 34.0, my3_text(), "Minecraft 26.3");
+                let profile = format!("Profile {}", self.catalog.config.profile + 1);
                 let sub = format!(
-                    "{} renderer   Profile {}",
+                    "{}  •  {}",
                     self.catalog.config.renderer.label(),
-                    self.catalog.config.profile + 1
+                    crate::ha_launcher::client::ui_theme::i18n::tr(&profile)
                 );
-                let sub = ui.fit_text(Face::Medium, 11.0, &sub, 231.0);
-                ui.text(Face::Medium, 11.0, left, h - 76.0, my3_text(), &sub);
+                let sub = ui.fit_text(Face::Medium, 12.0, &sub, inner);
+                ui.text(Face::Medium, 12.0, left, card_y + 78.0, my3_muted(), &sub);
 
-                let gear = [w - 208.0, h - 48.0, 36.0, 36.0];
-                ui.icon(Icon::NavGear, gear[0] + 7.0, gear[1] + 7.0, 22.0, my3_text());
-                self.targets
-                    .push((gear, Action::OpenSettings(SettingsCategory::Video)));
-
-                let play = [w - 164.0, h - 52.0, 132.0, 44.0];
+                let play = [left, card_y + card_h - 112.0, inner, 56.0];
                 let label = if self.launching {
                     "Starting…"
                 } else if self.error.is_some() {
@@ -1452,6 +1422,14 @@ impl Launcher {
                     "Set up"
                 };
                 button(&mut ui, &mut self.targets, play, label, Action::Play, true);
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [left, card_y + card_h - 46.0, inner, 34.0],
+                    "Settings - Renderer",
+                    Action::OpenSettings(SettingsCategory::Video),
+                    false,
+                );
             }
         } else if page == Page::Skins {
             self.wardrobe.draw(
@@ -1901,6 +1879,29 @@ impl Launcher {
                     &fitted,
                 );
             }
+        }
+
+        // Bottom dock.
+        let h = full_h;
+        ui.rounded(dock_x, dock_y, dock_w, dock_h, 18.0, my3_surface());
+        ui.border(dock_x, dock_y, dock_w, dock_h, 18.0, my3_border());
+        gradient_rounded(
+            &mut ui,
+            self.anim.nav_pill_y + 2.0,
+            dock_y + 4.0,
+            step - 4.0,
+            dock_h - 8.0,
+            14.0,
+            grad0,
+            grad1,
+        );
+        for (i, (page, icon, label)) in DOCK.iter().copied().enumerate() {
+            let x = dock_x + 4.0 + i as f32 * step;
+            let fg = if page == shown { my3_on_accent() } else { my3_muted() };
+            ui.icon(icon, x + (step - 22.0) * 0.5, dock_y + 8.0, 22.0, fg);
+            ui.centered_fit(Face::Medium, 10.0, [x + 2.0, dock_y + 33.0, step - 4.0, 14.0], fg, label);
+            self.targets
+                .push(([x, dock_y, step, dock_h], Action::Page(page)));
         }
 
         // Material You 3 Project Detail Modal (Versions, Modrinth Description, Gallery Screenshots)
