@@ -3743,7 +3743,7 @@ impl Launcher {
         content_x: f32,
         content_w: f32,
         h: f32,
-        _compact: bool,
+        compact: bool,
         slide_y: f32,
         ime_top_dp: Option<f32>,
     ) {
