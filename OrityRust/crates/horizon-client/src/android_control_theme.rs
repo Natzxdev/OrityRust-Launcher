@@ -32,26 +32,24 @@ pub fn preference(dir: &Path, key: &str) -> Option<String> {
 /// The dark palette (`horizon_theme::DARK`) in the HUD's colour encoding, plus the
 /// translucent plates the overlays draw over the game.
 pub mod color {
-    use horizon_theme::DARK as P;
     pub const fn hex(c: u32, a: u8) -> u32 {
         (a as u32) << 24 | (c & 0xff) << 16 | (c >> 8 & 0xff) << 8 | (c >> 16 & 0xff)
     }
+    // OrityRust dusk palette: plum night with sunset amber.
     /// The page, under every veil.
-    pub const BG: u32 = hex(P.page, 255);
-    /// Hover plates, secondary buttons, fields, the segmented track: the
-    /// dark palette's soft plate, as ink over the veil so the plates read the
-    /// same over any backdrop (over the page colour they are `plate_soft`).
-    pub const RAISED: u32 = hex(P.ink, 20);
-    /// Pressed plates and a switch that is off (`plate`, the same way).
-    pub const HOVER: u32 = hex(P.ink, 36);
+    pub const BG: u32 = hex(0x15101F, 255);
+    /// Hover plates, secondary buttons, fields, the segmented track.
+    pub const RAISED: u32 = hex(0xF6EFFF, 26);
+    /// Pressed plates and a switch that is off.
+    pub const HOVER: u32 = hex(0xF6EFFF, 46);
     /// One-pixel rules between rows, slider tracks.
-    pub const BORDER: u32 = hex(P.rule, 255);
-    /// Text and selection (`ink`).
-    pub const TEXT: u32 = hex(P.ink, 255);
-    /// Values and secondary text (`ink_soft`).
-    pub const MUTED: u32 = hex(P.ink_soft, 255);
-    pub const ACCENT: u32 = hex(P.accent, 255);
-    pub const ON_ACCENT: u32 = hex(P.on_accent, 255);
+    pub const BORDER: u32 = hex(0x4A3A5E, 255);
+    /// Text and selection.
+    pub const TEXT: u32 = hex(0xF6EFFF, 255);
+    /// Values and secondary text.
+    pub const MUTED: u32 = hex(0xB9ABC9, 255);
+    pub const ACCENT: u32 = hex(0xFF9F45, 255);
+    pub const ON_ACCENT: u32 = hex(0x1F1024, 255);
     pub fn with_alpha(c: u32, a: f32) -> u32 {
         let base = (c >> 24) as f32;
         (c & 0x00ff_ffff) | ((base * a.clamp(0.0, 1.0)).round() as u32) << 24
@@ -2360,7 +2358,7 @@ impl ThemePreset {
     pub fn palette_rgb(self) -> (u32, u32, u32, u32, u32, u32, bool) {
         match self {
             Self::OrityBlue => (
-                0x070D1E, 0x0E1730, 0x00AEFF, 0x0A1A3A, 0x0B2447, 0x050A18, false,
+                0x15101F, 0x221A30, 0xFF9F45, 0x2A1B33, 0x3A2140, 0x0E0A16, false,
             ),
             Self::ObsidianViolet | Self::Custom => (
                 0x070D1E, 0x0E1730, 0xB000FF, 0x0A1A3A, 0x0B2447, 0x050A18, false,

@@ -235,7 +235,7 @@ fn draw_confirm(ui: &mut Ui<'_>, title: &str, drawn: &mut Vec<([f32; 4], Act)>) 
     let (w, h) = (ui.w, ui.h);
     ui.fill(0.0, 0.0, w, h, color::hex(0x00_00_00, 190));
     let width = CONFIRM_W.min(w - 2.0 * MARGIN);
-    let panel = [(w - width) / 2.0, (h - CONFIRM_H) / 2.0, width, CONFIRM_H];
+    let panel = [(w - width) / 2.0, (h - CONFIRM_H - MARGIN).max(0.0), width, CONFIRM_H];
     ui.rounded(panel[0], panel[1], panel[2], panel[3], 14.0, color::bg());
     ui.rounded(
         panel[0],

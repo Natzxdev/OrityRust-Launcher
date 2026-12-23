@@ -337,7 +337,7 @@ impl Login {
         let scale_in = 0.95 + 0.05 * modal_t;
         let w = (ui.w - 24.0).min(620.0) * scale_in;
         let h = (ui.h - 20.0).min(600.0) * scale_in;
-        let x = (ui.w - w) * 0.5;
+        let x = ui.w - w - 10.0;
         let mut y = (ui.h - h) * 0.5 + (1.0 - modal_t) * 14.0;
         if editing.is_some()
             && let Some(bottom_px) = crate::ha_launcher::native_ime::viewport_bottom()

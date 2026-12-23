@@ -194,7 +194,7 @@ impl Form {
         let w = ui.w;
         let cw = (w - 32.).min(520.);
         let ch = if self.kind == Kind::Ely { 352. } else { 206. };
-        let x = (w - cw) / 2.;
+        let x = (w - cw - 16.).max(8.);
         let y = ((available_h - ch) / 2.).max(8.);
         let inner = cw - 32.;
         ui.rounded(x, y, cw, ch, 14., color::bg());

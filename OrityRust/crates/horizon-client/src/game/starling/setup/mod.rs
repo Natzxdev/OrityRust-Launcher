@@ -758,7 +758,7 @@ impl Loading {
         let (x, y) = if pond.is_some() {
             ((w - card_w) / 2.0, 16.0)
         } else {
-            ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0))
+            ((w - card_w - 24.0).max(8.0), ((h - card_h) / 2.0).max(8.0))
         };
         let card = if pond.is_some() {
             color::with_alpha(color::bg(), 0.88)

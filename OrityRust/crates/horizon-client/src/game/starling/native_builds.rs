@@ -1975,7 +1975,7 @@ impl Game<'_> {
             + acts.len() as f32 * (button_h + gap)
             - gap
             + pad;
-        let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(4.0));
+        let (x, y) = (w - card_w - 16.0, (h - card_h - 16.0).max(4.0));
         ui.rounded(x, y, card_w, card_h, 14.0, color::bg());
         ui.border(x, y, card_w, card_h, 14.0, color::border());
         ui.text(

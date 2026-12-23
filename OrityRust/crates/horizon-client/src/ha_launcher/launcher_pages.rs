@@ -1951,7 +1951,7 @@ impl Launcher {
             );
             let width = (w - 32.0).min(440.0);
             let x = (w - width) * 0.5;
-            let y = (h - 176.0) * 0.5;
+            let y = h - 176.0 - 12.0;
             ui.rounded(x, y, width, 176.0, 20.0, my3_surface());
             ui.border(x, y, width, 176.0, 20.0, my3_border());
             ui.text(
@@ -2021,7 +2021,7 @@ impl Launcher {
             let scale_in = 0.94 + 0.06 * modal_t;
             let width = (w - 32.0).min(360.0) * scale_in;
             let x = (w - width) * 0.5;
-            let y = (h - 160.0) * 0.5 + (1.0 - modal_t) * 8.0;
+            let y = h - 160.0 - 12.0 + (1.0 - modal_t) * 8.0;
             ui.rounded(x, y, width, 160.0, 20.0, my3_surface());
             ui.border(x, y, width, 160.0, 20.0, my3_border());
             ui.text(
@@ -2934,7 +2934,7 @@ impl Launcher {
                 let mw = (w - 32.0).min(420.0);
                 let mh = 190.0;
                 let mx = (w - mw) * 0.5;
-                let my = (h - mh) * 0.5;
+                let my = h - mh - 10.0;
                 ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
                 ui.border(mx, my, mw, mh, 20.0, my3_border());
                 ui.icon(Icon::Trash, mx + 20.0, my + 20.0, 22.0, my3_accent());
@@ -3250,7 +3250,7 @@ impl Launcher {
         let scale_in = 0.94 + 0.06 * self.anim.modal_anim.clamp(0.0, 1.0);
         let mw = ((w - 44.0).min(640.0) * scale_in).max(280.0);
         let mh = ((h - 36.0).min(385.0) * scale_in).max(230.0);
-        let mx = (w - mw) * 0.5;
+        let mx = w - mw - 12.0;
         let my = (h - mh) * 0.5;
 
         ui.rounded(mx, my, mw, mh, 22.0, my3_modal());
@@ -3530,7 +3530,7 @@ impl Launcher {
 
         let mw = (w - 28.0).clamp(320.0, 560.0);
         let mh = (h - 24.0).clamp(248.0, 356.0);
-        let mx = (w - mw) * 0.5;
+        let mx = 12.0_f32;
         let my = (h - mh) * 0.5 + (1.0 - modal_t) * 10.0;
 
         ui.rounded(

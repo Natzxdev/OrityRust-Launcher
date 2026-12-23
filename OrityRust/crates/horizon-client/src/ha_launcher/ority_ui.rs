@@ -211,9 +211,9 @@ pub fn draw_backdrop(ui: &mut Ui<'_>, w: f32, h: f32, theme: &ResolvedTheme, hom
 pub fn glass_theme() -> ResolvedTheme {
     let mut th = ui_theme::active_theme();
     let a = |glass: f32| (alpha(glass) * 255.0) as u8;
-    th.surface = ui_theme::color::hex(0x1A202C, a(0.46));
-    th.surface_dim = ui_theme::color::hex(0x141A26, a(0.40));
-    th.surface_bright = ui_theme::color::hex(0x2A3242, a(0.56));
+    th.surface = ui_theme::color::hex(0x221A30, a(0.46));
+    th.surface_dim = ui_theme::color::hex(0x1A1326, a(0.40));
+    th.surface_bright = ui_theme::color::hex(0x35284A, a(0.56));
     th.border = ui_theme::color::hex(0xFFFFFF, 64);
     th
 }

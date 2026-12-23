@@ -295,7 +295,7 @@ impl Game<'_> {
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
         let (w, h) = (ui.w, ui.h);
         ui.fill(0.0, 0.0, w, h, color::with_alpha(color::bg(), 0.72));
-        let card_w = (w - 48.0).min(470.0);
+        let card_w = (w - 32.0).min(760.0);
         let pad = 22.0;
         let mut lines = Vec::new();
         let mut line = String::new();
@@ -322,7 +322,7 @@ impl Game<'_> {
             + 22.0
             + button_h
             + pad;
-        let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(8.0));
+        let (x, y) = ((w - card_w) / 2.0, (h - card_h - 16.0).max(8.0));
         ui.rounded(x, y, card_w, card_h, 14.0, color::bg());
         ui.border(x, y, card_w, card_h, 14.0, color::border());
         ui.text(
