@@ -3951,7 +3951,7 @@ impl Launcher {
             }
             SettingsCategory::Launcher => {
                 let c = &self.catalog.config;
-                let count = 15;
+                let count = 16;
                 let extra_ime = if ime_top_dp.is_some() { 180.0 } else { 0.0 };
                 let max_scroll =
                     (count as f32 * step_y + extra_ime - (list_bottom - list_top)).max(0.0);
@@ -3993,7 +3993,7 @@ impl Launcher {
                 } else {
                     format!("{} ›", c.wallpaper)
                 };
-                let rows: [(&str, &str, SettingControl<'_>); 15] = [
+                let rows: [(&str, &str, SettingControl<'_>); 16] = [
                     (
                         "APPEARANCE, DPI SCALING & MOTION",
                         "Material 3 Expressive theme studio, adaptive phone DPI scaling & animation toggles",
