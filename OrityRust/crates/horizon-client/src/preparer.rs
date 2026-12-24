@@ -271,52 +271,29 @@ fn add_sounds(_: &Path) -> Result<(), String> {
     Err("only a phone's setup prepares on the device".into())
 }
 
-/// OrityRust Visuals, the shader pack the app carries (packaging/shaderpacks/orityrust-visuals, the
-/// APK's `assets/OrityRustVisuals.zip`), put in `shaderpacks/` of the game folder: again only when
-/// the app carries another one than it put there last, so a pack the player deleted stays deleted
-/// until an update brings a new one.
-pub fn put_shader_pack(game_folder: &Path) {
-    let Some(bytes) = crate::platform::asset("OrityRustVisuals.zip") else {
-        return;
-    };
-    let stamp = format!("{}-{:08x}", bytes.len(), crc32(&bytes));
+/// Earlier versions put the OrityRust Visuals shader pack in `shaderpacks/`; the app no longer
+/// carries it. Takes back the copy it put there, once: the marker says it did.
+pub fn remove_shader_pack(game_folder: &Path) {
     let marker = crate::logging::private_home().join(".orityrust-visuals");
-    if std::fs::read_to_string(&marker).ok().as_deref() == Some(&stamp) {
+    if !marker.exists() {
         return;
     }
-    let dir = game_folder.join("shaderpacks");
-    match std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::write(dir.join("OrityRustVisuals.zip"), &bytes))
-        .and_then(|()| std::fs::write(&marker, &stamp))
-    {
-        Ok(()) => log::info!("Horizon: OrityRust Visuals put in {}", dir.display()),
-        Err(e) => log::warn!(
-            "Horizon: OrityRust Visuals could not be put in {}: {e}",
-            dir.display()
-        ),
+    let file = game_folder.join("shaderpacks").join("OrityRustVisuals.zip");
+    match std::fs::remove_file(&file) {
+        Ok(()) => log::info!("Horizon: removed {}", file.display()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => {
+            log::warn!("Horizon: {} could not be removed: {e}", file.display());
+            return;
+        }
     }
+    let _ = std::fs::remove_file(&marker);
 }
 
 /// The std the wasm mods linked against, which earlier versions put in the app's own files: gone
 /// with the wasm mods (OrityRust runs none since 2026-11-20).
 pub fn remove_wasm_std() {
     let _ = std::fs::remove_file(crate::logging::private_home().join("horizon-wasm-std.wasm"));
-}
-
-/// CRC-32 (IEEE), to tell one bundled file from the next.
-fn crc32(bytes: &[u8]) -> u32 {
-    let mut crc = !0u32;
-    for &b in bytes {
-        crc ^= u32::from(b);
-        for _ in 0..8 {
-            crc = if crc & 1 != 0 {
-                (crc >> 1) ^ 0xedb8_8320
-            } else {
-                crc >> 1
-            };
-        }
-    }
-    !crc
 }
 
 /// The kit the app carries, over `dir` (its sources replaced, horizon-prepare's work kept).

@@ -24,7 +24,7 @@
 - **Made for phones.** Settings picked per device on first start, resolution scale down to 25%, FPS limit, and a stats overlay for FPS, memory and temperature.
 - **Resource packs and data packs**, including server resource packs.
 - **Servers.** Offline-mode servers (behind a proxy such as Velocity too), chat, boss bars, signs and workstation menus.
-- **Shader packs.** Iris and OptiFine packs such as Complementary, MakeUp, BSL, Photon and Bliss, translated on load, with an Auto profile and Shader Options. **OrityRust Visuals** ships with the app, made for phones.
+- **Shader packs.** Iris and OptiFine packs such as Complementary, MakeUp, BSL, Photon and Bliss, translated on load, with an Auto profile and Shader Options.
 - **Mods.** Content mods (`.hmod`) and native mods compiled for your exact build (64-bit ARM). See [docs/mods.md](OrityRust/docs/mods.md).
 - **Diagnostics.** Local crash reports, Android exit history, optional CPU/GPU recordings and a diagnostic ZIP you can review before sharing.
 - **Ority look.** The *Ority Blue* theme (navy with a blue-to-cyan gradient) is the default, plus the other themes and a custom one.
