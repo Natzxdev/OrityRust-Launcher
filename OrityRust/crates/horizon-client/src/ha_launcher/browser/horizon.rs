@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Horizon's own registry (docs/api/mod-index.md): mods, modpacks and resource packs made for
 //! Horizon, reviewed as pull requests in horizon-rust/horizon-mods. One file lists them all,
 //! `index.json`; every download is checked against it before it reaches the game folder
@@ -564,8 +566,30 @@ fn install_from(
     let p = index
         .project(&project.id)
         .ok_or_else(|| format!("{} isn't in Horizon's registry.", project.title))?;
-    let v = newest(index, p, level)?;
-    install_version(index, local, p, v, home, progress).map(|e| vec![e])
+    // The reason there is nothing at all to try, when there is nothing.
+    newest(index, p, level)?;
+    // The registry's newest builds can call functions this game's mod engine doesn't have: go back
+    // one version at a time until one it can load.
+    let mut refused = Vec::new();
+    for v in p.versions.iter().filter(|v| v.game == GAME) {
+        if index.revoked(&p.id, &v.file.sha256).is_some() || needs_newer(v, level) {
+            continue;
+        }
+        match install_version(index, local, p, v, home, progress) {
+            Ok(entry) => return Ok(vec![entry]),
+            Err(error) if error.contains("not a valid shared group member") => {
+                log::warn!("{} {}: {error}", p.name, v.version);
+                refused.push(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Err(format!(
+        "{}: none of its {} versions runs on this launcher's mod engine. Newest: {}",
+        p.name,
+        refused.len(),
+        refused.first().map_or("", String::as_str)
+    ))
 }
 
 /// A project's newest version for this game that wasn't taken down and that a game serving mod
