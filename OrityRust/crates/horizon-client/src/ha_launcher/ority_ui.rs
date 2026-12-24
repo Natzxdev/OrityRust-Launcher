@@ -273,7 +273,7 @@ pub fn draw_backdrop(
     theme: &ResolvedTheme,
     home: &Path,
     choice: &str,
-    frosted: bool,
+    _frosted: bool,
 ) {
     let tint = fnv(&[
         theme.bg_solid as u64,
@@ -304,14 +304,8 @@ pub fn draw_backdrop(
                 b.baked = b.base.as_ref().map(|p| bake(p, theme));
                 b.tint = tint;
                 b.key = format!("orityrust-wallpaper-{tint:x}-{chash:x}");
-                b.frost = b.baked.as_ref().map(frost);
-                b.frost_key = format!("orityrust-frost-{tint:x}-{chash:x}");
             }
-            let (picture, key) = if frosted {
-                (&b.frost, &b.frost_key)
-            } else {
-                (&b.baked, &b.key)
-            };
+            let (picture, key) = (&b.baked, &b.key);
             if let Some((iw, ih, px)) = picture {
                 let (fw, fh) = (*iw as f32, *ih as f32);
                 let k = (w / fw).max(h / fh);
@@ -341,13 +335,13 @@ pub fn draw_cached_backdrop(ui: &mut Ui<'_>, w: f32, h: f32) {
     ui.draw_theme_background(0.0, 0.0, w, h, &ui_theme::active_theme());
     BACKDROP.with(|cell| {
         if let Some(b) = cell.borrow().as_ref()
-            && let Some((iw, ih, px)) = &b.frost
+            && let Some((iw, ih, px)) = &b.baked
         {
             let (fw, fh) = (*iw as f32, *ih as f32);
             let k = (w / fw).max(h / fh);
             let (dw, dh) = (fw * k, fh * k);
             ui.image_sharp(
-                &b.frost_key,
+                &b.key,
                 *iw,
                 *ih,
                 px,

@@ -212,7 +212,7 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            next_frame: Instant::now(),
+            pending_next_frame: Instant::now(),
             focus: None,
             drag: None,
             chooser: None,
@@ -223,7 +223,7 @@ impl Launcher {
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
-            pending_focus: None,
+            focus: None,
             diagnostic_export: None,
         }
     }
@@ -732,6 +732,9 @@ impl ApplicationHandler for Launcher {
             }
         }
         let frame_ms = if self.worker.is_some()
+            || self
+                .feedback
+                .is_some_and(|(_, at)| at.elapsed() < std::time::Duration::from_millis(260))
             || !self.anim.intro_done
             || self.launching
             || self.catalog.busy()

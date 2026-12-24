@@ -3298,6 +3298,7 @@ pub mod i18n {
             "Custom theme color applied and saved." => "Warna tema diterapkan dan disimpan.",
             "Previous Vulkan startup was interrupted. Using Vulkan compatibility; you can change Rendering mode in Settings." => "Vulkan sebelumnya terputus. Memakai mode kompatibel; bisa diganti di Pengaturan.",
             "Relevance" => "Relevan",
+            "Set up your instance" => "Siapkan instance sekarang",
             "Hide" => "Sembunyikan",
             "Close" => "Tutup",
             "Downloading…" => "Mengunduh…",

@@ -208,7 +208,7 @@ impl Wasm {
                         );
                         if !allowed {
                             return Err(refuse(format!(
-                                "import {}.{} is not allowed",
+                                "made for a newer mod engine than this launcher has: it needs {}.{}",
                                 import.module, import.name
                             )));
                         }

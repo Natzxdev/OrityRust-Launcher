@@ -44,7 +44,7 @@ LABEL = "OrityRust Launcher"
 # OrityRustPreview) and its own sign-in and game files. Preview is what Natzxdev/OrityRust-Launcher's
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
-VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", "")}
+VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": ("", "")}
 VERSION_NAME = "0.0.1-beta"
 VERSION_CODE = 1
 MIN_SDK = 26  # AAudio (cpal)
@@ -359,7 +359,9 @@ def version_name(variant):
             stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = ""
-    return f"{VERSION_NAME}-{variant}" + (f".{commit}" if commit else "")
+    # Still told apart from a release by its commit, without the variant's name for CI's build.
+    name = VERSION_NAME if variant == "preview" else f"{VERSION_NAME}-{variant}"
+    return name + (f"+{commit}" if commit else "")
 
 
 def link_resources(aapt2, android_jar, out, assets, variant, abi=ABI):
@@ -576,7 +578,7 @@ def main():
     add_code(out / "base.apk", libraries, dex, out / "unsigned.apk", args.abi)
     aligned = out / "aligned.apk"
     run(tool(build_tools, "zipalign"), "-P", "16", "-f", "4", out / "unsigned.apk", aligned)
-    apk = out / f"orityrust{'-' + variant if variant else ''}-{VERSION_NAME}-{args.abi}.apk"
+    apk = out / f"orityrust{'-dev' if variant == 'dev' else ''}-{VERSION_NAME}-{args.abi}.apk"
     sign(build_tools, aligned, apk, out)
     print(apk)
     if args.zip:

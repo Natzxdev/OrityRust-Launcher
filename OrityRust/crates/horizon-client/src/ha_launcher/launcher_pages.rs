@@ -150,8 +150,10 @@ impl AnimState {
         sections: [bool; 3],
     ) {
         let now = std::time::Instant::now();
-        let intro_t0 = *self.intro_start.get_or_insert(now);
-        self.intro_elapsed = now.duration_since(intro_t0).as_secs_f32();
+        if !self.intro_done {
+            // Counted frame by frame: the first one loads the wallpaper and can take seconds.
+            self.intro_elapsed += now.duration_since(self.last_tick).as_secs_f32().min(0.034);
+        }
         let raw_dt = now
             .duration_since(self.last_tick)
             .as_secs_f32()
@@ -160,7 +162,6 @@ impl AnimState {
         self.target_nav_y = target_nav_y;
 
         if crate::ha_launcher::client::ui_theme::motion::reduced_motion() {
-            self.intro_done = true;
             self.last_page = page;
             self.last_category = category;
             self.last_has_modal = has_modal;
@@ -184,7 +185,7 @@ impl AnimState {
             self.last_page = page;
             self.last_category = category;
             self.page_fade = 0.0;
-            self.page_slide = 18.0;
+            self.page_slide = 28.0;
         }
         if modal_changed && has_modal {
             self.modal_anim = 0.0;
@@ -216,7 +217,7 @@ impl AnimState {
         if !crate::ha_launcher::client::ui_theme::motion::reduced_motion() {
             self.last_tick = std::time::Instant::now();
             self.page_fade = 0.0;
-            self.page_slide = 18.0;
+            self.page_slide = 28.0;
         }
     }
 
@@ -1615,21 +1616,18 @@ impl Launcher {
                     .push(([pill_x, pill_y, pill_w, 40.0], Action::Account));
 
                 let title_y = play_y - 110.0 + slide_y;
-                ui.text(
-                    Face::Medium,
-                    12.0,
-                    left,
-                    title_y,
-                    my3_accent(),
-                    "ACTIVE INSTANCE",
-                );
+                let (title, size) = if installed {
+                    ("Minecraft 26.3", 44.0)
+                } else {
+                    ("Set up your instance", 28.0)
+                };
                 ui.text(
                     Face::SemiBold,
-                    48.0,
+                    size,
                     left,
-                    title_y + 16.0,
+                    title_y + 62.0 - size,
                     my3_text(),
-                    "Minecraft 26.3",
+                    title,
                 );
                 let profile = format!("Profile {}", self.catalog.config.profile + 1);
                 let chips = [
@@ -1665,23 +1663,11 @@ impl Launcher {
                 button(
                     &mut ui,
                     &mut self.targets,
-                    [left, play_y, col - 66.0, 56.0],
+                    [left, play_y + 10.0, col.min(200.0), 42.0],
                     label,
                     Action::Play,
                     true,
                 );
-                let gear = [left + col - 56.0, play_y, 56.0, 56.0];
-                ui.rounded(gear[0], gear[1], 56.0, 56.0, 18.0, my3_surface());
-                ui.border(gear[0], gear[1], 56.0, 56.0, 18.0, my3_border());
-                ui.icon(
-                    Icon::NavGear,
-                    gear[0] + 16.0,
-                    gear[1] + 16.0,
-                    24.0,
-                    my3_text(),
-                );
-                self.targets
-                    .push((gear, Action::OpenSettings(SettingsCategory::Video)));
             }
         } else if page == Page::Skins {
             self.wardrobe.draw(
@@ -2554,16 +2540,19 @@ impl Launcher {
         if !self.mouse_down
             && self.drag.is_none()
             && let Some((action, time)) = self.feedback
-            && time.elapsed() < std::time::Duration::from_millis(160)
+            && time.elapsed() < std::time::Duration::from_millis(220)
             && let Some(([x, y, w, h], _)) = self.targets.iter().find(|(_, a)| *a == action)
         {
+            // Spreads a little and fades as it goes.
+            let t = (time.elapsed().as_secs_f32() / 0.22).min(1.0);
+            let grow = 5.0 * t;
             ui.rounded(
-                *x,
-                *y,
-                *w,
-                *h,
+                *x - grow,
+                *y - grow,
+                *w + 2.0 * grow,
+                *h + 2.0 * grow,
                 (*h * 0.42).clamp(10.0, 22.0),
-                crate::ha_launcher::client::hud::rgba(255, 255, 255, 36),
+                crate::ha_launcher::client::hud::rgba(255, 255, 255, (64.0 * (1.0 - t)) as u8),
             );
         }
         crate::ha_launcher::documents::draw_ui(&mut ui);
