@@ -264,6 +264,10 @@ pub(super) enum Action {
     FinishNameEdit,
     Install(usize),
     OpenProject(usize),
+    CycleCatalogSort,
+    ToggleCurrentOnly,
+    /// A row of Home's top lists: the list, then the row.
+    HomeItem(u8, u8),
     OpenBundledProject(&'static str),
     CloseProjectModal,
     SelectModalVersion(usize),
@@ -497,6 +501,30 @@ fn icon_for(label: &str) -> Option<Icon> {
         Icon::Gear
     } else if has(&["about", "version", "info"]) {
         Icon::Info
+    } else if has(&["sign out", "hide"]) {
+        Icon::Close
+    } else if has(&["account", "sign in", "offline", "skin", "cape", "profile", "player"]) {
+        Icon::NavSkins
+    } else if has(&["reset", "undo"]) {
+        Icon::Undo
+    } else if has(&["retry", "restart", "refresh", "redo"]) {
+        Icon::Redo
+    } else if has(&["resume"]) {
+        Icon::Play
+    } else if has(&["pause"]) {
+        Icon::Pause
+    } else if has(&["next", "continue"]) {
+        Icon::ArrowRight
+    } else if has(&["open", "file"]) {
+        Icon::Folder
+    } else if has(&["view", "licen"]) {
+        Icon::FileText
+    } else if has(&["project", "github", "donat", "author"]) {
+        Icon::Share
+    } else if has(&["relevance", "popular", "a-z", "sort"]) {
+        Icon::MenuEquals
+    } else if has(&["upload", "use ", "choose", "select", "equip"]) {
+        Icon::Check
     } else {
         return None;
     })
@@ -534,7 +562,7 @@ pub(super) fn button_rounded(
     let label = dropdown.unwrap_or(label);
     let chevron = if dropdown.is_some() { 12.0 + 6.0 } else { 0.0 };
     // The icon goes left of the label, where the button has the room.
-    let icon = icon_for(label).filter(|_| w >= 96.0 && dropdown.is_none());
+    let icon = icon_for(label).filter(|_| w >= 80.0 && dropdown.is_none());
     let icon_room = if icon.is_some() { 22.0 } else { 0.0 };
     let fitted = ui.fit_text(
         Face::Medium,
@@ -1489,8 +1517,10 @@ impl Launcher {
                 // Top three of each catalog, down the right edge.
                 let card_w = if w >= 700.0 { 200.0 } else { 0.0 };
                 if card_w > 0.0 {
-                    let tops =
-                        crate::ha_launcher::catalog::home_top(self.catalog.config.shader_source);
+                    let tops = crate::ha_launcher::catalog::home_top(
+                        self.catalog.config.shader_source,
+                        &self.home,
+                    );
                     let cx = w - card_w - 12.0;
                     let card_h = ((h - 66.0 - 46.0 - 16.0) / 3.0).clamp(72.0, 100.0);
                     for (i, (title, icon, target)) in [
@@ -1505,18 +1535,31 @@ impl Launcher {
                         ui.rounded(cx, cy, card_w, card_h, 14.0, my3_surface());
                         ui.icon(icon, cx + 10.0, cy + 7.0, 14.0, my3_accent());
                         ui.text(Face::SemiBold, 12.0, cx + 30.0, cy + 6.0, my3_text(), title);
+                        // The card first: the rows pushed after it win the tap.
+                        self.targets
+                            .push(([cx, cy, card_w, card_h], Action::Page(target)));
                         let line_h = (card_h - 28.0) / 3.0;
-                        for (n, name) in tops[i].iter().enumerate() {
-                            let line = format!("{}. {name}", n + 1);
-                            let line = ui.fit_text(Face::Regular, 11.0, &line, card_w - 20.0);
-                            ui.text(
+                        let size = (line_h - 2.0).clamp(10.0, 20.0);
+                        for (n, item) in tops[i].iter().enumerate() {
+                            let ry = cy + 25.0 + n as f32 * line_h;
+                            let drawn = item.icon.as_ref().is_some_and(|(iw, ih, rgba)| {
+                                ui.image(&item.id, *iw, *ih, rgba, cx + 10.0, ry, size, size)
+                            });
+                            if !drawn {
+                                ui.icon(icon, cx + 10.0, ry, size, my3_muted());
+                            }
+                            let name_x = cx + 16.0 + size;
+                            let line = ui.fit_text(
                                 Face::Regular,
                                 11.0,
-                                cx + 10.0,
-                                cy + 26.0 + n as f32 * line_h,
-                                my3_muted(),
-                                &line,
+                                &item.title,
+                                card_w - 26.0 - size,
                             );
+                            ui.text(Face::Regular, 11.0, name_x, ry, my3_muted(), &line);
+                            self.targets.push((
+                                [cx, ry - 1.0, card_w, line_h],
+                                Action::HomeItem(i as u8, n as u8),
+                            ));
                         }
                         if tops[i].is_empty() {
                             ui.text(
@@ -1528,8 +1571,6 @@ impl Launcher {
                                 "Loading…",
                             );
                         }
-                        self.targets
-                            .push(([cx, cy, card_w, card_h], Action::Page(target)));
                     }
                 }
                 let doll_x = left + col;
@@ -1718,6 +1759,30 @@ impl Launcher {
                 }
                 fy += 38.0;
             }
+            {
+                let half = (filter_w - 6.0) * 0.5;
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [fx, fy, half, 30.0],
+                    self.catalog.sort.label(),
+                    Action::CycleCatalogSort,
+                    false,
+                );
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [fx + half + 6.0, fy, half, 30.0],
+                    if self.catalog.current_only {
+                        "26.3 only"
+                    } else {
+                        "All versions"
+                    },
+                    Action::ToggleCurrentOnly,
+                    self.catalog.current_only,
+                );
+                fy += 36.0;
+            }
             let kind = match page {
                 Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
                 Page::Shaders => crate::ha_launcher::client::content_files::Kind::Shaders,
@@ -1759,7 +1824,7 @@ impl Launcher {
             } else {
                 Vec::new()
             };
-            let catalog_rows: Vec<_> = self
+            let mut catalog_rows: Vec<_> = self
                 .catalog
                 .results
                 .iter()
@@ -1771,7 +1836,23 @@ impl Launcher {
                             .iter()
                             .any(|(id, _, _)| *id == p.id))
                 })
+                .filter(|(_, p)| {
+                    !self.catalog.current_only
+                        || p.game_versions.is_empty()
+                        || p.game_versions
+                            .iter()
+                            .any(|v| v == crate::ha_launcher::browser::GAME)
+                })
                 .collect();
+            match self.catalog.sort {
+                crate::ha_launcher::catalog::CatalogSort::Relevance => {}
+                crate::ha_launcher::catalog::CatalogSort::Downloads => {
+                    catalog_rows.sort_by_key(|(_, p)| std::cmp::Reverse(p.downloads));
+                }
+                crate::ha_launcher::catalog::CatalogSort::Name => {
+                    catalog_rows.sort_by_cached_key(|(_, p)| p.title.to_lowercase());
+                }
+            }
             let row_h = 72.0;
             let row_count = bundled.len() + catalog_rows.len();
             let top = 46.0 + slide_y;
@@ -5674,6 +5755,31 @@ impl Launcher {
                 self.catalog.scroll = 0.0;
                 self.anim.trigger_page_transition();
             }
+            Some(Action::CycleCatalogSort) => {
+                self.catalog.sort = self.catalog.sort.next();
+                self.catalog.scroll = 0.0;
+            }
+            Some(Action::ToggleCurrentOnly) => {
+                self.catalog.current_only = !self.catalog.current_only;
+                self.catalog.scroll = 0.0;
+            }
+            Some(Action::HomeItem(slot, row)) => {
+                let tops = crate::ha_launcher::catalog::home_top(
+                    self.catalog.config.shader_source,
+                    &self.home,
+                );
+                let slot = usize::from(slot).min(2);
+                if let Some(item) = tops[slot].get(usize::from(row)) {
+                    self.catalog.page = [Page::Mods, Page::Packs, Page::Shaders][slot];
+                    self.catalog.query = item.title.clone();
+                    self.catalog.query_from_home = true;
+                    self.catalog.editing = None;
+                    self.catalog.offset = 0;
+                    self.catalog.scroll = 0.0;
+                    self.error = None;
+                    self.catalog.browse(&self.home);
+                }
+            }
             Some(Action::OpenProject(index)) => {
                 if let Some(project) = self.catalog.results.get(index).cloned() {
                     self.catalog
@@ -6411,6 +6517,9 @@ impl Launcher {
                     self.catalog.settings_category = SettingsCategory::Overview;
                 }
                 self.catalog.page = page;
+                if std::mem::take(&mut self.catalog.query_from_home) {
+                    self.catalog.query.clear();
+                }
                 self.catalog.scroll = 0.0;
                 self.error = None;
                 self.catalog.offset = 0;

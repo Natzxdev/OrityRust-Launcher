@@ -722,6 +722,11 @@ pub struct Catalog {
     pub page: Page,
     pub query: String,
     pub results: Vec<Project>,
+    pub sort: CatalogSort,
+    /// Only projects that list the game's version.
+    pub current_only: bool,
+    /// The search text was put there by a row on Home.
+    pub query_from_home: bool,
     pub icons: HashMap<String, (u32, u32, Vec<u8>)>,
     pub enriched_summaries: HashMap<String, String>,
     pub project_modal: Option<ProjectModal>,
@@ -742,14 +747,51 @@ pub struct Catalog {
         Vec<Project>,
     >,
 }
-/// The three most downloaded mods, resource packs and shader packs, for Home. Fetched once a
-/// run, off the window's thread; a list stays empty until it arrives.
-pub fn home_top(shaders: crate::ha_launcher::shader_catalog::Origin) -> [Vec<String>; 3] {
-    static TOP: std::sync::Mutex<[Vec<String>; 3]> =
-        std::sync::Mutex::new([Vec::new(), Vec::new(), Vec::new()]);
+/// How the Download list is ordered.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum CatalogSort {
+    #[default]
+    Relevance,
+    Downloads,
+    Name,
+}
+
+impl CatalogSort {
+    pub fn next(self) -> Self {
+        match self {
+            Self::Relevance => Self::Downloads,
+            Self::Downloads => Self::Name,
+            Self::Name => Self::Relevance,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Relevance => "Relevance",
+            Self::Downloads => "Popular",
+            Self::Name => "A-Z",
+        }
+    }
+}
+
+/// One row of Home's top lists.
+pub struct HomeItem {
+    pub id: String,
+    pub title: String,
+    pub icon: Option<(u32, u32, Vec<u8>)>,
+}
+
+/// Home's three top lists: mods, resource packs, shader packs.
+pub type HomeTop = [Vec<Arc<HomeItem>>; 3];
+
+/// The three most downloaded mods, resource packs and shader packs, for Home, with their icons.
+/// Fetched once a run, off the window's thread; a list stays empty until it arrives.
+pub fn home_top(shaders: crate::ha_launcher::shader_catalog::Origin, home: &Path) -> HomeTop {
+    static TOP: Mutex<HomeTop> = Mutex::new([Vec::new(), Vec::new(), Vec::new()]);
     static STARTED: std::sync::Once = std::sync::Once::new();
     let shader_source = shaders.source();
-    STARTED.call_once(move || {
+    STARTED.call_once(|| {
+        let home = home.to_path_buf();
         std::thread::spawn(move || {
             for (slot, kind) in [Kind::Mod, Kind::ResourcePack, Kind::Shader]
                 .into_iter()
@@ -765,15 +807,39 @@ pub fn home_top(shaders: crate::ha_launcher::shader_catalog::Origin) -> [Vec<Str
                     }
                     _ => browser::horizon::Registry.search(&query),
                 };
-                match found {
-                    Ok(mut items) => {
-                        items.sort_by_key(|item| std::cmp::Reverse(item.downloads));
-                        TOP.lock()
-                            .unwrap_or_else(std::sync::PoisonError::into_inner)[slot] =
-                            items.into_iter().take(3).map(|item| item.title).collect();
+                let mut items = match found {
+                    Ok(items) => items,
+                    Err(error) => {
+                        log::warn!("Launcher: Home's top list: {error}");
+                        continue;
                     }
-                    Err(error) => log::warn!("Launcher: Home's top list: {error}"),
-                }
+                };
+                items.sort_by_key(|item| std::cmp::Reverse(item.downloads));
+                items.truncate(3);
+                let row = |project: &Project, icon| {
+                    Arc::new(HomeItem {
+                        id: project.id.clone(),
+                        title: project.title.clone(),
+                        icon,
+                    })
+                };
+                // The titles first, so the card fills before the pictures come.
+                TOP.lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)[slot] =
+                    items.iter().map(|project| row(project, None)).collect();
+                let with_icons: Vec<_> = items
+                    .iter()
+                    .map(|project| {
+                        let icon = project.icon.as_ref().and_then(|url| {
+                            let path =
+                                browser::images::fetch(&home, url, browser::images::ROW).ok()?;
+                            crate::ha_launcher::client::hud::decode(&path).ok()
+                        });
+                        row(project, icon)
+                    })
+                    .collect();
+                TOP.lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)[slot] = with_icons;
             }
         });
     });
@@ -863,6 +929,9 @@ impl Catalog {
             transfer: TransferTracker::default(),
             status: String::new(),
             offset: 0,
+            sort: CatalogSort::default(),
+            current_only: false,
+            query_from_home: false,
             scroll: 0.0,
             config,
             editing: None,
