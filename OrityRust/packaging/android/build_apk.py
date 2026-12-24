@@ -299,9 +299,8 @@ def zip_folder(folder, archive):
 
 
 def assets(out, abi=None):
-    """The APK's assets/: prepare-kit.zip (PREPARE_KIT, with the paths horizon-prepare reads),
-    lowbudget.zip, the skin the setup draws the menus with (packaging/lowbudget/pack, made by its
-    make.py), and OrityRustVisuals.zip, the shader pack the app puts in shaderpacks/ (also left in
+    """The APK's assets/: prepare-kit.zip (PREPARE_KIT, with the paths horizon-prepare reads)
+    and OrityRustVisuals.zip, the shader pack the app puts in shaderpacks/ (also left in
     `out` for the release page). The same for every ABI: `abi` is kept for the callers, from when
     the wasm mods' std went in too (OrityRust runs no wasm mods since 2026-11-20)."""
     run(sys.executable, ROOT / "tools/build_android_exporters.py")
@@ -322,7 +321,6 @@ def assets(out, abi=None):
         manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
         for name in ["manifest.json", *sorted(manifest["classes"])]:
             kit.write(bundle / name, "exporters/" + name)
-    zip_folder(HERE.parent / "lowbudget" / "pack", folder / "lowbudget.zip")
     zip_folder(HERE.parent / "shaderpacks" / "orityrust-visuals", folder / "OrityRustVisuals.zip")
     shutil.copyfile(folder / "OrityRustVisuals.zip", out / "OrityRustVisuals.zip")
     return folder

@@ -5,14 +5,14 @@
 //! (accounts.rs) or play offline, the official files fetched, then prepared on the phone
 //! (preparer.rs); or the resources prepared on a computer, picked as before. Drawn with the
 //! embedded Horizon font: the game's own is part of what is missing. While it waits, water to fish in (fishing.rs), and the
-//! game's settings, drawn in the low-budget skin the app carries (packaging/lowbudget).
+//! diagnostics.
 mod account_form;
 pub(super) mod fishing;
 #[cfg(target_os = "android")]
 mod onboarding;
 use account_form::{Form, Kind};
 
-use super::{Audio, Loading, UiResources};
+use super::{Audio, Loading};
 use horizon_client::{
     accounts::{self, Files, State},
     hud::HudBatch,
@@ -105,10 +105,9 @@ enum Action {
     Pick,
     /// After a failure: the step that failed, again.
     Retry,
-    /// While it waits: to the water, back from it, or to the game's settings.
+    /// While it waits: to the water, or back from it.
     Fish,
     Back,
-    Settings,
     Diagnostics,
     #[cfg(target_os = "android")]
     FinishOnboarding(bool),
@@ -155,15 +154,7 @@ pub(super) struct Setup {
     pond: Cell<Option<[f32; 4]>>,
     /// Out fishing (the water over the screen), not on the card.
     fishing_open: bool,
-    /// The low-budget skin put on the menus, once.
-    skinned: bool,
-    /// The skin loading off the window's thread: its atlas waits for the renderer's word on the
-    /// GPU's largest texture (`hud::atlas_limit`), and the renderer is built on this thread.
-    skin: Option<std::thread::JoinHandle<Option<SkinLoad>>>,
 }
-
-/// The unpacked skin's folder and its menus, or why they did not load.
-type SkinLoad = (std::path::PathBuf, Result<UiResources, String>);
 
 fn setup_density(width: u32, height: u32) -> f32 {
     (width as f32 / 1040.0)
@@ -544,7 +535,6 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         ],
         step if waiting(step) => vec![
             literal("Go fishing", Action::Fish),
-            literal("Settings", Action::Settings),
         ],
         _ => Vec::new(),
     }
@@ -718,30 +708,6 @@ impl Loading {
             self.setup.resumed = true;
             accounts::resume();
         }
-        // The menus in the skin the app carries: their own resources are what is missing.
-        if !self.setup.skinned {
-            self.setup.skinned = true;
-            self.setup.skin = std::thread::Builder::new()
-                .name("setup-skin".into())
-                .spawn(|| {
-                    let root = preparer::skin()?;
-                    let source =
-                        horizon_assets::resource_source::ResourceSource::directory(root.clone());
-                    Some((root, UiResources::load(&source).map_err(|e| e.to_string())))
-                })
-                .inspect_err(|e| log::warn!("Horizon: the setup's skin did not start: {e}"))
-                .ok();
-        }
-        if self.setup.skin.as_ref().is_some_and(|h| h.is_finished())
-            && let Some(handle) = self.setup.skin.take()
-        {
-            match handle.join() {
-                Ok(Some((root, Ok(gui)))) => self.set_ui(gui, root),
-                Ok(Some((_, Err(e)))) => log::warn!("Horizon: the setup's skin did not load: {e}"),
-                Ok(None) => {}
-                Err(_) => log::warn!("Horizon: the setup's skin load panicked"),
-            }
-        }
         if preparer::stage() == Stage::Done {
             self.setup.prepared = true;
             preparer::clear();
@@ -772,13 +738,8 @@ impl Loading {
     pub(super) fn draw_setup(&self, batch: &mut HudBatch, failure: &str) {
         let atlas = match &self.gui {
             Some(gui) => &gui.atlas,
-            None if self.setup.onboarding_pending() => &self.boot,
-            None => {
-                // The boot screen holds the window while the setup skin loads.
-                let logs = horizon_client::logging::recent_lines();
-                horizon_client::ui_theme::draw_boot(&self.boot, batch, &logs);
-                return;
-            }
+            // The setup draws with the app's own font until the game's menus are there.
+            None => &self.boot,
         };
         let step = step(&self.setup, failure);
         let (title, body, note) = texts(&step);
@@ -1281,7 +1242,6 @@ impl Loading {
                 self.setup.fishing.release(Instant::now());
                 self.setup.fishing_open = false;
             }
-            Action::Settings => self.open_menu_options(horizon_client::options_ui::Page::Main),
             Action::Diagnostics => {
                 if let Some(form) = &mut self.setup.form {
                     form.hide();

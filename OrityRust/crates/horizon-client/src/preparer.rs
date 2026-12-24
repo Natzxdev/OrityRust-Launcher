@@ -271,29 +271,6 @@ fn add_sounds(_: &Path) -> Result<(), String> {
     Err("only a phone's setup prepares on the device".into())
 }
 
-/// The low-budget skin the setup draws the game's menus with while their own resources are not
-/// there (packaging/lowbudget, the APK's `assets/lowbudget.zip`): a resource folder, unpacked
-/// into the app's own folder once for each skin the app carries.
-pub fn skin() -> Option<PathBuf> {
-    let bytes = crate::platform::asset("lowbudget.zip")?;
-    let stamp = format!("{}-{:08x}", bytes.len(), crc32(&bytes));
-    let dir = home().join("lowbudget");
-    let marker = dir.join(".starling-skin");
-    if std::fs::read_to_string(&marker).ok().as_deref() == Some(&stamp) {
-        return Some(dir);
-    }
-    let _ = std::fs::remove_dir_all(&dir);
-    match unpack(&bytes, &dir)
-        .and_then(|()| std::fs::write(&marker, &stamp).map_err(|e| e.to_string()))
-    {
-        Ok(()) => Some(dir),
-        Err(e) => {
-            log::warn!("Horizon: the setup's skin did not unpack: {e}");
-            None
-        }
-    }
-}
-
 /// OrityRust Visuals, the shader pack the app carries (packaging/shaderpacks/orityrust-visuals, the
 /// APK's `assets/OrityRustVisuals.zip`), put in `shaderpacks/` of the game folder: again only when
 /// the app carries another one than it put there last, so a pack the player deleted stays deleted
@@ -326,7 +303,7 @@ pub fn remove_wasm_std() {
     let _ = std::fs::remove_file(crate::logging::private_home().join("horizon-wasm-std.wasm"));
 }
 
-/// CRC-32 (IEEE), to tell one skin from the next.
+/// CRC-32 (IEEE), to tell one bundled file from the next.
 fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = !0u32;
     for &b in bytes {
