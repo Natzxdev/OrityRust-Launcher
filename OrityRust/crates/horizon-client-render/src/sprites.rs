@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Shared nearest-sampled sprite array for block and item textures.
 use crate::{
     Result,
@@ -159,6 +161,19 @@ pub fn set_texture_budget(mib: u32) {
     };
     TEXTURE_BUDGET.store(bytes, std::sync::atomic::Ordering::Relaxed);
 }
+/// The animations the settings stop: bit 0 water, 1 lava, 2 fire, 3 the nether portal.
+static STOPPED_ANIMATIONS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+/// Which textures resource loads from now on keep still.
+pub fn set_stopped_animations(mask: u8) {
+    STOPPED_ANIMATIONS.store(mask, std::sync::atomic::Ordering::Relaxed);
+}
+fn stopped(name: &str, mask: u8) -> bool {
+    (mask & 1 != 0 && (name.contains("water_still") || name.contains("water_flow")))
+        || (mask & 2 != 0 && (name.contains("lava_still") || name.contains("lava_flow")))
+        || (mask & 4 != 0
+            && (name.contains("/fire_") || name.contains("soul_fire") || name.contains("campfire_fire")))
+        || (mask & 8 != 0 && name.contains("nether_portal"))
+}
 /// Whether resource loads read the resource packs' LabPBR maps (`set_labpbr_maps`).
 static LABPBR_MAPS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// Whether resource loads from now on read the resource packs' LabPBR maps beside their block
@@ -282,6 +297,17 @@ impl Sprites {
     #[horizon_mod_api_macros::replaceable]
     pub fn finish(&mut self) {
         self.lay_out(true);
+        // A stopped texture keeps its first frame.
+        let mask = STOPPED_ANIMATIONS.load(std::sync::atomic::Ordering::Relaxed);
+        if mask != 0 {
+            let still: std::collections::HashSet<u32> = self
+                .layers
+                .iter()
+                .filter(|(name, _)| stopped(name, mask))
+                .map(|(_, &layer)| layer)
+                .collect();
+            self.animations.retain(|a| !still.contains(&a.layer));
+        }
     }
     /// [`Sprites::finish`] for a server, which draws nothing: the layers'
     /// size, but neither their pixels nor the animations' frames.

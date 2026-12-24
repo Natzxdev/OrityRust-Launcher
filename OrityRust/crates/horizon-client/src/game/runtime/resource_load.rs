@@ -578,6 +578,13 @@ pub(super) fn load_resources(
     // server thread's (horizon_threads::jobs), sized before any world opens.
     horizon_threads::jobs::configure(threads);
     horizon_client::sprites::set_texture_budget(settings.horizon.texture_budget_mib);
+    let h = &settings.horizon;
+    horizon_client::sprites::set_stopped_animations(
+        [h.anim_water, h.anim_lava, h.anim_fire, h.anim_portal]
+            .iter()
+            .enumerate()
+            .fold(0, |mask, (bit, &on)| mask | (u8::from(!on) << bit)),
+    );
     horizon_client::sprites::set_labpbr_maps(shader_packs::picks_material_pack(settings));
     // Stage A: the menu bundle (atlas and panorama). With a loading screen it is
     // published at once so the title screen can appear while the world bundle

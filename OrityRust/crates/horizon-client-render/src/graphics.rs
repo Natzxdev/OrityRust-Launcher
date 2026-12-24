@@ -950,6 +950,14 @@ pub struct Graphics {
     pub fog: bool,
     pub weather: bool,
     pub animated_textures: bool,
+    /// Whether the water textures move. Applies at the next resource load.
+    pub anim_water: bool,
+    /// Whether the lava textures move. Applies at the next resource load.
+    pub anim_lava: bool,
+    /// Whether the fire textures move. Applies at the next resource load.
+    pub anim_fire: bool,
+    /// Whether the portal textures move. Applies at the next resource load.
+    pub anim_portal: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1108,6 +1116,10 @@ impl Default for Graphics {
             fog: true,
             weather: true,
             animated_textures: true,
+            anim_water: true,
+            anim_lava: true,
+            anim_fire: true,
+            anim_portal: true,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1304,6 +1316,10 @@ impl Graphics {
                 "fog" => g.fog = flag(g.fog),
                 "weather" => g.weather = flag(g.weather),
                 "animatedTextures" => g.animated_textures = flag(g.animated_textures),
+                "animWater" => g.anim_water = flag(g.anim_water),
+                "animLava" => g.anim_lava = flag(g.anim_lava),
+                "animFire" => g.anim_fire = flag(g.anim_fire),
+                "animPortal" => g.anim_portal = flag(g.anim_portal),
                 "ditherCutoutMips" => g.dither_cutout_mips = flag(g.dither_cutout_mips),
                 "presentMode" => g.present_mode = PresentMode::parse(value),
                 "framePacing" => {
@@ -1441,6 +1457,14 @@ impl Graphics {
             self.parallel_tick.name(),
             bool_text(self.ray_tracing),
         );
+        for (key, on) in [
+            ("animWater", self.anim_water),
+            ("animLava", self.anim_lava),
+            ("animFire", self.anim_fire),
+            ("animPortal", self.anim_portal),
+        ] {
+            text += &format!("{key}:{}\n", bool_text(on));
+        }
         if let Some(driver) = &self.hdr_failed_start {
             text += &format!("hdrFailedStart:{driver}\n");
         }
@@ -1878,6 +1902,10 @@ mod tests {
             fog: false,
             weather: false,
             animated_textures: false,
+            anim_water: false,
+            anim_lava: false,
+            anim_fire: false,
+            anim_portal: false,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,

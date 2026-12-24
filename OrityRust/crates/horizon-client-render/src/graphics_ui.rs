@@ -37,9 +37,10 @@ pub enum Page {
     Advanced,
     /// HDR output's own settings.
     Hdr,
+    Ority,
 }
 impl Page {
-    pub const ALL: [Page; 6 + cfg!(target_os = "android") as usize] = [
+    pub const ALL: [Page; 7 + cfg!(target_os = "android") as usize] = [
         Page::General,
         #[cfg(target_os = "android")]
         Page::Display,
@@ -48,6 +49,7 @@ impl Page {
         Page::Shaders,
         Page::Advanced,
         Page::Hdr,
+        Page::Ority,
     ];
     pub fn name(self) -> &'static str {
         match self {
@@ -58,6 +60,7 @@ impl Page {
             Page::Shaders => "Shaders",
             Page::Advanced => "Advanced",
             Page::Hdr => "HDR",
+            Page::Ority => "Advanced Ority Settings",
         }
     }
     /// What the page holds, in the strip while no setting is pointed at.
@@ -70,6 +73,7 @@ impl Page {
             Page::Shaders => "Shader packs, Horizon's and shaders/ folder ones, and their options.",
             Page::Advanced => "How frames reach the screen, and the performance overlay.",
             Page::Hdr => "Brighter-than-white output on an HDR display.",
+            Page::Ority => "Animations, particles, details and culling in one place.",
         }
     }
 }
@@ -102,6 +106,10 @@ pub enum H {
     Fog,
     Weather,
     AnimatedTextures,
+    AnimWater,
+    AnimLava,
+    AnimFire,
+    AnimPortal,
     DitherCutoutMips,
     PresentMode,
     Pacing,
@@ -699,6 +707,69 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             rows.retain(|r| !matches!(r.item, Item::Horizon(H::ParallelTick)));
         }
     }
+    // Advanced Ority Settings: the rows Sodium and Sodium Extra gather, moved here from the
+    // other pages, and a switch for each of the loudest animations.
+    let mut take = |item: Item| -> Option<Setting> {
+        for (_, groups) in &mut pages {
+            for (_, rows) in groups {
+                if let Some(at) = rows.iter().position(|r| r.item == item) {
+                    return Some(rows.remove(at));
+                }
+            }
+        }
+        Option::None
+    };
+    let mut group = |items: &[Item]| -> Vec<Setting> {
+        items.iter().filter_map(|&item| take(item)).collect()
+    };
+    let mut animations = group(&[Item::Horizon(H::AnimatedTextures)]);
+    let anim_water = h(H::AnimWater, None, "Moves the water textures. Off needs a game restart to show.");
+    let anim_lava = h(H::AnimLava, None, "Moves the lava textures. Off needs a game restart to show.");
+    let anim_fire = h(H::AnimFire, None, "Moves the fire textures. Off needs a game restart to show.");
+    let anim_portal = h(H::AnimPortal, None, "Moves the portal textures. Off needs a game restart to show.");
+    animations.extend([anim_water, anim_lava, anim_fire, anim_portal]);
+    let particles = group(&[
+        Item::Vanilla(Opt::Particles),
+        Item::Extra(crate::extras::Item::HideBlockParticles),
+        Item::Horizon(H::ParticleCulling),
+    ]);
+    let details = group(&[
+        Item::Horizon(H::Sky),
+        Item::Horizon(H::Fog),
+        Item::Horizon(H::Weather),
+        Item::Vanilla(Opt::WeatherRadius),
+        Item::Vanilla(Opt::Clouds),
+        Item::Vanilla(Opt::CloudRange),
+        Item::Vanilla(Opt::Vignette),
+        Item::Vanilla(Opt::EntityShadows),
+        Item::Vanilla(Opt::ChunkFade),
+        Item::Vanilla(Opt::CutoutLeaves),
+    ]);
+    let rendering = group(&[
+        Item::Horizon(H::CaveCulling),
+        Item::Horizon(H::EntityCulling),
+        Item::Horizon(H::LeafCulling),
+        Item::Horizon(H::ChunkUpdates),
+        Item::Vanilla(Opt::ChunkBuilder),
+    ]);
+    let extras = group(&[
+        Item::Horizon(H::Overlay),
+        Item::Extra(crate::extras::Item::Fullbright),
+        Item::Extra(crate::extras::Item::DynamicLights),
+    ]);
+    for (_, groups) in &mut pages {
+        groups.retain(|(_, rows)| !rows.is_empty());
+    }
+    pages.push((
+        Page::Ority,
+        vec![
+            ("Animations", animations),
+            ("Particles", particles),
+            ("Details", details),
+            ("Rendering", rendering),
+            ("Extras", extras),
+        ],
+    ));
     // OrityRust finds the fastest way of drawing on the phone it runs on (game/starling/perf_lab.rs).
     if cfg!(target_os = "android")
         && let Some((_, groups)) = pages.iter_mut().find(|(p, _)| *p == Page::Performance)
@@ -1014,6 +1085,10 @@ impl H {
             H::Fog => labelled("Fog", on_off(g.fog)),
             H::Weather => labelled("Weather", on_off(g.weather)),
             H::AnimatedTextures => labelled("Animated Textures", on_off(g.animated_textures)),
+            H::AnimWater => labelled("Water Animation", on_off(g.anim_water)),
+            H::AnimLava => labelled("Lava Animation", on_off(g.anim_lava)),
+            H::AnimFire => labelled("Fire Animation", on_off(g.anim_fire)),
+            H::AnimPortal => labelled("Portal Animation", on_off(g.anim_portal)),
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
             H::PresentMode => labelled("Present Mode", g.present_mode.label()),
             H::Pacing => labelled(
@@ -1172,6 +1247,10 @@ impl H {
             H::Fog => g.fog = !g.fog,
             H::Weather => g.weather = !g.weather,
             H::AnimatedTextures => g.animated_textures = !g.animated_textures,
+            H::AnimWater => g.anim_water = !g.anim_water,
+            H::AnimLava => g.anim_lava = !g.anim_lava,
+            H::AnimFire => g.anim_fire = !g.anim_fire,
+            H::AnimPortal => g.anim_portal = !g.anim_portal,
             H::DynamicResolution => g.dynamic_resolution = !g.dynamic_resolution,
             H::DitherCutoutMips => g.dither_cutout_mips = !g.dither_cutout_mips,
             H::PresentMode => g.present_mode = step(&PresentMode::ALL, g.present_mode, back),
@@ -1336,6 +1415,10 @@ impl Item {
             Item::Horizon(H::Fog) => g.fog,
             Item::Horizon(H::Weather) => g.weather,
             Item::Horizon(H::AnimatedTextures) => g.animated_textures,
+            Item::Horizon(H::AnimWater) => g.anim_water,
+            Item::Horizon(H::AnimLava) => g.anim_lava,
+            Item::Horizon(H::AnimFire) => g.anim_fire,
+            Item::Horizon(H::AnimPortal) => g.anim_portal,
             Item::Horizon(H::DynamicResolution) => g.dynamic_resolution,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::HdrLighting) => g.hdr_lighting,
