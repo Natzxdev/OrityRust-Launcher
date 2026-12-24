@@ -727,6 +727,8 @@ pub struct Catalog {
     pub current_only: bool,
     /// The search text was put there by a row on Home.
     pub query_from_home: bool,
+    /// A failed install, shown in full until the player closes it.
+    pub alert: Option<String>,
     pub icons: HashMap<String, (u32, u32, Vec<u8>)>,
     pub enriched_summaries: HashMap<String, String>,
     pub project_modal: Option<ProjectModal>,
@@ -932,6 +934,7 @@ impl Catalog {
             sort: CatalogSort::default(),
             current_only: false,
             query_from_home: false,
+            alert: None,
             scroll: 0.0,
             config,
             editing: None,
@@ -1562,6 +1565,7 @@ impl Catalog {
                 }
                 Err(e) => {
                     log::warn!("Add-on operation failed: {e}");
+                    self.alert = Some(e.clone());
                     self.status = e;
                 }
             }

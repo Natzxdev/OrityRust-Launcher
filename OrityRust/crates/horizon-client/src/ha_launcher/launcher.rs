@@ -370,6 +370,8 @@ impl Launcher {
             self.diagnostics_modal_open = false;
         } else if self.setup_destination_open {
             self.setup_destination_open = false;
+        } else if self.catalog.alert.take().is_some() {
+            // Back closes the error.
         } else if self.installer.active() && !self.installer.hidden {
             self.installer.hidden = true;
         } else if self.exit_confirmation {

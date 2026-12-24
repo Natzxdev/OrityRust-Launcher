@@ -50,7 +50,7 @@ fn my3_border() -> u32 {
 /// Popups sit over other text, so they stay nearly opaque.
 #[inline]
 fn my3_modal() -> u32 {
-    color::hex(0x161C28, 242)
+    crate::ha_launcher::ority_ui::pane(0x161C28, 0.82)
 }
 #[inline]
 fn my3_nav_active() -> u32 {
@@ -268,6 +268,8 @@ pub(super) enum Action {
     CycleCatalogSort,
     /// A tap on the download popup itself: nothing under it takes it.
     InstallerCard,
+    AlertCard,
+    AlertClose,
     InstallerHide,
     InstallerShow,
     InstallerRetry,
@@ -551,6 +553,7 @@ pub(super) fn button_rounded(
     if accent {
         let (grad0, grad1) = accent_gradient();
         gradient_rounded(ui, x, y, w, h, radius, grad0, grad1);
+        ui.border(x, y, w, h, radius, my3_border());
     } else {
         ui.rounded(x, y, w, h, radius, my3_surface_high());
         ui.border(x, y, w, h, radius, my3_border());
@@ -1535,6 +1538,7 @@ impl Launcher {
                     {
                         let cy = 8.0 + slide_y + i as f32 * (card_h + 6.0);
                         ui.rounded(cx, cy, card_w, card_h, 14.0, my3_surface());
+                        ui.border(cx, cy, card_w, card_h, 14.0, my3_border());
                         ui.icon(icon, cx + 10.0, cy + 7.0, 14.0, my3_accent());
                         ui.text(Face::SemiBold, 14.0, cx + 32.0, cy + 5.0, my3_text(), title);
                         // The card first: the rows pushed after it win the tap.
@@ -1668,6 +1672,7 @@ impl Launcher {
                 );
                 let gear = [left + col - 56.0, play_y, 56.0, 56.0];
                 ui.rounded(gear[0], gear[1], 56.0, 56.0, 18.0, my3_surface());
+                ui.border(gear[0], gear[1], 56.0, 56.0, 18.0, my3_border());
                 ui.icon(
                     Icon::NavGear,
                     gear[0] + 16.0,
@@ -2410,6 +2415,63 @@ impl Launcher {
                     );
                 }
             }
+        }
+        if !self.exit_confirmation
+            && let Some(alert) = &self.catalog.alert
+        {
+            // Wrapped by words, so the whole reason shows.
+            let width = (w - 32.0).min(520.0);
+            let mut lines: Vec<String> = Vec::new();
+            let mut line = String::new();
+            for word in alert.split_whitespace() {
+                let next = if line.is_empty() {
+                    word.to_owned()
+                } else {
+                    format!("{line} {word}")
+                };
+                if ui.measure(Face::Regular, 13.0, &next) > width - 40.0 && !line.is_empty() {
+                    lines.push(std::mem::replace(&mut line, word.to_owned()));
+                } else {
+                    line = next;
+                }
+            }
+            lines.push(line);
+            lines.truncate(8);
+            let height = 120.0 + lines.len() as f32 * 18.0;
+            let x = (w - width) * 0.5;
+            let y = (h - height) * 0.5;
+            self.targets.clear();
+            self.list_targets.clear();
+            self.list_view = None;
+            self.targets.push(([0.0, 0.0, w, h], Action::AlertCard));
+            ui.rounded(x, y, width, height, 16.0, my3_modal());
+            ui.border(x, y, width, height, 16.0, my3_border());
+            ui.text(
+                Face::SemiBold,
+                18.0,
+                x + 20.0,
+                y + 18.0,
+                my3_text(),
+                "Install failed",
+            );
+            for (i, text) in lines.iter().enumerate() {
+                ui.text(
+                    Face::Regular,
+                    13.0,
+                    x + 20.0,
+                    y + 50.0 + i as f32 * 18.0,
+                    my3_muted(),
+                    text,
+                );
+            }
+            button(
+                &mut ui,
+                &mut self.targets,
+                [x + 20.0, y + height - 58.0, width - 40.0, 42.0],
+                "Close",
+                Action::AlertClose,
+                true,
+            );
         }
         if self.exit_confirmation {
             self.targets.clear();
@@ -5877,7 +5939,8 @@ impl Launcher {
                 self.catalog.scroll = 0.0;
                 self.anim.trigger_page_transition();
             }
-            Some(Action::InstallerCard) => {}
+            Some(Action::InstallerCard) | Some(Action::AlertCard) => {}
+            Some(Action::AlertClose) => self.catalog.alert = None,
             Some(Action::InstallerHide) => self.installer.hidden = true,
             Some(Action::InstallerShow) => self.installer.hidden = false,
             Some(Action::InstallerRetry) => self.installer.start(),
