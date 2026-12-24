@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha512};
 
@@ -85,6 +87,16 @@ pub enum WasmError {
     Hash,
 }
 
+/// Why the last `mod.wasm` was refused as a group member, for the message.
+static REASON: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+fn refuse(why: impl Into<String>) -> WasmError {
+    let why = why.into();
+    log::warn!("mod.wasm refused: {why}");
+    *REASON.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = why;
+    WasmError::InvalidMember
+}
+
 impl std::fmt::Display for WasmError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
@@ -92,7 +104,10 @@ impl std::fmt::Display for WasmError {
             Self::Undeclared => "mod.wasm needs a [wasm] section",
             Self::TooLarge => "mod.wasm exceeds 64 MiB",
             Self::NotWasm => "mod.wasm is not a WebAssembly file",
-            Self::InvalidMember => "mod.wasm is not a valid shared group member",
+            Self::InvalidMember => {
+                let why = REASON.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                return write!(f, "mod.wasm is not a valid shared group member ({why})");
+            }
             Self::Hash => "mod.wasm doesn't match its [wasm] sha512",
         })
     }
@@ -135,41 +150,41 @@ impl Wasm {
         }
         wasmparser::Validator::new()
             .validate_all(bytes)
-            .map_err(|_| WasmError::InvalidMember)?;
+            .map_err(|e| refuse(e.to_string()))?;
         let mut shared = false;
         let mut exports = [false; 3];
         for payload in wasmparser::Parser::new(0).parse_all(bytes) {
-            match payload.map_err(|_| WasmError::InvalidMember)? {
+            match payload.map_err(|_| refuse("malformed module"))? {
                 wasmparser::Payload::Version {
                     encoding: wasmparser::Encoding::Component,
                     ..
-                } => return Err(WasmError::InvalidMember),
+                } => return Err(refuse("a component, not a module")),
                 wasmparser::Payload::CustomSection(section) if section.name() == "dylink.0" => {
                     if shared {
-                        return Err(WasmError::InvalidMember);
+                        return Err(refuse("malformed module"));
                     }
                     let wasmparser::KnownCustom::Dylink0(subsections) = section.as_known() else {
-                        return Err(WasmError::InvalidMember);
+                        return Err(refuse("malformed module"));
                     };
                     let mut memory_info = false;
                     for subsection in subsections {
                         if let wasmparser::Dylink0Subsection::MemInfo(_) =
-                            subsection.map_err(|_| WasmError::InvalidMember)?
+                            subsection.map_err(|_| refuse("malformed module"))?
                         {
                             if memory_info {
-                                return Err(WasmError::InvalidMember);
+                                return Err(refuse("malformed module"));
                             }
                             memory_info = true;
                         }
                     }
                     if !memory_info {
-                        return Err(WasmError::InvalidMember);
+                        return Err(refuse("malformed module"));
                     }
                     shared = true;
                 }
                 wasmparser::Payload::ImportSection(section) => {
                     for import in section.into_imports() {
-                        let import = import.map_err(|_| WasmError::InvalidMember)?;
+                        let import = import.map_err(|_| refuse("malformed module"))?;
                         let allowed = matches!(
                             (import.module, import.name, import.ty),
                             ("env", "memory", wasmparser::TypeRef::Memory(_))
@@ -192,13 +207,16 @@ impl Wasm {
                                 )
                         );
                         if !allowed {
-                            return Err(WasmError::InvalidMember);
+                            return Err(refuse(format!(
+                                "import {}.{} is not allowed",
+                                import.module, import.name
+                            )));
                         }
                     }
                 }
                 wasmparser::Payload::ExportSection(section) => {
                     for export in section {
-                        let export = export.map_err(|_| WasmError::InvalidMember)?;
+                        let export = export.map_err(|_| refuse("malformed module"))?;
                         if export.kind == wasmparser::ExternalKind::Func {
                             for (index, name) in ["horizon_layout", "horizon_in", "horizon_hook"]
                                 .iter()
@@ -214,8 +232,11 @@ impl Wasm {
                 _ => {}
             }
         }
-        if !shared || !exports.into_iter().all(|found| found) {
-            return Err(WasmError::InvalidMember);
+        if !shared {
+            return Err(refuse("no dylink.0 section"));
+        }
+        if !exports.into_iter().all(|found| found) {
+            return Err(refuse("a horizon_layout, horizon_in or horizon_hook export is missing"));
         }
         Ok(())
     }

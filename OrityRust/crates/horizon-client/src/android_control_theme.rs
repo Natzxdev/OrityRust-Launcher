@@ -1255,19 +1255,19 @@ impl<'a> Ui<'a> {
         let track_w = 52.0;
         let track_h = 28.0;
         if on {
-            self.rounded(x, y, track_w, track_h, 14.0, theme.accent);
+            self.rounded(x, y, track_w, track_h, 4.0, theme.accent);
             let thumb_d = 22.0;
             let tx = x + track_w - thumb_d - 3.0;
             let ty = y + (track_h - thumb_d) * 0.5;
-            self.rounded(tx, ty, thumb_d, thumb_d, 11.0, theme.on_accent);
-            self.icon(Icon::Check, tx + 4.0, ty + 4.0, 14.0, theme.accent);
+            self.rounded(tx, ty, thumb_d, thumb_d, 3.0, theme.on_accent);
+            self.icon(Icon::Check, tx + 4.0, ty + 4.0, 4.0, theme.accent);
         } else {
-            self.rounded(x, y, track_w, track_h, 14.0, theme.surface_dim);
-            self.stroke_rounded(x, y, track_w, track_h, 14.0, 1.6, theme.border_strong);
+            self.rounded(x, y, track_w, track_h, 4.0, theme.surface_dim);
+            self.stroke_rounded(x, y, track_w, track_h, 4.0, 1.6, theme.border_strong);
             let thumb_d = 16.0;
             let tx = x + 6.0;
             let ty = y + (track_h - thumb_d) * 0.5;
-            self.rounded(tx, ty, thumb_d, thumb_d, 8.0, theme.text_muted);
+            self.rounded(tx, ty, thumb_d, thumb_d, 2.0, theme.text_muted);
         }
     }
 
@@ -3151,6 +3151,15 @@ pub mod i18n {
     fn word(text: &str) -> Option<&'static str> {
         Some(match text {
             "Relevance" => "Relevan",
+            "Hide" => "Sembunyikan",
+            "Close" => "Tutup",
+            "Downloading…" => "Mengunduh…",
+            "Downloading the game" => "Mengunduh game",
+            "Checking game files" => "Memeriksa file game",
+            "Downloading Java" => "Mengunduh Java",
+            "Preparing the game" => "Menyiapkan game",
+            "Something went wrong" => "Terjadi kesalahan",
+            "The game is ready to play." => "Game siap dimainkan.",
             "Popular" => "Populer",
             "26.3 only" => "Hanya 26.3",
             "All versions" => "Semua versi",
@@ -3289,7 +3298,6 @@ pub mod i18n {
             "Previous" => "Sebelumnya",
             "Next" => "Berikutnya",
             "Cancel" => "Batal",
-            "Close" => "Tutup",
             "Done" => "Selesai",
             "Back" => "Kembali",
             "← Back" => "← Kembali",

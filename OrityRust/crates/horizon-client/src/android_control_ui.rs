@@ -1706,6 +1706,39 @@ pub fn draw_goy_hud(
 }
 
 /// The hub's category tab `index`, in the bar under its header (drawn and hit there).
+/// A Control Hub card: a square plate with an accent stripe down its left edge.
+fn hub_plate(ui: &mut crate::android_control_theme::Ui<'_>, rect: [f32; 4], face: u32, stripe: u32) {
+    let [x, y, w, h] = rect;
+    ui.rounded(x, y, w, h, 3.0, face);
+    ui.fill(x, y + 3.0, 3.0, h - 6.0, stripe);
+}
+
+/// A Control Hub slider: blocks lit up to the value, and a tall square handle. It sits where the
+/// thin track did, so a finger lands on it as before.
+fn hub_slider(
+    ui: &mut crate::android_control_theme::Ui<'_>,
+    track: [f32; 3],
+    fraction: f32,
+    empty: u32,
+    lit: u32,
+    handle: u32,
+) {
+    let [x, y, w] = track;
+    let cells = 20;
+    let cell = w / cells as f32;
+    for i in 0..cells {
+        let on = (i as f32 + 0.5) / cells as f32 <= fraction;
+        ui.fill(
+            x + i as f32 * cell,
+            y - 1.0,
+            cell - 2.0,
+            8.0,
+            if on { lit } else { empty },
+        );
+    }
+    ui.fill(x + w * fraction - 3.0, y - 5.0, 6.0, 16.0, handle);
+}
+
 fn hub_tab_rect(dx: f32, dy: f32, dw: f32, index: usize) -> [f32; 4] {
     let width = (dw - 20.0) / 5.0;
     [
@@ -2907,17 +2940,18 @@ impl TouchUi {
         let dy = dy_base + slide_y;
         let body_top = body_top_base + slide_y;
 
-        ui.rounded(dx + 2.0, dy + 6.0, dw, dh, 20.0, rgba(0, 0, 0, 170));
-        ui.rounded(dx, dy, dw, dh, 20.0, surface_bg);
+        ui.rounded(dx + 5.0, dy + 6.0, dw, dh, 6.0, rgba(0, 0, 0, 170));
+        ui.rounded(dx, dy, dw, dh, 6.0, surface_bg);
+        ui.fill(dx + 6.0, dy, dw - 12.0, 4.0, accent);
 
         // The category bar under the header
-        ui.rounded(dx + 8.0, dy + 51.0, dw - 16.0, 38.0, 19.0, sidebar_bg);
+        ui.rounded(dx + 8.0, dy + 51.0, dw - 16.0, 38.0, 3.0, sidebar_bg);
         ui.fill(dx, dy + 47.0, dw, 1.0, border_c);
-        ui.stroke_rounded(dx, dy, dw, dh, 20.0, 1.4, border_c);
+        ui.stroke_rounded(dx, dy, dw, dh, 6.0, 1.4, accent);
 
         // Top Header Bar with Active Control System Mode Badge
-        ui.rounded(dx + 14.0, dy + 9.0, 30.0, 30.0, 9.0, card_sel);
-        ui.border(dx + 14.0, dy + 9.0, 30.0, 30.0, 9.0, accent);
+        ui.rounded(dx + 14.0, dy + 9.0, 30.0, 30.0, 3.0, card_sel);
+        ui.border(dx + 14.0, dy + 9.0, 30.0, 30.0, 3.0, accent);
         ui.icon(
             if settings.control_style == ControlStyle::Mcpe {
                 Icon::HorizonLogo
@@ -2959,24 +2993,24 @@ impl TouchUi {
         let badge_r = [dx + dw - 188.0, dy + 11.0, badge_w, 26.0];
         if badge_r[0] > dx + 220.0 {
             ui.rounded(
-                badge_r[0], badge_r[1], badge_r[2], badge_r[3], 8.0, card_sel,
+                badge_r[0], badge_r[1], badge_r[2], badge_r[3], 3.0, card_sel,
             );
-            ui.border(badge_r[0], badge_r[1], badge_r[2], badge_r[3], 8.0, accent);
+            ui.border(badge_r[0], badge_r[1], badge_r[2], badge_r[3], 3.0, accent);
             ui.centered_fit(Face::SemiBold, 9.5, badge_r, accent_hi, mode_badge_txt);
         }
 
         // OrityRust: the way back to Horizon Android's launcher, from any screen, in the header
         // beside the controls' badge.
         if let Some(r) = hub_launcher_button(dx, dy, dw) {
-            ui.rounded(r[0], r[1], r[2], r[3], 9.0, card_bg);
-            ui.border(r[0], r[1], r[2], r[3], 9.0, border_c);
+            ui.rounded(r[0], r[1], r[2], r[3], 3.0, card_bg);
+            ui.border(r[0], r[1], r[2], r[3], 3.0, border_c);
             ui.centered_fit(Face::SemiBold, 11.0, r, text_c, "Launcher");
         }
 
         // "Done" Button in top-right
         let done_r = [dx + dw - 76.0, dy + 10.0, 62.0, 28.0];
-        ui.rounded(done_r[0], done_r[1], done_r[2], done_r[3], 9.0, card_bg);
-        ui.border(done_r[0], done_r[1], done_r[2], done_r[3], 9.0, border_c);
+        ui.rounded(done_r[0], done_r[1], done_r[2], done_r[3], 3.0, card_bg);
+        ui.border(done_r[0], done_r[1], done_r[2], done_r[3], 3.0, border_c);
         ui.centered_fit(Face::SemiBold, 11.0, done_r, text_c, "Done");
 
         // Left Sidebar Navigation Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
@@ -2991,9 +3025,10 @@ impl TouchUi {
             let tr = hub_tab_rect(dx, dy, dw, ti);
             let active = self.hub_tab == ti as u8;
             if active {
-                ui.rounded(tr[0], tr[1], tr[2], tr[3], 17.0, accent);
+                ui.rounded(tr[0], tr[1], tr[2], tr[3], 3.0, card_sel);
+                ui.fill(tr[0], tr[1] + tr[3] - 4.0, tr[2], 4.0, accent);
             }
-            let fg = if active { accent_fg } else { muted_c };
+            let fg = if active { text_c } else { muted_c };
             // A narrow hub has room for the words or the icons, not both.
             if tr[2] >= 100.0 {
                 ui.icon(ic, tr[0] + 10.0, tr[1] + 10.0, 14.0, fg);
@@ -3032,8 +3067,7 @@ impl TouchUi {
                                on: Option<bool>,
                                right_badge: Option<&str>| {
             let row_h = 46.0;
-            ui.rounded(cx, ry, cw, row_h, 11.0, card_bg);
-            ui.border(cx, ry, cw, row_h, 11.0, border_c);
+            hub_plate(ui, [cx, ry, cw, row_h], card_bg, accent);
             ui.text(Face::SemiBold, 11.0, cx + 14.0, ry + 6.0, text_c, title);
             ui.text(Face::Regular, 9.2, cx + 14.0, ry + 24.0, muted_c, sub);
             if let Some(state) = on {
@@ -3042,8 +3076,8 @@ impl TouchUi {
                 let bw = 64.0;
                 let bx = cx + cw - bw - 10.0;
                 let by = ry + 10.0;
-                ui.rounded(bx, by, bw, 26.0, 8.0, card_sel);
-                ui.border(bx, by, bw, 26.0, 8.0, accent);
+                ui.rounded(bx, by, bw, 26.0, 3.0, card_sel);
+                ui.border(bx, by, bw, 26.0, 3.0, accent);
                 ui.centered_fit(Face::SemiBold, 10.5, [bx, by, bw, 26.0], accent_hi, badge);
             } else {
                 ui.text(
@@ -3069,8 +3103,7 @@ impl TouchUi {
                     "REAL-TIME 3D RESOLUTION & PERFORMANCE",
                 );
                 let res_y = body_y + 18.0;
-                ui.rounded(cx, res_y, cw, 78.0, 11.0, card_bg);
-                ui.border(cx, res_y, cw, 78.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, res_y, cw, 78.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3109,11 +3142,7 @@ impl TouchUi {
                 let r_sl_w = (cw - 28.0).max(40.0);
                 let r_sl_y = res_y + 32.0;
                 let r_frac = ((res_pct as f32 - 25.0) / 75.0).clamp(0.0, 1.0);
-                ui.rounded(r_sl_x, r_sl_y, r_sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(r_sl_x, r_sl_y, (r_sl_w * r_frac).max(6.0), 6.0, 3.0, accent);
-                let r_thumb_x = r_sl_x + r_sl_w * r_frac;
-                ui.rounded(r_thumb_x - 7.0, r_sl_y - 4.0, 14.0, 14.0, 7.0, accent_hi);
-                ui.border(r_thumb_x - 7.0, r_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [r_sl_x, r_sl_y, r_sl_w], r_frac, sidebar_bg, accent, text_c);
 
                 let chip_y = res_y + 48.0;
                 let chip_gap = 6.0;
@@ -3125,12 +3154,11 @@ impl TouchUi {
                         rx,
                         chip_y,
                         chip_w,
-                        22.0,
-                        7.0,
+                        22.0, 3.0,
                         if on { accent } else { sidebar_bg },
                     );
                     if !on {
-                        ui.border(rx, chip_y, chip_w, 22.0, 7.0, border_c);
+                        ui.border(rx, chip_y, chip_w, 22.0, 3.0, border_c);
                     }
                     ui.centered_fit(
                         Face::SemiBold,
@@ -3150,8 +3178,7 @@ impl TouchUi {
                     "FAST AIM, VIRTUAL MOUSE & CONTROLS",
                 );
                 let sens_y = body_y + 118.0;
-                ui.rounded(cx, sens_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, sens_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, sens_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3189,11 +3216,7 @@ impl TouchUi {
                 let sl_w = (cw - 28.0).max(40.0);
                 let sl_y = sens_y + 33.0;
                 let frac = ((settings.sensitivity - 0.10) / 2.90).clamp(0.0, 1.0);
-                ui.rounded(sl_x, sl_y, sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(sl_x, sl_y, (sl_w * frac).max(6.0), 6.0, 3.0, accent);
-                let thumb_x = sl_x + sl_w * frac;
-                ui.rounded(thumb_x - 7.0, sl_y - 4.0, 14.0, 14.0, 7.0, accent_hi);
-                ui.border(thumb_x - 7.0, sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [sl_x, sl_y, sl_w], frac, sidebar_bg, accent, text_c);
 
                 draw_toggle_row(
                     &mut ui,
@@ -3213,8 +3236,7 @@ impl TouchUi {
                     None,
                 );
                 let spd_y = body_y + 284.0;
-                ui.rounded(cx, spd_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, spd_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, spd_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3249,18 +3271,7 @@ impl TouchUi {
                 );
                 let spd_sl_y = spd_y + 33.0;
                 let spd_frac = ((settings.virtual_mouse_sensitivity - 0.25) / 2.75).clamp(0.0, 1.0);
-                ui.rounded(sl_x, spd_sl_y, sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(sl_x, spd_sl_y, (sl_w * spd_frac).max(6.0), 6.0, 3.0, accent);
-                let spd_thumb_x = sl_x + sl_w * spd_frac;
-                ui.rounded(
-                    spd_thumb_x - 7.0,
-                    spd_sl_y - 4.0,
-                    14.0,
-                    14.0,
-                    7.0,
-                    accent_hi,
-                );
-                ui.border(spd_thumb_x - 7.0, spd_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [sl_x, spd_sl_y, sl_w], spd_frac, sidebar_bg, accent, text_c);
 
                 let act_y = body_y + 342.0;
                 let half_w = (cw - 10.0) * 0.5;
@@ -3277,9 +3288,8 @@ impl TouchUi {
                 .enumerate()
                 {
                     let rx = cx + i as f32 * (half_w + 10.0);
-                    ui.rounded(rx, act_y, half_w, 44.0, 11.0, card_bg);
-                    ui.border(rx, act_y, half_w, 44.0, 11.0, border_c);
-                    ui.rounded(rx + 10.0, act_y + 9.0, 26.0, 26.0, 8.0, card_sel);
+                    hub_plate(&mut ui, [rx, act_y, half_w, 44.0], card_bg, accent);
+                    ui.rounded(rx + 10.0, act_y + 9.0, 26.0, 26.0, 3.0, card_sel);
                     ui.icon(ic, rx + 15.0, act_y + 14.0, 16.0, accent_hi);
                     ui.text(Face::SemiBold, 10.4, rx + 42.0, act_y + 6.0, text_c, title);
                     ui.text(Face::Regular, 8.6, rx + 42.0, act_y + 23.0, muted_c, sub);
@@ -3316,14 +3326,11 @@ impl TouchUi {
                 .enumerate()
                 {
                     let rx = cx + i as f32 * (half_w + 10.0);
-                    ui.rounded(
+                    hub_plate(&mut ui, [
                         rx,
                         mode_y,
                         half_w,
-                        46.0,
-                        11.0,
-                        if sel { card_sel } else { card_bg },
-                    );
+                        46.0], if sel { card_sel } else { card_bg }, accent);
                     ui.stroke_rounded(
                         rx,
                         mode_y,
@@ -3378,9 +3385,8 @@ impl TouchUi {
                 .enumerate()
                 {
                     let rx = cx + i as f32 * (half_w + 10.0);
-                    ui.rounded(rx, act_y, half_w, 44.0, 11.0, card_bg);
-                    ui.border(rx, act_y, half_w, 44.0, 11.0, border_c);
-                    ui.rounded(rx + 10.0, act_y + 9.0, 26.0, 26.0, 8.0, card_sel);
+                    hub_plate(&mut ui, [rx, act_y, half_w, 44.0], card_bg, accent);
+                    ui.rounded(rx + 10.0, act_y + 9.0, 26.0, 26.0, 3.0, card_sel);
                     ui.icon(ic, rx + 15.0, act_y + 14.0, 16.0, accent_hi);
                     ui.text(Face::SemiBold, 10.6, rx + 42.0, act_y + 6.0, text_c, title);
                     ui.text(Face::Regular, 8.8, rx + 42.0, act_y + 23.0, muted_c, sub);
@@ -3404,8 +3410,7 @@ impl TouchUi {
                     "POINTER, CAMERA & AIM",
                 );
                 let sens_y = body_y + 148.0;
-                ui.rounded(cx, sens_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, sens_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, sens_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3443,11 +3448,7 @@ impl TouchUi {
                 let sl_w = (cw - 28.0).max(40.0);
                 let sl_y = sens_y + 33.0;
                 let frac = ((settings.sensitivity - 0.10) / 2.90).clamp(0.0, 1.0);
-                ui.rounded(sl_x, sl_y, sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(sl_x, sl_y, (sl_w * frac).max(6.0), 6.0, 3.0, accent);
-                let thumb_x = sl_x + sl_w * frac;
-                ui.rounded(thumb_x - 7.0, sl_y - 4.0, 14.0, 14.0, 7.0, accent_hi);
-                ui.border(thumb_x - 7.0, sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [sl_x, sl_y, sl_w], frac, sidebar_bg, accent, text_c);
 
                 // 4. Authoritative Virtual Mouse Toggle, Invert Y-Axis & Split Touch
                 draw_toggle_row(
@@ -3539,8 +3540,7 @@ impl TouchUi {
 
                 // Virtual Mouse Speed slider card (smooth SetVirtualMouseSpeed slider replacing InGameMenuAction::StepVirtualMouseSpeed +/- buttons)
                 let spd_y = body_y + 180.0;
-                ui.rounded(cx, spd_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, spd_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, spd_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3578,30 +3578,11 @@ impl TouchUi {
                 let spd_sl_w = (cw - 28.0).max(40.0);
                 let spd_sl_y = spd_y + 33.0;
                 let spd_frac = ((settings.virtual_mouse_sensitivity - 0.25) / 2.75).clamp(0.0, 1.0);
-                ui.rounded(spd_sl_x, spd_sl_y, spd_sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(
-                    spd_sl_x,
-                    spd_sl_y,
-                    (spd_sl_w * spd_frac).max(6.0),
-                    6.0,
-                    3.0,
-                    accent,
-                );
-                let spd_thumb_x = spd_sl_x + spd_sl_w * spd_frac;
-                ui.rounded(
-                    spd_thumb_x - 7.0,
-                    spd_sl_y - 4.0,
-                    14.0,
-                    14.0,
-                    7.0,
-                    accent_hi,
-                );
-                ui.border(spd_thumb_x - 7.0, spd_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [spd_sl_x, spd_sl_y, spd_sl_w], spd_frac, sidebar_bg, accent, text_c);
 
                 // Pointer Size slider card
                 let size_y = body_y + 238.0;
-                ui.rounded(cx, size_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, size_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, size_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3645,25 +3626,7 @@ impl TouchUi {
                 let size_sl_y = size_y + 33.0;
                 let size_frac =
                     ((settings.virtual_mouse_pointer_scale - 0.5) / 1.5).clamp(0.0, 1.0);
-                ui.rounded(size_sl_x, size_sl_y, size_sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(
-                    size_sl_x,
-                    size_sl_y,
-                    (size_sl_w * size_frac).max(6.0),
-                    6.0,
-                    3.0,
-                    accent,
-                );
-                let size_thumb_x = size_sl_x + size_sl_w * size_frac;
-                ui.rounded(
-                    size_thumb_x - 7.0,
-                    size_sl_y - 4.0,
-                    14.0,
-                    14.0,
-                    7.0,
-                    accent_hi,
-                );
-                ui.border(size_thumb_x - 7.0, size_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [size_sl_x, size_sl_y, size_sl_w], size_frac, sidebar_bg, accent, text_c);
 
                 draw_toggle_row(
                     &mut ui,
@@ -3675,8 +3638,7 @@ impl TouchUi {
                 );
                 let _ = gyro_spd_lbl;
                 let gyro_y = body_y + 350.0;
-                ui.rounded(cx, gyro_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, gyro_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, gyro_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3719,25 +3681,7 @@ impl TouchUi {
                 let gyro_sl_w = (cw - 28.0).max(40.0);
                 let gyro_sl_y = gyro_y + 33.0;
                 let gyro_frac = ((settings.gyro_sensitivity - 0.10) / 2.90).clamp(0.0, 1.0);
-                ui.rounded(gyro_sl_x, gyro_sl_y, gyro_sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(
-                    gyro_sl_x,
-                    gyro_sl_y,
-                    (gyro_sl_w * gyro_frac).max(6.0),
-                    6.0,
-                    3.0,
-                    accent,
-                );
-                let gyro_thumb_x = gyro_sl_x + gyro_sl_w * gyro_frac;
-                ui.rounded(
-                    gyro_thumb_x - 7.0,
-                    gyro_sl_y - 4.0,
-                    14.0,
-                    14.0,
-                    7.0,
-                    accent_hi,
-                );
-                ui.border(gyro_thumb_x - 7.0, gyro_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [gyro_sl_x, gyro_sl_y, gyro_sl_w], gyro_frac, sidebar_bg, accent, text_c);
             }
             3 => {
                 draw_toggle_row(
@@ -3767,8 +3711,7 @@ impl TouchUi {
                 );
                 let step = 54.0;
                 let scale_y = body_y + 18.0;
-                ui.rounded(cx, scale_y, cw, 50.0, 11.0, card_bg);
-                ui.border(cx, scale_y, cw, 50.0, 11.0, border_c);
+                hub_plate(&mut ui, [cx, scale_y, cw, 50.0], card_bg, accent);
                 ui.text(
                     Face::SemiBold,
                     10.8,
@@ -3806,18 +3749,7 @@ impl TouchUi {
                 let sc_sl_w = (cw - 28.0).max(40.0);
                 let sc_sl_y = scale_y + 33.0;
                 let sc_frac = ((settings.button_scale - 0.50) / 1.50).clamp(0.0, 1.0);
-                ui.rounded(sc_sl_x, sc_sl_y, sc_sl_w, 6.0, 3.0, sidebar_bg);
-                ui.rounded(
-                    sc_sl_x,
-                    sc_sl_y,
-                    (sc_sl_w * sc_frac).max(6.0),
-                    6.0,
-                    3.0,
-                    accent,
-                );
-                let sc_thumb_x = sc_sl_x + sc_sl_w * sc_frac;
-                ui.rounded(sc_thumb_x - 7.0, sc_sl_y - 4.0, 14.0, 14.0, 7.0, accent_hi);
-                ui.border(sc_thumb_x - 7.0, sc_sl_y - 4.0, 14.0, 14.0, 7.0, text_c);
+                hub_slider(&mut ui, [sc_sl_x, sc_sl_y, sc_sl_w], sc_frac, sidebar_bg, accent, text_c);
                 draw_toggle_row(
                     &mut ui,
                     body_y + 18.0 + step,
@@ -3855,13 +3787,12 @@ impl TouchUi {
                 );
                 let step = 54.0;
                 let feedback_width = (cw - 8.0) * 0.5;
-                ui.rounded(cx, body_y + 18.0, feedback_width, 46.0, 8.0, card_bg);
+                ui.rounded(cx, body_y + 18.0, feedback_width, 46.0, 3.0, card_bg);
                 ui.rounded(
                     cx + feedback_width + 8.0,
                     body_y + 18.0,
                     feedback_width,
-                    46.0,
-                    8.0,
+                    46.0, 3.0,
                     card_bg,
                 );
                 ui.centered_fit(
@@ -3922,8 +3853,8 @@ impl TouchUi {
                     .enumerate()
                 {
                     let rx = cx + i as f32 * (kw + 5.0);
-                    ui.rounded(rx, ky, kw, 36.0, 9.0, card_bg);
-                    ui.border(rx, ky, kw, 36.0, 9.0, border_c);
+                    ui.rounded(rx, ky, kw, 36.0, 3.0, card_bg);
+                    ui.border(rx, ky, kw, 36.0, 3.0, border_c);
                     ui.centered_fit(
                         Face::SemiBold,
                         10.5,
@@ -4033,8 +3964,8 @@ impl TouchUi {
                 ),
             );
             let back_r = [mdx + mdw - 78.0, mdy + 10.0, 64.0, 28.0];
-            ui.rounded(back_r[0], back_r[1], back_r[2], back_r[3], 9.0, card_bg);
-            ui.border(back_r[0], back_r[1], back_r[2], back_r[3], 9.0, border_c);
+            ui.rounded(back_r[0], back_r[1], back_r[2], back_r[3], 3.0, card_bg);
+            ui.border(back_r[0], back_r[1], back_r[2], back_r[3], 3.0, border_c);
             ui.centered_fit(Face::SemiBold, 10.5, back_r, text_c, "Back");
 
             let list_y = mdy + 48.0;
@@ -4056,14 +3987,11 @@ impl TouchUi {
                 let ry = list_y + idx as f32 * (row_h + 6.0);
                 let row_r = [mdx + 14.0, ry, mdw - 28.0, row_h];
                 let sel = settings.preset_id.eq_ignore_ascii_case(&preset.id);
-                ui.rounded(
+                hub_plate(&mut ui, [
                     row_r[0],
                     row_r[1],
                     row_r[2],
-                    row_r[3],
-                    11.0,
-                    if sel { card_sel } else { card_bg },
-                );
+                    row_r[3]], if sel { card_sel } else { card_bg }, accent);
                 ui.stroke_rounded(
                     row_r[0],
                     row_r[1],
@@ -4112,7 +4040,7 @@ impl TouchUi {
                 if !preset.is_default {
                     let edit_r = [row_r[0] + row_r[2] - 104.0, ry + 8.0, 30.0, 30.0];
                     ui.rounded(edit_r[0], edit_r[1], edit_r[2], edit_r[3], 8.0, surface_bg);
-                    ui.border(edit_r[0], edit_r[1], edit_r[2], edit_r[3], 8.0, border_c);
+                    ui.border(edit_r[0], edit_r[1], edit_r[2], edit_r[3], 3.0, border_c);
                     ui.icon(
                         Icon::Pencil,
                         edit_r[0] + 7.0,
@@ -4150,8 +4078,8 @@ impl TouchUi {
                 }
 
                 let copy_r = [row_r[0] + row_r[2] - 68.0, ry + 8.0, 60.0, 30.0];
-                ui.rounded(copy_r[0], copy_r[1], copy_r[2], copy_r[3], 8.0, card_sel);
-                ui.border(copy_r[0], copy_r[1], copy_r[2], copy_r[3], 8.0, accent);
+                ui.rounded(copy_r[0], copy_r[1], copy_r[2], copy_r[3], 3.0, card_sel);
+                ui.border(copy_r[0], copy_r[1], copy_r[2], copy_r[3], 3.0, accent);
                 ui.icon(
                     Icon::Copy,
                     copy_r[0] + 7.0,
@@ -4196,16 +4124,14 @@ impl TouchUi {
                 cancel_r[0],
                 cancel_r[1],
                 cancel_r[2],
-                cancel_r[3],
-                8.0,
+                cancel_r[3], 3.0,
                 card_bg,
             );
             ui.border(
                 cancel_r[0],
                 cancel_r[1],
                 cancel_r[2],
-                cancel_r[3],
-                8.0,
+                cancel_r[3], 3.0,
                 border_c,
             );
             ui.centered_fit(Face::SemiBold, 10.0, cancel_r, text_c, "Cancel");
@@ -4247,7 +4173,7 @@ impl TouchUi {
             );
 
             let save_r = [mdx + 14.0, mdy + mdh - 38.0, mdw - 28.0, 30.0];
-            ui.rounded(save_r[0], save_r[1], save_r[2], save_r[3], 9.0, accent);
+            ui.rounded(save_r[0], save_r[1], save_r[2], save_r[3], 3.0, accent);
             ui.centered_fit(
                 Face::SemiBold,
                 11.0,

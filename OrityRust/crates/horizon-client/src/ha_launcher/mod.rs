@@ -24,6 +24,7 @@ pub(crate) mod document_bridge;
 pub(crate) mod document_store;
 pub(crate) mod documents;
 pub(crate) mod gallery;
+pub(crate) mod installer;
 pub(crate) mod launcher;
 pub(crate) mod native_ime;
 pub(crate) mod ority_ui;

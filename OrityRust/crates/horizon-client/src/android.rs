@@ -1685,7 +1685,17 @@ pub fn finish_and_exit() -> ! {
     } else {
         with_activity(|env, activity| env.call_method(activity, "finish", "()V", &[]).map(drop));
     }
-    std::thread::sleep(std::time::Duration::from_secs(3));
+    // The activity's pause, stop and destroy wait for this thread to answer them: answer them
+    // while waiting, instead of sleeping and leaving Android's UI thread blocked.
+    match APP.get() {
+        Some(app) => {
+            let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+            while std::time::Instant::now() < until {
+                app.poll_events(Some(std::time::Duration::from_millis(50)), |_| {});
+            }
+        }
+        None => std::thread::sleep(std::time::Duration::from_secs(3)),
+    }
     // Else, or once the activity is gone: Android may keep the process and start a new activity
     // in it, but winit's event loop cannot be made twice in one process, so end it and the next
     // launch is a fresh one. `_exit`, not `exit`: the C library's exit handlers tear down mutexes

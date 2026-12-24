@@ -69,6 +69,8 @@ pub(super) struct Launcher {
     focus: Option<usize>,
     /// When the next frame is due; input pulls it to now.
     next_frame: Instant,
+    /// The game files downloading and preparing while the launcher stays open.
+    installer: crate::ha_launcher::installer::Installer,
     diagnostic_export: Option<mpsc::Receiver<std::result::Result<String, String>>>,
 }
 
@@ -210,17 +212,18 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            next_frame: Instant::now(),
+            pending_next_frame: Instant::now(),
             focus: None,
             drag: None,
             chooser: None,
+            installer: Default::default(),
             exit_confirmation: false,
             setup_destination_open: false,
             login: login::Login::new(),
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
-            pending_focus: None,
+            focus: None,
             diagnostic_export: None,
         }
     }
@@ -367,6 +370,8 @@ impl Launcher {
             self.diagnostics_modal_open = false;
         } else if self.setup_destination_open {
             self.setup_destination_open = false;
+        } else if self.installer.active() && !self.installer.hidden {
+            self.installer.hidden = true;
         } else if self.exit_confirmation {
             self.exit_confirmation = false;
         } else if self.catalog.fm_modal.take().is_some() {
@@ -431,6 +436,18 @@ impl Launcher {
         {
             self.focus = None;
             self.setup_destination_open = true;
+            return Ok(());
+        }
+        if !crate::ha_launcher::client::official_install::ready(&self.home) {
+            if crate::accounts::profiles().player().is_none() {
+                // An account or an offline name first, then Set up again.
+                self.login.refresh_status();
+                self.login.visible = true;
+                self.login.offline = false;
+                self.login.ely = false;
+            } else {
+                self.installer.start();
+            }
             return Ok(());
         }
         crate::ha_launcher::diagnostics::heartbeat(
@@ -680,6 +697,9 @@ impl ApplicationHandler for Launcher {
             audio.tick(false, &Default::default());
         }
         self.catalog.poll(&self.home);
+        if self.installer.poll() {
+            self.catalog.status = "The game is ready to play.".into();
+        }
         self.wardrobe.poll();
         if let Some(notice) = crate::ha_launcher::documents::poll() {
             self.wardrobe.reload();
@@ -710,6 +730,7 @@ impl ApplicationHandler for Launcher {
             }
         }
         let frame_ms = if self.worker.is_some()
+            || !self.anim.intro_done
             || self.launching
             || self.catalog.busy()
             || self.drag.is_some()

@@ -132,9 +132,10 @@ impl Default for AnimState {
             shimmer_phase: 0.0,
             section_expand: [0.0; 3],
             theme_pulse: 1.0,
-            intro_start: Some(std::time::Instant::now()),
+            // Counted from the first frame, so a slow start does not use the splash up.
+            intro_start: None,
             intro_elapsed: 0.0,
-            intro_done: true,
+            intro_done: false,
         }
     }
 }
@@ -265,6 +266,12 @@ pub(super) enum Action {
     Install(usize),
     OpenProject(usize),
     CycleCatalogSort,
+    /// A tap on the download popup itself: nothing under it takes it.
+    InstallerCard,
+    InstallerHide,
+    InstallerShow,
+    InstallerRetry,
+    InstallerCancel,
     ToggleCurrentOnly,
     /// A row of Home's top lists: the list, then the row.
     HomeItem(u8, u8),
@@ -1267,7 +1274,7 @@ impl Launcher {
             );
         }
 
-        // ---- OrityRust shell: centred bottom dock, header, full-width content ----
+        // ---- OrityRust shell: bottom dock at the left, header, full-width content ----
         let account_name = self
             .login
             .profile
@@ -1275,14 +1282,14 @@ impl Launcher {
             .unwrap_or_else(|| self.catalog.config.name.clone());
         let (grad0, grad1) = crate::ha_launcher::ority_ui::accent_gradient();
         const DOCK: [(Page, Icon, &str); 5] = [
+            (Page::Play, Icon::NavHome, "Home"),
             (Page::Installed, Icon::NavFiles, "Files"),
             (Page::Skins, Icon::NavSkins, "Skins"),
-            (Page::Play, Icon::NavHome, "Home"),
             (Page::Mods, Icon::Download, "Download"),
             (Page::Settings, Icon::NavGear, "Settings"),
         ];
         let dock_w = (w - 24.0).min(520.0);
-        let dock_x = (w - dock_w) * 0.5;
+        let dock_x = 12.0_f32;
         let dock_h = 54.0_f32;
         let dock_y = h - dock_h - 6.0;
         let step = (dock_w - 8.0) / DOCK.len() as f32;
@@ -1290,7 +1297,7 @@ impl Launcher {
             Page::Packs | Page::Shaders => Page::Mods,
             other => other,
         };
-        let active_index = DOCK.iter().position(|(p, _, _)| *p == shown).unwrap_or(2);
+        let active_index = DOCK.iter().position(|(p, _, _)| *p == shown).unwrap_or(0);
         let target_nav_x = dock_x + 4.0 + active_index as f32 * step;
         let has_any_modal = self.catalog.project_modal.is_some()
             || self.catalog.fm_modal.is_some()
@@ -1326,23 +1333,6 @@ impl Launcher {
             self.targets
                 .push((info, Action::OpenSettings(SettingsCategory::About)));
 
-            let text_w = ui.measure(Face::Medium, 13.0, &account_name).min(150.0);
-            let pill_w = (text_w + 78.0).clamp(130.0, 228.0);
-            let pill_x = w - pill_w - 16.0;
-            ui.rounded(pill_x, 6.0, pill_w, 40.0, 14.0, my3_surface());
-            ui.border(pill_x, 6.0, pill_w, 40.0, 14.0, my3_border());
-            ui.avatar_head_2d(pill_x + 6.0, 11.0, 30.0, &account_name);
-            let name = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 70.0);
-            ui.text(Face::Medium, 13.0, pill_x + 46.0, 16.0, my3_text(), &name);
-            ui.icon(
-                Icon::ChevronDown,
-                pill_x + pill_w - 22.0,
-                20.0,
-                12.0,
-                my3_muted(),
-            );
-            self.targets
-                .push(([pill_x, 6.0, pill_w, 40.0], Action::Account));
         } else {
             ui.icon(Icon::ArrowLeft, 18.0, 11.0, 20.0, my3_text());
             self.targets
@@ -1502,7 +1492,7 @@ impl Launcher {
                 // Title and launch bar bottom left over a soft shade; the skin stands free on the right.
                 let col = (w * 0.46).clamp(280.0, 440.0).min(w - 48.0);
                 let left = 24.0;
-                let play_y = h - 66.0 - 62.0;
+                let play_y = h - 58.0;
                 ui.fill_gradient(
                     0.0,
                     0.0,
@@ -1515,14 +1505,26 @@ impl Launcher {
                     16,
                 );
                 // Top three of each catalog, down the right edge.
-                let card_w = if w >= 700.0 { 200.0 } else { 0.0 };
+                let card_w = if w >= 800.0 {
+                    270.0
+                } else if w >= 700.0 {
+                    230.0
+                } else {
+                    0.0
+                };
                 if card_w > 0.0 {
                     let tops = crate::ha_launcher::catalog::home_top(
                         self.catalog.config.shader_source,
                         &self.home,
                     );
                     let cx = w - card_w - 12.0;
-                    let card_h = ((h - 66.0 - 46.0 - 16.0) / 3.0).clamp(72.0, 100.0);
+                    // Beside the dock the cards use the screen's whole height.
+                    let bottom = if cx >= dock_x + dock_w + 8.0 {
+                        full_h - 8.0
+                    } else {
+                        h
+                    };
+                    let card_h = ((bottom - 8.0 - 12.0) / 3.0).clamp(80.0, 150.0);
                     for (i, (title, icon, target)) in [
                         ("Mods", Icon::Mods, Page::Mods),
                         ("Resource packs", Icon::Packs, Page::Packs),
@@ -1531,15 +1533,15 @@ impl Launcher {
                     .into_iter()
                     .enumerate()
                     {
-                        let cy = 46.0 + slide_y + i as f32 * (card_h + 8.0);
+                        let cy = 8.0 + slide_y + i as f32 * (card_h + 6.0);
                         ui.rounded(cx, cy, card_w, card_h, 14.0, my3_surface());
                         ui.icon(icon, cx + 10.0, cy + 7.0, 14.0, my3_accent());
-                        ui.text(Face::SemiBold, 12.0, cx + 30.0, cy + 6.0, my3_text(), title);
+                        ui.text(Face::SemiBold, 14.0, cx + 32.0, cy + 5.0, my3_text(), title);
                         // The card first: the rows pushed after it win the tap.
                         self.targets
                             .push(([cx, cy, card_w, card_h], Action::Page(target)));
                         let line_h = (card_h - 28.0) / 3.0;
-                        let size = (line_h - 2.0).clamp(10.0, 20.0);
+                        let size = (line_h - 2.0).clamp(10.0, 30.0);
                         for (n, item) in tops[i].iter().enumerate() {
                             let ry = cy + 25.0 + n as f32 * line_h;
                             let drawn = item.icon.as_ref().is_some_and(|(iw, ih, rgba)| {
@@ -1551,11 +1553,11 @@ impl Launcher {
                             let name_x = cx + 16.0 + size;
                             let line = ui.fit_text(
                                 Face::Regular,
-                                11.0,
+                                13.0,
                                 &item.title,
                                 card_w - 26.0 - size,
                             );
-                            ui.text(Face::Regular, 11.0, name_x, ry, my3_muted(), &line);
+                            ui.text(Face::Regular, 13.0, name_x, ry, my3_muted(), &line);
                             self.targets.push((
                                 [cx, ry - 1.0, card_w, line_h],
                                 Action::HomeItem(i as u8, n as u8),
@@ -1576,9 +1578,9 @@ impl Launcher {
                 let doll_x = left + col;
                 let doll_rect = [
                     doll_x,
-                    48.0 + slide_y,
+                    72.0 + slide_y,
                     (w - doll_x - card_w - 16.0).max(80.0),
-                    (h - 110.0).max(120.0),
+                    (h - 122.0).max(110.0),
                 ];
                 crate::ha_launcher::ority_ui::draw_doll(
                     &mut ui,
@@ -1589,6 +1591,24 @@ impl Launcher {
                     doll_rect[3],
                 );
                 self.targets.push((doll_rect, Action::Page(Page::Skins)));
+                let text_w = ui.measure(Face::Medium, 13.0, &account_name).min(150.0);
+                let pill_w = (text_w + 78.0).clamp(130.0, 228.0);
+                let pill_x = doll_rect[0] + (doll_rect[2] - pill_w) * 0.5;
+                let pill_y = h - 44.0;
+                ui.rounded(pill_x, pill_y, pill_w, 40.0, 14.0, my3_surface());
+                ui.border(pill_x, pill_y, pill_w, 40.0, 14.0, my3_border());
+                ui.avatar_head_2d(pill_x + 6.0, pill_y + 5.0, 30.0, &account_name);
+                let name = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 70.0);
+                ui.text(Face::Medium, 13.0, pill_x + 46.0, pill_y + 10.0, my3_text(), &name);
+                ui.icon(
+                    Icon::ChevronDown,
+                    pill_x + pill_w - 22.0,
+                    pill_y + 14.0,
+                    12.0,
+                    my3_muted(),
+                );
+                self.targets
+                    .push(([pill_x, pill_y, pill_w, 40.0], Action::Account));
 
                 let title_y = play_y - 110.0 + slide_y;
                 ui.text(
@@ -1629,6 +1649,8 @@ impl Launcher {
 
                 let label = if self.launching {
                     "Starting…"
+                } else if self.installer.active() {
+                    "Downloading…"
                 } else if self.error.is_some() {
                     "Try again"
                 } else if installed {
@@ -2287,6 +2309,106 @@ impl Launcher {
                     action,
                     primary,
                 );
+            }
+        }
+        if self.installer.active()
+            && !self.exit_confirmation
+            && !self.login.visible
+            && self.chooser.is_none()
+            && self.catalog.project_modal.is_none()
+        {
+            let view = self.installer.view();
+            if self.installer.hidden {
+                let rect = [(w - 188.0) * 0.5, 4.0, 188.0, 32.0];
+                let percent = view
+                    .fraction
+                    .map(|f| format!(" {}%", (f.clamp(0.0, 1.0) * 100.0) as u32))
+                    .unwrap_or_default();
+                let label = format!(
+                    "{}{percent}",
+                    crate::android_control_theme::i18n::tr("Downloading…")
+                );
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    rect,
+                    &label,
+                    Action::InstallerShow,
+                    true,
+                );
+            } else {
+                let width = (w - 32.0).min(460.0);
+                let height = 180.0;
+                let x = (w - width) * 0.5;
+                let y = (h - height) * 0.5;
+                ui.rounded(x, y, width, height, 16.0, my3_modal());
+                ui.border(x, y, width, height, 16.0, my3_accent());
+                self.targets
+                    .push(([x, y, width, height], Action::InstallerCard));
+                ui.icon(Icon::Download, x + 20.0, y + 20.0, 24.0, my3_accent());
+                ui.text(
+                    Face::SemiBold,
+                    18.0,
+                    x + 54.0,
+                    y + 20.0,
+                    my3_text(),
+                    view.title,
+                );
+                let detail = ui.fit_text(Face::Regular, 12.0, &view.detail, width - 40.0);
+                ui.text(
+                    Face::Regular,
+                    12.0,
+                    x + 20.0,
+                    y + 58.0,
+                    my3_muted(),
+                    &detail,
+                );
+                if !view.failed {
+                    // Segmented bar; a step that cannot tell how far it is fills none.
+                    let cells = 24;
+                    let cell = (width - 40.0) / cells as f32;
+                    let lit = (view.fraction.unwrap_or(0.0).clamp(0.0, 1.0) * cells as f32) as u32;
+                    for i in 0..cells {
+                        ui.rounded(
+                            x + 20.0 + i as f32 * cell,
+                            y + 84.0,
+                            cell - 3.0,
+                            16.0,
+                            2.0,
+                            if i < lit { my3_accent() } else { my3_track() },
+                        );
+                    }
+                }
+                let half = (width - 52.0) * 0.5;
+                let second = if view.failed {
+                    Some(("Try again", Action::InstallerRetry))
+                } else if view.cancellable {
+                    Some(("Cancel", Action::InstallerCancel))
+                } else {
+                    None
+                };
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [x + 20.0, y + 122.0, half, 42.0],
+                    if view.failed { "Close" } else { "Hide" },
+                    if view.failed {
+                        Action::InstallerCancel
+                    } else {
+                        Action::InstallerHide
+                    },
+                    second.is_none(),
+                );
+                if let Some((label, action)) = second {
+                    button(
+                        &mut ui,
+                        &mut self.targets,
+                        [x + 32.0 + half, y + 122.0, half, 42.0],
+                        label,
+                        action,
+                        true,
+                    );
+                }
             }
         }
         if self.exit_confirmation {
@@ -5755,6 +5877,11 @@ impl Launcher {
                 self.catalog.scroll = 0.0;
                 self.anim.trigger_page_transition();
             }
+            Some(Action::InstallerCard) => {}
+            Some(Action::InstallerHide) => self.installer.hidden = true,
+            Some(Action::InstallerShow) => self.installer.hidden = false,
+            Some(Action::InstallerRetry) => self.installer.start(),
+            Some(Action::InstallerCancel) => self.installer.cancel(),
             Some(Action::CycleCatalogSort) => {
                 self.catalog.sort = self.catalog.sort.next();
                 self.catalog.scroll = 0.0;
