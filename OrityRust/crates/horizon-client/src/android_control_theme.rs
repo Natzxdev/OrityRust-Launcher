@@ -3219,6 +3219,84 @@ pub mod i18n {
             "Larger buttons, cards and text" => "Tombol, kartu, dan teks lebih besar",
             "MCPE Control Presets" => "Preset kontrol MCPE",
             "GoyControl Control Presets" => "Preset kontrol GoyControl",
+            "Manifest" => "Manifes",
+            "Engine default" => "Bawaan mesin",
+            "Stop 1" => "Titik 1",
+            "Mid Stop" => "Titik tengah",
+            "Mid (Off)" => "Tengah (mati)",
+            "End Stop" => "Titik akhir",
+            "Native .hnmod temporarily unsupported on Android; built-in mods are available." => "Mod .hnmod belum didukung di Android; mod bawaan tersedia.",
+            "Native .hnmod temporarily unsupported on Android" => "Mod .hnmod belum didukung di Android",
+            "Native .hnmod mods are temporarily unsupported on Android. Built-in mods remain available." => "Mod .hnmod belum didukung di Android. Mod bawaan tetap tersedia.",
+            "Import .hmod/.jar mods, .zip resource packs, or shader packs — or browse files in File Manager." => "Impor mod .hmod/.jar, paket .zip, atau shader, atau buka Pengelola File.",
+            "Use Import to copy files from Android storage, + Folder to create a directory, or Paste from clipboard." => "Pakai Impor untuk menyalin file, + Folder untuk membuat folder, atau Tempel.",
+            "This permanently deletes the selected file(s) from this profile and cannot be undone." => "File terpilih dihapus permanen dari profil ini.",
+            "Live renderer pipeline, profile state, error log & telemetry status" => "Status renderer, profil, log error & telemetri",
+            "None — last session exited cleanly with zero unhandled errors." => "Tidak ada. Sesi terakhir keluar dengan bersih.",
+            "Pencil / Edit: rename or update description of the selected user preset" => "Ubah: ganti nama atau deskripsi preset terpilih",
+            "Windows 11 menu cursor scaling and motion-assisted gyroscope aiming" => "Skala kursor menu dan bidik dengan giroskop",
+            "Super Performance Mode enabled: fast chunk culling, minimal particles & Vulkan batching." => "Mode performa super aktif.",
+            "Battery Performance Mode enabled: 60 FPS cap with VSync and balanced workers." => "Mode hemat baterai aktif: batas 60 FPS dengan VSync.",
+            "Max FPS Mode enabled: 260 FPS uncapped with VSync disabled." => "Mode FPS maksimal aktif: batas 260 FPS tanpa VSync.",
+            "Zero-Latency Touch Pipeline active." => "Jalur sentuh tanpa jeda aktif.",
+            "Standard touch pipeline active." => "Jalur sentuh standar aktif.",
+            "Fast Chunk Mesh Upload Boost active." => "Percepatan unggah chunk aktif.",
+            "Standard chunk mesh upload active." => "Unggah chunk standar aktif.",
+            "Disposable cache budget saved. Applies on next Play; not a total RAM or VRAM limit." => "Batas cache disimpan. Berlaku saat main berikutnya.",
+            "Game files opened. Worlds, mods, packs, shaders and reports are available here." => "File game dibuka: world, mod, pack, shader, dan laporan.",
+            "In Android Files, select a complete world folder, then Copy to a folder you choose." => "Di File Android, pilih folder world lalu salin ke folder lain.",
+            "Open system Files > OrityRust > Worlds. Copy complete world folders while the game is closed." => "Buka File > OrityRust > Worlds. Salin folder world saat game ditutup.",
+            "Chunk worker ceiling saved. Applies on the next Play; other engine threads are unchanged." => "Batas pekerja chunk disimpan. Berlaku saat main berikutnya.",
+            "ADPF gives Android CPU frame-work hints on supported devices. It does not cap FPS or guarantee a speedup." => "ADPF memberi petunjuk kerja CPU ke Android. Tidak membatasi FPS dan tidak menjamin lebih cepat.",
+            "Detailed GPU profiling records diagnostics and has overhead. Reports remain on this device." => "Profil GPU rinci menambah beban. Laporan tetap di perangkat ini.",
+            "Wallpaper: default. Put pictures in the wallpapers folder to cycle through them." => "Wallpaper bawaan. Taruh gambar di folder wallpapers untuk menggantinya.",
+            "Launcher animations disabled (instant page & modal transitions)." => "Animasi launcher dimatikan.",
+            "In-game animations disabled (static textures, instant FOV/menus, no view bobbing)." => "Animasi dalam game dimatikan.",
+            "Preparing local diagnostic ZIP. No upload; review before sharing." => "Menyiapkan ZIP diagnostik lokal. Periksa sebelum dibagikan.",
+            "Recording starts on Play. Detailed timings add overhead. Return here to save the report." => "Perekaman mulai saat main. Kembali ke sini untuk menyimpan laporan.",
+            "Reports opened in Files. Copy or share a report from there." => "Laporan dibuka di File. Salin atau bagikan dari sana.",
+            "Theme reset to Horizon default (Obsidian Violet)." => "Tema dikembalikan ke bawaan.",
+            "Official default skin checksum mismatch" => "Checksum skin bawaan tidak cocok",
+            "Cloud profile synchronized. Local overrides are kept separate." => "Profil cloud tersinkron. Ubahan lokal disimpan terpisah.",
+            "Using the account's cloud appearance. No cloud changes were made." => "Memakai tampilan cloud akun.",
+            "Ely.by cloud skins are managed at ely.by. Custom capes can be applied locally." => "Skin Ely.by diatur di ely.by. Jubah kustom bisa dipakai lokal.",
+            "Select a local skin before uploading to your Microsoft profile." => "Pilih skin lokal sebelum mengunggah.",
+            "Preview 3D capes, manage local cape overrides, or activate cloud account capes." => "Lihat jubah 3D, atur jubah lokal, atau pakai jubah cloud.",
+            "Inspect your 3D character model, switch arm styles, and manage local or cloud skins." => "Lihat model 3D, ganti gaya lengan, dan atur skin.",
+            "Tap '+ Import Cape PNG' above to add a 64×32 cape texture from your device." => "Ketuk impor di atas untuk menambah jubah 64×32.",
+            "Tap '+ Import Skin PNG' above to add a 64×64 skin texture from your device." => "Ketuk impor di atas untuk menambah skin 64×64.",
+            "Register our Microsoft public client application first, then enter its client ID." => "Daftarkan aplikasi Microsoft dulu, lalu isi client ID.",
+            "You sign in inside Microsoft's browser; this app never sees your password." => "Kamu login di browser Microsoft; aplikasi ini tidak melihat sandimu.",
+            "Decoded sounds (80%) and empty mesh buffers (20%). Recreated at the same quality. Smaller budgets can increase CPU work. Not total RAM/VRAM. Applies on next Play." => "Cache suara (80%) dan buffer mesh (20%). Batas kecil bisa menambah kerja CPU. Berlaku saat main berikutnya.",
+            "Ceiling for generation and meshing workers, not all app threads. Lower values can reduce CPU contention but slow loading. Applies on next Play." => "Batas pekerja chunk. Nilai kecil meringankan CPU tapi memuat lebih lambat.",
+            "An Android display preference, not a game FPS cap. Unsupported rates may be ignored." => "Preferensi layar Android, bukan batas FPS.",
+            "Mouse mode uses a physical keyboard. Touch mode keeps the Android keyboard." => "Mode mouse memakai keyboard fisik; mode sentuh memakai keyboard Android.",
+            "Uses the system GPU driver. Applies on the next game launch." => "Memakai driver GPU sistem. Berlaku saat game dibuka lagi.",
+            "For older GPUs. Requires ES 3.0+ and sufficient driver limits." => "Untuk GPU lama. Butuh ES 3.0+.",
+            "Optimized Vulkan pipeline with per-page draw batching and high-throughput chunk streaming." => "Jalur Vulkan yang dioptimalkan.",
+            "Standard Vulkan rendering path with direct per-section draws." => "Jalur render Vulkan standar.",
+            "Adapts the launcher to your phone's DPI. Increase or decrease if touch controls and text feel too small or too large." => "Menyesuaikan DPI HP. Ubah kalau teks atau tombol terlalu kecil atau besar.",
+            "Independent MCPE presets stored in controls/mcpe/. Default is protected." => "Preset MCPE disimpan di controls/mcpe/. Bawaan dilindungi.",
+            "Independent GoyControl presets stored in controls/goycontrol/. Default is protected." => "Preset GoyControl disimpan di controls/goycontrol/. Bawaan dilindungi.",
+            "Deletes only the selected file from this profile. This cannot be undone." => "Hanya file terpilih yang dihapus. Tidak bisa dibatalkan.",
+            "Deletes its worlds, mods, packs and settings. This cannot be undone." => "World, mod, pack, dan pengaturannya ikut terhapus.",
+            "Landscape (sensor)" => "Lanskap (sensor)",
+            "Portrait (sensor)" => "Potret (sensor)",
+            "Landscape (reversed)" => "Lanskap (terbalik)",
+            "Portrait (reversed)" => "Potret (terbalik)",
+            "Automatic rotation" => "Rotasi otomatis",
+            "Default profile (Never changed)" => "Profil bawaan",
+            "Launcher worker stopped" => "Proses launcher berhenti",
+            "Search worker stopped" => "Proses pencarian berhenti",
+            "No Horizon shader packs match this search. Try another query or import a .hshader." => "Tidak ada shader yang cocok. Coba kata lain atau impor .hshader.",
+            "Horizon mod exceeds 32 MiB" => "Mod melebihi 32 MiB",
+            "Unsupported download source" => "Sumber unduhan tidak didukung",
+            "Sandboxed code mods require a 64-bit APK" => "Mod ini butuh APK 64-bit",
+            "Invalid content filename" => "Nama file tidak valid",
+            "Only an explicitly selected regular add-on file can be removed" => "Hanya file add-on terpilih yang bisa dihapus",
+            "Step 2/2: Edit preset description and press Enter to save." => "Langkah 2/2: ubah deskripsi lalu tekan Enter.",
+            "Custom theme color applied and saved." => "Warna tema diterapkan dan disimpan.",
+            "Previous Vulkan startup was interrupted. Using Vulkan compatibility; you can change Rendering mode in Settings." => "Vulkan sebelumnya terputus. Memakai mode kompatibel; bisa diganti di Pengaturan.",
             "Relevance" => "Relevan",
             "Hide" => "Sembunyikan",
             "Close" => "Tutup",
@@ -3998,8 +4076,32 @@ pub mod i18n {
         })
     }
 
+    /// Names and descriptions of other people's mods and packs: drawn as their authors wrote them,
+    /// even when one is also a word of ours ("Zoom").
+    static KEEP: std::sync::RwLock<std::collections::BTreeSet<String>> =
+        std::sync::RwLock::new(std::collections::BTreeSet::new());
+
+    pub fn keep(name: &str) {
+        let known = KEEP
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(name);
+        if !known {
+            KEEP.write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .insert(name.to_owned());
+        }
+    }
+
     pub fn tr(text: &str) -> Cow<'_, str> {
         if !INDONESIAN.load(Ordering::Relaxed) || !IN_LAUNCHER.load(Ordering::Relaxed) {
+            return Cow::Borrowed(text);
+        }
+        if KEEP
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(text)
+        {
             return Cow::Borrowed(text);
         }
         if let Some(found) = word(text) {

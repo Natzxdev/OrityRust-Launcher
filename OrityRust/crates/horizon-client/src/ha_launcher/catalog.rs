@@ -819,6 +819,7 @@ pub fn home_top(shaders: crate::ha_launcher::shader_catalog::Origin, home: &Path
                 items.sort_by_key(|item| std::cmp::Reverse(item.downloads));
                 items.truncate(3);
                 let row = |project: &Project, icon| {
+                    crate::android_control_theme::i18n::keep(&project.title);
                     Arc::new(HomeItem {
                         id: project.id.clone(),
                         title: project.title.clone(),
@@ -1168,6 +1169,9 @@ impl Catalog {
     }
 
     pub fn sort_local_items(&mut self) {
+        for item in &self.local {
+            crate::android_control_theme::i18n::keep(&item.title);
+        }
         match self.installed_sort {
             InstalledSort::Name => {
                 self.local
@@ -1863,6 +1867,10 @@ impl Catalog {
         self.start_search();
     }
     fn show_results(&mut self, items: Vec<Project>) {
+        for project in &items {
+            crate::android_control_theme::i18n::keep(&project.title);
+            crate::android_control_theme::i18n::keep(&project.summary);
+        }
         self.status = if self.page == Page::Shaders
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Horizon
