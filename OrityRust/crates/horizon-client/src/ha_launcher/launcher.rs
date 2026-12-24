@@ -212,7 +212,7 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            pending_next_frame: Instant::now(),
+            next_frame: Instant::now(),
             focus: None,
             drag: None,
             chooser: None,
@@ -223,7 +223,7 @@ impl Launcher {
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
-            focus: None,
+            pending_focus: None,
             diagnostic_export: None,
         }
     }
