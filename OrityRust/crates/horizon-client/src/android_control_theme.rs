@@ -2107,83 +2107,47 @@ impl<'a> Ui<'a> {
         );
 
         let cx = w * 0.5;
-        let cy = (h * 0.37).clamp(110.0, h - 150.0);
-        let mark_size = (h * 0.19).clamp(64.0, 88.0);
-        if !self.orityrust_logo(cx, cy, mark_size * 1.7) {
+        let cy = h * 0.4;
+        // The mark pops in, past its size and back.
+        let t = (elapsed / 0.5).clamp(0.0, 1.0);
+        let pop = 1.0 + 2.2 * (t - 1.0).powi(3) + 1.2 * (t - 1.0).powi(2);
+        let mark = (h * 0.24).clamp(72.0, 120.0) * pop.max(0.05);
+        if !self.orityrust_logo(cx, cy, mark) {
             self.icon(
                 Icon::HorizonLogo,
-                cx - mark_size * 0.5,
-                cy - mark_size * 0.5,
-                mark_size,
-                color::with_alpha(active_theme().text_primary, dissolve),
+                cx - mark * 0.3,
+                cy - mark * 0.3,
+                mark * 0.6,
+                color::with_alpha(theme.text_primary, dissolve),
             );
         }
-
-        let title_t =
-            motion::ease_out_cubic(((elapsed - 0.18).max(0.0) / 0.42).clamp(0.0, 1.0)) * dissolve;
+        let title_t = motion::ease_out_cubic(((elapsed - 0.2) / 0.4).clamp(0.0, 1.0)) * dissolve;
+        let title_y = cy + (h * 0.15).clamp(46.0, 74.0) + (1.0 - title_t) * 12.0;
         if title_t > 0.02 {
-            let slide = (1.0 - title_t) * 8.0;
-            let title_y = cy + mark_size * 0.68 + slide;
             self.text_centered(
                 Face::SemiBold,
-                24.0,
+                26.0,
                 cx,
                 title_y,
                 color::with_alpha(theme.text_primary, title_t),
-                "ORITYRUST",
-            );
-            let sub_y = title_y + 32.0;
-            self.text_centered(
-                Face::Medium,
-                11.5,
-                cx,
-                sub_y,
-                color::with_alpha(theme.text_muted, title_t * 0.9),
-                "RUST EDITION  •  ANDROID LAUNCHER",
-            );
-
-            // Real initialization progress indicator
-            let bar_w = (w * 0.34).clamp(180.0, 260.0);
-            let bar_h = 6.0;
-            let bar_x = cx - bar_w * 0.5;
-            let bar_y = sub_y + 28.0;
-            self.rounded(
-                bar_x,
-                bar_y,
-                bar_w,
-                bar_h,
-                3.0,
-                color::with_alpha(theme.surface_bright, title_t),
-            );
-            let fill_w = (bar_w * real_prog.max(0.05)).clamp(bar_h, bar_w);
-            self.rounded(
-                bar_x,
-                bar_y,
-                fill_w,
-                bar_h,
-                3.0,
-                color::with_alpha(theme.accent, title_t),
-            );
-
-            let msg = if status_text.trim().is_empty() {
-                if real_prog >= 0.999 {
-                    "Ready • Tap anywhere to continue".to_owned()
-                } else {
-                    format!("Initializing workspace... {:.0}%", real_prog * 100.0)
-                }
-            } else {
-                format!("{status_text} ({:.0}%)", real_prog * 100.0)
-            };
-            let fitted_msg = self.fit_text(Face::Regular, 11.0, &msg, (w - 48.0).max(120.0));
-            self.text_centered(
-                Face::Regular,
-                11.0,
-                cx,
-                bar_y + 12.0,
-                color::with_alpha(theme.text_muted, title_t * 0.88),
-                &fitted_msg,
+                "OrityRust Launcher",
             );
         }
+        // Five blocks hopping one after another.
+        let size = 12.0;
+        let step = 20.0;
+        for i in 0..5 {
+            let phase = (elapsed * 6.0 - i as f32 * 0.7).sin().max(0.0);
+            self.rounded(
+                cx - 2.0 * step + i as f32 * step - size * 0.5,
+                title_y + 52.0 - phase * 12.0,
+                size,
+                size,
+                2.0,
+                color::with_alpha(theme.accent, (0.45 + 0.55 * phase) * dissolve),
+            );
+        }
+        let _ = status_text;
     }
 }
 
@@ -3298,6 +3262,13 @@ pub mod i18n {
             "Custom theme color applied and saved." => "Warna tema diterapkan dan disimpan.",
             "Previous Vulkan startup was interrupted. Using Vulkan compatibility; you can change Rendering mode in Settings." => "Vulkan sebelumnya terputus. Memakai mode kompatibel; bisa diganti di Pengaturan.",
             "Relevance" => "Relevan",
+            "Change skin" => "Ganti skin",
+            "Choose skin" => "Pilih skin",
+            "Import from gallery" => "Impor dari galeri",
+            "Thanks to" => "Ucapan terima kasih",
+            "Components and fonts" => "Komponen dan font",
+            "Licences" => "Lisensi",
+            "Open" => "Buka",
             "Set up your instance" => "Siapkan instance sekarang",
             "Hide" => "Sembunyikan",
             "Close" => "Tutup",

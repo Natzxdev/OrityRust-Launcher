@@ -365,7 +365,7 @@ impl Login {
             26.0,
             color::hex(0x000000, (90.0 * modal_t) as u8),
         );
-        ui.rounded(x, y, w, h, 24.0, color::hex(0x161C28, 240));
+        ui.rounded(x, y, w, h, 24.0, crate::ha_launcher::ority_ui::pane(0x161C28, 0.82));
         ui.border(x, y, w, h, 24.0, login_border());
 
         let (title, subtitle): (&str, String) = if self.providers {
@@ -403,7 +403,7 @@ impl Login {
             };
             ("Microsoft account", line)
         };
-        if !self.providers {
+        if !self.providers && !self.choosing {
             let back = [x + 16.0, y + 16.0, 38.0, 38.0];
             ui.rounded(
                 back[0],
@@ -439,7 +439,7 @@ impl Login {
             login_text(),
         );
         targets.push((close, Action::CloseLogin));
-        let text_x = if self.providers { x + 22.0 } else { x + 64.0 };
+        let text_x = if self.providers || self.choosing { x + 22.0 } else { x + 64.0 };
         ui.text(Face::SemiBold, 20.0, text_x, y + 14.0, login_text(), title);
         let fitted = ui.fit_text(
             Face::Regular,
@@ -544,17 +544,57 @@ impl Login {
         }
 
         if self.choosing {
-            let row_h = ((footer_y - content_y - 26.0) / 4.0).clamp(36.0, 56.0);
             let offline_current = self.profile.is_none();
             let offline_label = if offline_name.trim().is_empty() {
                 "Offline player"
             } else {
                 offline_name
             };
+            let playing = self.profile.as_deref().unwrap_or(offline_label);
+            let left_w = ((w - 52.0) * 0.38).max(150.0);
+            let left = [x + 20.0, content_y, left_w, (y + h - 16.0 - content_y).max(60.0)];
+            ui.rounded(left[0], left[1], left[2], left[3], 18.0, login_surface());
+            ui.border(left[0], left[1], left[2], left[3], 18.0, login_border());
+            let head = (left[3] - 130.0).clamp(36.0, 96.0);
+            ui.avatar_head_2d(
+                left[0] + (left_w - head) * 0.5,
+                left[1] + 14.0,
+                head,
+                playing,
+            );
+            let name = ui.fit_text(Face::SemiBold, 15.0, playing, left_w - 20.0);
+            let name_w = ui.measure(Face::SemiBold, 15.0, &name);
+            ui.text(
+                Face::SemiBold,
+                15.0,
+                left[0] + (left_w - name_w) * 0.5,
+                left[1] + 20.0 + head,
+                login_text(),
+                &name,
+            );
+            button(
+                ui,
+                targets,
+                [left[0] + 10.0, left[1] + left[3] - 92.0, left_w - 20.0, 38.0],
+                "Add account",
+                Action::AddAccount,
+                true,
+            );
+            button(
+                ui,
+                targets,
+                [left[0] + 10.0, left[1] + left[3] - 48.0, left_w - 20.0, 38.0],
+                "Change skin",
+                Action::SkinPopup,
+                false,
+            );
+            let rx = left[0] + left_w + 12.0;
+            let rw = x + w - 20.0 - rx;
+            let row_h = ((footer_y - content_y - 24.0) / 4.0).clamp(36.0, 56.0);
             self.account_row(
                 ui,
                 targets,
-                [x + 20.0, content_y, w - 40.0, row_h],
+                [rx, content_y, rw, row_h],
                 offline_label,
                 "Offline profile",
                 offline_current,
@@ -578,7 +618,7 @@ impl Login {
                 self.account_row(
                     ui,
                     targets,
-                    [x + 20.0, cy, w - 40.0, row_h],
+                    [rx, cy, rw, row_h],
                     &account.name,
                     detail,
                     current,
@@ -589,7 +629,7 @@ impl Login {
             button(
                 ui,
                 targets,
-                [x + 20.0, footer_y, nav, 38.0],
+                [rx, footer_y, nav, 38.0],
                 "<",
                 Action::SavedPage(false),
                 false,
@@ -597,26 +637,15 @@ impl Login {
             button(
                 ui,
                 targets,
-                [x + 20.0 + nav + 6.0, footer_y, nav, 38.0],
+                [rx + nav + 6.0, footer_y, nav, 38.0],
                 ">",
                 Action::SavedPage(true),
                 false,
             );
-            let after = x + 20.0 + 2.0 * (nav + 6.0) + 8.0;
-            let rest = x + w - 20.0 - after;
-            let add_w = (rest - 8.0) * 0.5;
             button(
                 ui,
                 targets,
-                [after, footer_y, add_w, 38.0],
-                "Add account",
-                Action::AddAccount,
-                false,
-            );
-            button(
-                ui,
-                targets,
-                [after + add_w + 8.0, footer_y, rest - add_w - 8.0, 38.0],
+                [rx + 2.0 * (nav + 6.0), footer_y, rw - 2.0 * (nav + 6.0), 38.0],
                 "Done",
                 Action::CloseLogin,
                 true,

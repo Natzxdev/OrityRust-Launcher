@@ -270,6 +270,9 @@ pub(super) enum Action {
     /// A tap on the download popup itself: nothing under it takes it.
     InstallerCard,
     AlertCard,
+    SkinPopup,
+    SkinPopupClose,
+    SkinImport,
     AlertClose,
     InstallerHide,
     InstallerShow,
@@ -1292,7 +1295,7 @@ impl Launcher {
             (Page::Mods, Icon::Download, "Download"),
             (Page::Settings, Icon::NavGear, "Settings"),
         ];
-        let dock_w = (w - 24.0).min(520.0);
+        let dock_w = (w - 24.0).min(360.0);
         let dock_x = 12.0_f32;
         let dock_h = 54.0_f32;
         let dock_y = h - dock_h - 6.0;
@@ -1322,7 +1325,8 @@ impl Launcher {
             if !ui.orityrust_logo(16.0 + mark * 0.5, 8.0 + mark * 0.5, mark) {
                 ui.icon(Icon::HorizonLogo, 16.0, 8.0, mark, my3_text());
             }
-            let log = [58.0, 6.0, 122.0, 36.0];
+            let log = [58.0, 6.0, 160.0, 36.0];
+            ui.rounded(log[0], log[1], 160.0, 36.0, 12.0, color::hex(0x08111F, 200));
             button(
                 &mut ui,
                 &mut self.targets,
@@ -1331,7 +1335,8 @@ impl Launcher {
                 Action::OpenSettings(SettingsCategory::Diagnostics),
                 false,
             );
-            let info = [188.0, 6.0, 36.0, 36.0];
+            let info = [226.0, 6.0, 36.0, 36.0];
+            ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, color::hex(0x08111F, 200));
             ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, my3_surface());
             ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
             self.targets
@@ -1585,7 +1590,12 @@ impl Launcher {
                     doll_x,
                     72.0 + slide_y,
                     (w - doll_x - card_w - 16.0).max(80.0),
-                    (h - 122.0).max(110.0),
+                    (if doll_x >= dock_x + dock_w + 8.0 {
+                        full_h - 126.0
+                    } else {
+                        h - 122.0
+                    })
+                    .max(110.0),
                 ];
                 crate::ha_launcher::ority_ui::draw_doll(
                     &mut ui,
@@ -1599,7 +1609,11 @@ impl Launcher {
                 let text_w = ui.measure(Face::Medium, 13.0, &account_name).min(150.0);
                 let pill_w = (text_w + 78.0).clamp(130.0, 228.0);
                 let pill_x = doll_rect[0] + (doll_rect[2] - pill_w) * 0.5;
-                let pill_y = h - 44.0;
+                let pill_y = if doll_x >= dock_x + dock_w + 8.0 {
+                    full_h - 46.0
+                } else {
+                    h - 44.0
+                };
                 ui.rounded(pill_x, pill_y, pill_w, 40.0, 14.0, my3_surface());
                 ui.border(pill_x, pill_y, pill_w, 40.0, 14.0, my3_border());
                 ui.avatar_head_2d(pill_x + 6.0, pill_y + 5.0, 30.0, &account_name);
@@ -1614,6 +1628,14 @@ impl Launcher {
                 );
                 self.targets
                     .push(([pill_x, pill_y, pill_w, 40.0], Action::Account));
+                // The clothes button: a T-shirt.
+                let shirt = [pill_x + pill_w + 6.0, pill_y, 40.0, 40.0];
+                ui.rounded(shirt[0], shirt[1], 40.0, 40.0, 14.0, my3_surface());
+                ui.border(shirt[0], shirt[1], 40.0, 40.0, 14.0, my3_border());
+                ui.rounded(shirt[0] + 9.0, shirt[1] + 11.0, 22.0, 8.0, 2.0, my3_text());
+                ui.rounded(shirt[0] + 14.0, shirt[1] + 11.0, 12.0, 19.0, 2.0, my3_text());
+                ui.rounded(shirt[0] + 17.0, shirt[1] + 10.0, 6.0, 4.0, 3.0, my3_accent());
+                self.targets.push((shirt, Action::SkinPopup));
 
                 let title_y = play_y - 110.0 + slide_y;
                 let (title, size) = if installed {
@@ -2458,6 +2480,45 @@ impl Launcher {
                 Action::AlertClose,
                 true,
             );
+        }
+        if self.skin_popup && !self.exit_confirmation {
+            let width = (w - 32.0).min(360.0);
+            let height = 236.0;
+            let x = (w - width) * 0.5;
+            let y = (h - height) * 0.5;
+            self.targets.clear();
+            self.list_targets.clear();
+            self.list_view = None;
+            self.targets
+                .push(([0.0, 0.0, w, h], Action::SkinPopupClose));
+            ui.rounded(x, y, width, height, 18.0, my3_modal());
+            ui.border(x, y, width, height, 18.0, my3_border());
+            self.targets.push(([x, y, width, height], Action::AlertCard));
+            ui.text(
+                Face::SemiBold,
+                18.0,
+                x + 20.0,
+                y + 18.0,
+                my3_text(),
+                "Change skin",
+            );
+            for (i, (label, action)) in [
+                ("Choose skin", Action::Page(Page::Skins)),
+                ("Import from gallery", Action::SkinImport),
+                ("Close", Action::SkinPopupClose),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [x + 20.0, y + 56.0 + i as f32 * 56.0, width - 40.0, 46.0],
+                    label,
+                    action,
+                    i == 0,
+                );
+            }
         }
         if self.exit_confirmation {
             self.targets.clear();
@@ -5739,13 +5800,13 @@ impl Launcher {
                     Action::Repository,
                     false,
                 );
-                let count = 8;
+                let count = 14;
                 let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
                 self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
                 self.list_view = Some([list_top, list_bottom, max_scroll]);
                 let about_badge = format!("v{}", self.app_version.trim_start_matches('v'));
                 let about_sub = format!("Launcher version {} · Made by NatzxDev", about_badge);
-                let rows: [(&str, &str, SettingControl<'_>); 8] = [
+                let rows: [(&str, &str, SettingControl<'_>); 14] = [
                     (
                         "OrityRust Launcher",
                         &about_sub,
@@ -5809,6 +5870,36 @@ impl Launcher {
                             ),
                             false,
                         ),
+                    ),
+                    (
+                        "Thanks to",
+                        "Projects OrityRust Launcher is built with",
+                        SettingControl::SectionHeader("Thanks", Icon::Gear),
+                    ),
+                    (
+                        "Starling",
+                        "By JuanLuci and Vasysik, the project this is forked from",
+                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/starling-client/starling"), false),
+                    ),
+                    (
+                        "Horizon",
+                        "By Ludovic Marie, the Rust game engine (MIT)",
+                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/ludovic111/horizon"), false),
+                    ),
+                    (
+                        "Modrinth",
+                        "Mod, resource pack and shader catalog",
+                        SettingControl::Button("Open", Action::OpenUrl("https://modrinth.com"), false),
+                    ),
+                    (
+                        "Components and fonts",
+                        "wgpu, android-activity, mimalloc, libadrenotools, Pixelarticons, Hugeicons and more",
+                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/THIRD_PARTY_NOTICES.md"), false),
+                    ),
+                    (
+                        "Licences",
+                        "Full licence texts of the components",
+                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/tree/HEAD/LICENSES"), false),
                     ),
                 ];
                 ui.set_clip(Some([
@@ -5930,6 +6021,20 @@ impl Launcher {
             }
             Some(Action::InstallerCard) | Some(Action::AlertCard) => {}
             Some(Action::AlertClose) => self.catalog.alert = None,
+            Some(Action::SkinPopup) => {
+                self.login.hide();
+                self.skin_popup = true;
+            }
+            Some(Action::SkinPopupClose) => self.skin_popup = false,
+            Some(Action::SkinImport) => {
+                self.skin_popup = false;
+                self.wardrobe.open(
+                    &self.catalog.config.name,
+                    &self.catalog.config.microsoft_client_id,
+                );
+                self.catalog.page = Page::Skins;
+                self.wardrobe.import();
+            }
             Some(Action::InstallerHide) => self.installer.hidden = true,
             Some(Action::InstallerShow) => self.installer.hidden = false,
             Some(Action::InstallerRetry) => self.installer.start(),
@@ -6536,7 +6641,7 @@ impl Launcher {
                 self.login.visible = true;
                 self.login.offline = false;
                 self.login.ely = false;
-                if self.login.signed_in {
+                if self.login.signed_in || !self.login.saved_accounts.is_empty() || !self.catalog.config.name.is_empty() {
                     // Already signed in: open the selector, with the current
                     // Microsoft/Ely.by account called out, instead of asking
                     // the player to choose a provider again.
@@ -6680,6 +6785,7 @@ impl Launcher {
             }
             Some(Action::LoginLink) => self.login.open_link(),
             Some(Action::Page(page)) => {
+                self.skin_popup = false;
                 if page == Page::Skins {
                     self.wardrobe.open(
                         &self.catalog.config.name,

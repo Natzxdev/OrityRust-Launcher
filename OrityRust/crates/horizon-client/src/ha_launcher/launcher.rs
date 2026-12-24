@@ -71,6 +71,8 @@ pub(super) struct Launcher {
     next_frame: Instant,
     /// The game files downloading and preparing while the launcher stays open.
     installer: crate::ha_launcher::installer::Installer,
+    /// The clothes button's popup.
+    skin_popup: bool,
     diagnostic_export: Option<mpsc::Receiver<std::result::Result<String, String>>>,
 }
 
@@ -212,18 +214,19 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            next_frame: Instant::now(),
+            pending_next_frame: Instant::now(),
             focus: None,
             drag: None,
             chooser: None,
             installer: Default::default(),
+            skin_popup: false,
             exit_confirmation: false,
             setup_destination_open: false,
             login: login::Login::new(),
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
-            pending_focus: None,
+            focus: None,
             diagnostic_export: None,
         }
     }
@@ -370,6 +373,8 @@ impl Launcher {
             self.diagnostics_modal_open = false;
         } else if self.setup_destination_open {
             self.setup_destination_open = false;
+        } else if std::mem::take(&mut self.skin_popup) {
+            // Back closes the popup.
         } else if self.catalog.alert.take().is_some() {
             // Back closes the error.
         } else if self.installer.active() && !self.installer.hidden {
@@ -441,15 +446,7 @@ impl Launcher {
             return Ok(());
         }
         if !crate::ha_launcher::client::official_install::ready(&self.home) {
-            if crate::accounts::profiles().player().is_none() {
-                // An account or an offline name first, then Set up again.
-                self.login.refresh_status();
-                self.login.visible = true;
-                self.login.offline = false;
-                self.login.ely = false;
-            } else {
-                self.installer.start();
-            }
+            self.installer.start();
             return Ok(());
         }
         crate::ha_launcher::diagnostics::heartbeat(
@@ -754,7 +751,7 @@ impl ApplicationHandler for Launcher {
         {
             16
         } else {
-            100
+            200
         };
         // Asking for a redraw on every wake kept the loop spinning at full rate on an idle menu.
         let now = Instant::now();
