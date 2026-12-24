@@ -1,8 +1,8 @@
 # Contributing
 
-Copyright © 2026 Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher).
+Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher).
 
-OrityRust Launcher is built and maintained by Natzxdev and the Ority team only.
+OrityRust Launcher is built and maintained by Natzxdev only.
 
 Thank you for taking the time to look at it. We are **not accepting outside contributors, and we do not merge pull requests**. Pull requests may be closed without review; it is nothing personal, we simply keep the project in a small team.
 
