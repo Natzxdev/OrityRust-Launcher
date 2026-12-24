@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! The player's own skin (Options > Skin Customization): the PNGs of `skins/` beside options.txt,
 //! the one chosen and its model, kept in horizon-player.txt (`offline_name`), and the image read

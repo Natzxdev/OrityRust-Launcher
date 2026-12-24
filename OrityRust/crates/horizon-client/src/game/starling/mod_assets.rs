@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! A content mod's assets from Modrinth (OrityRust; `horizon_mod_package::fetch`): the jar its manifest
 //! names, downloaded on the player's device when the mod is first on, checked by its SHA-512 and

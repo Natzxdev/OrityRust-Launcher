@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Controllers: Horizon's own feature (vanilla 26.3 has no gamepad input).
 //! Its default buttons are Horizon's own; analog walking and toggle sneak follow Bedrock Edition on

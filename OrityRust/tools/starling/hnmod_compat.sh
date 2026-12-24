@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+# Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 # Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 # Whether the website's native mods (.hnmod, written against Horizon's main API) still build on this OrityRust:
 # each mod alone through what a phone's build does (packaging/android/native_build.sh: the source's preparation,

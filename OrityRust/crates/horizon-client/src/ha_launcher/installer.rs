@@ -1,4 +1,4 @@
-// Copyright © 2026 Natzxdev and Ority Team (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher).
 // SPDX-License-Identifier: MIT
 
 //! The game files downloaded and prepared while the launcher stays open, so the player can go on

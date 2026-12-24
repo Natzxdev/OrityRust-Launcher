@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! A native Rust installer and version screen, sharing the game's Vulkan renderer.
 use crate::ha_launcher::catalog::{Catalog, Page};
@@ -214,7 +214,7 @@ impl Launcher {
             targets: vec![],
             list_targets: vec![],
             list_view: None,
-            pending_next_frame: Instant::now(),
+            next_frame: Instant::now(),
             focus: None,
             drag: None,
             chooser: None,
@@ -226,7 +226,7 @@ impl Launcher {
             launching: false,
             launch_pending_tick: false,
             diagnostics_modal_open: false,
-            focus: None,
+            pending_focus: None,
             diagnostic_export: None,
         }
     }

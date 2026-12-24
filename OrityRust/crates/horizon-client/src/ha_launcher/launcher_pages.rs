@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 use super::*;
 use crate::ha_launcher::catalog::SettingsCategory;
@@ -253,6 +253,8 @@ pub(super) enum Action {
     PickWallpaper,
     Page(Page),
     SettingsCat(SettingsCategory),
+    AboutTab(u8),
+    CatalogCategory(&'static str),
     Play,
     ChooseSetupDestination(bool),
     PauseInstall,
@@ -468,6 +470,43 @@ pub(super) fn button(
     button_rounded(ui, targets, rect, label, action, accent, radius);
 }
 
+/// The catalog's category chips for `page`: the registries' name, the label and the icon.
+fn catalog_categories(page: Page) -> [(&'static str, &'static str, Icon); 8] {
+    let all = ("", "All", Icon::MenuEquals);
+    match page {
+        Page::Mods => [
+            all,
+            ("optimization", "Speed", Icon::Monitor),
+            ("utility", "Utility", Icon::Gear),
+            ("technology", "Tech", Icon::Terminal),
+            ("decoration", "Decor", Icon::Pencil),
+            ("worldgen", "World", Icon::NavHome),
+            ("magic", "Magic", Icon::Flask),
+            ("adventure", "Adventure", Icon::Crosshair),
+        ],
+        Page::Shaders => [
+            all,
+            ("realistic", "Realistic", Icon::Monitor),
+            ("semi-realistic", "Semi", Icon::Shaders),
+            ("fantasy", "Fantasy", Icon::Flask),
+            ("vanilla-like", "Vanilla", Icon::NavHome),
+            ("cartoon", "Cartoon", Icon::Pencil),
+            ("potato", "Potato", Icon::Gear),
+            ("low", "Lite", Icon::Play),
+        ],
+        _ => [
+            all,
+            ("16x", "16x", Icon::Packs),
+            ("realistic", "Realistic", Icon::Monitor),
+            ("simplistic", "Simple", Icon::Check),
+            ("vanilla-like", "Vanilla", Icon::NavHome),
+            ("themed", "Themed", Icon::Pencil),
+            ("gui", "GUI", Icon::MenuEquals),
+            ("blocks", "Blocks", Icon::Mods),
+        ],
+    }
+}
+
 /// The icon a button or a settings row carries, from its English label.
 fn icon_for(label: &str) -> Option<Icon> {
     let label = label.to_ascii_lowercase();
@@ -516,7 +555,9 @@ fn icon_for(label: &str) -> Option<Icon> {
         Icon::Info
     } else if has(&["sign out", "hide"]) {
         Icon::Close
-    } else if has(&["account", "sign in", "offline", "skin", "cape", "profile", "player"]) {
+    } else if has(&[
+        "account", "sign in", "offline", "skin", "cape", "profile", "player",
+    ]) {
         Icon::NavSkins
     } else if has(&["reset", "undo"]) {
         Icon::Undo
@@ -1336,12 +1377,18 @@ impl Launcher {
                 false,
             );
             let info = [226.0, 6.0, 36.0, 36.0];
-            ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, color::hex(0x08111F, 200));
+            ui.rounded(
+                info[0],
+                info[1],
+                36.0,
+                36.0,
+                12.0,
+                color::hex(0x08111F, 200),
+            );
             ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, my3_surface());
             ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
             self.targets
                 .push((info, Action::OpenSettings(SettingsCategory::About)));
-
         } else {
             ui.icon(Icon::ArrowLeft, 18.0, 11.0, 20.0, my3_text());
             self.targets
@@ -1561,12 +1608,8 @@ impl Launcher {
                                 ui.icon(icon, cx + 10.0, ry, size, my3_muted());
                             }
                             let name_x = cx + 16.0 + size;
-                            let line = ui.fit_text(
-                                Face::Regular,
-                                13.0,
-                                &item.title,
-                                card_w - 26.0 - size,
-                            );
+                            let line =
+                                ui.fit_text(Face::Regular, 13.0, &item.title, card_w - 26.0 - size);
                             ui.text(Face::Regular, 13.0, name_x, ry, my3_muted(), &line);
                             self.targets.push((
                                 [cx, ry - 1.0, card_w, line_h],
@@ -1618,7 +1661,14 @@ impl Launcher {
                 ui.border(pill_x, pill_y, pill_w, 40.0, 14.0, my3_border());
                 ui.avatar_head_2d(pill_x + 6.0, pill_y + 5.0, 30.0, &account_name);
                 let name = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 70.0);
-                ui.text(Face::Medium, 13.0, pill_x + 46.0, pill_y + 10.0, my3_text(), &name);
+                ui.text(
+                    Face::Medium,
+                    13.0,
+                    pill_x + 46.0,
+                    pill_y + 10.0,
+                    my3_text(),
+                    &name,
+                );
                 ui.icon(
                     Icon::ChevronDown,
                     pill_x + pill_w - 22.0,
@@ -1633,8 +1683,22 @@ impl Launcher {
                 ui.rounded(shirt[0], shirt[1], 40.0, 40.0, 14.0, my3_surface());
                 ui.border(shirt[0], shirt[1], 40.0, 40.0, 14.0, my3_border());
                 ui.rounded(shirt[0] + 9.0, shirt[1] + 11.0, 22.0, 8.0, 2.0, my3_text());
-                ui.rounded(shirt[0] + 14.0, shirt[1] + 11.0, 12.0, 19.0, 2.0, my3_text());
-                ui.rounded(shirt[0] + 17.0, shirt[1] + 10.0, 6.0, 4.0, 3.0, my3_accent());
+                ui.rounded(
+                    shirt[0] + 14.0,
+                    shirt[1] + 11.0,
+                    12.0,
+                    19.0,
+                    2.0,
+                    my3_text(),
+                );
+                ui.rounded(
+                    shirt[0] + 17.0,
+                    shirt[1] + 10.0,
+                    6.0,
+                    4.0,
+                    3.0,
+                    my3_accent(),
+                );
                 self.targets.push((shirt, Action::SkinPopup));
 
                 let title_y = play_y - 110.0 + slide_y;
@@ -1727,6 +1791,24 @@ impl Launcher {
                 ui.text(Face::Medium, 12.5, px + 38.0, py + 13.0, ink, &label);
                 self.targets.push((rect, Action::Page(tab)));
                 py += 50.0;
+            }
+
+            // The kind's categories under it, two to a row.
+            let chip_w = (rail_w - 6.0) * 0.5;
+            let step = ((h - py - 4.0) / 4.0).min(36.0);
+            for (i, (category, name, icon)) in catalog_categories(page).into_iter().enumerate() {
+                let x = px + (i % 2) as f32 * (chip_w + 6.0);
+                let y = py + (i / 2) as f32 * step;
+                let rect = [x, y, chip_w, step - 4.0];
+                let active = self.catalog.category == category;
+                let ink = if active { my3_on_accent() } else { my3_text() };
+                let fill = if active { my3_accent() } else { my3_surface() };
+                ui.rounded(x, y, chip_w, step - 4.0, 10.0, fill);
+                let middle = y + (step - 4.0) * 0.5;
+                ui.icon(icon, x + 5.0, middle - 6.0, 12.0, ink);
+                let label = ui.fit_text(Face::Medium, 10.0, name, chip_w - 22.0);
+                ui.text(Face::Medium, 10.0, x + 20.0, middle - 6.0, ink, &label);
+                self.targets.push((rect, Action::CatalogCategory(category)));
             }
 
             let fx = content_x + content_w - filter_w;
@@ -1845,7 +1927,9 @@ impl Launcher {
             let content_x = content_x + rail_w + 10.0;
             let content_w = content_w - rail_w - filter_w - 28.0;
 
+            // Built-in mods carry no category, so a chosen one leaves them out.
             let bundled: Vec<_> = if page == Page::Mods
+                && self.catalog.category.is_empty()
                 && self.catalog.config.mod_source
                     == crate::ha_launcher::shader_catalog::Origin::Horizon
             {
@@ -2493,7 +2577,8 @@ impl Launcher {
                 .push(([0.0, 0.0, w, h], Action::SkinPopupClose));
             ui.rounded(x, y, width, height, 18.0, my3_modal());
             ui.border(x, y, width, height, 18.0, my3_border());
-            self.targets.push(([x, y, width, height], Action::AlertCard));
+            self.targets
+                .push(([x, y, width, height], Action::AlertCard));
             ui.text(
                 Face::SemiBold,
                 18.0,
@@ -5800,112 +5885,194 @@ impl Launcher {
                     Action::Repository,
                     false,
                 );
-                let count = 14;
-                let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
-                self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
-                self.list_view = Some([list_top, list_bottom, max_scroll]);
+                let menu = 112.0_f32;
+                for (i, name) in ["Overview", "What's new", "Libraries", "Licences"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    button_rounded(
+                        ui,
+                        &mut self.targets,
+                        [content_x, list_top + i as f32 * 40.0, menu - 10.0, 34.0],
+                        name,
+                        Action::AboutTab(i as u8),
+                        self.catalog.about_tab == i as u8,
+                        12.0,
+                    );
+                }
                 let about_badge = format!("v{}", self.app_version.trim_start_matches('v'));
                 let about_sub = format!("Launcher version {} · Made by NatzxDev", about_badge);
-                let rows: [(&str, &str, SettingControl<'_>); 14] = [
-                    (
-                        "OrityRust Launcher",
-                        &about_sub,
-                        SettingControl::SectionHeader(&about_badge, Icon::Gear),
-                    ),
-                    (
-                        "Check for updates",
-                        "Open the latest releases on GitHub",
-                        SettingControl::Button(
-                            "Check for updates",
-                            Action::OpenUrl(
-                                "https://github.com/Natzxdev/OrityRust-Launcher/releases",
-                            ),
-                            true,
+                let rows: Vec<(&str, &str, SettingControl<'_>)> = match self.catalog.about_tab {
+                    1 => vec![
+                        (
+                            "Home",
+                            "Short dock, skin popup, account below the doll, top 3 cards",
+                            SettingControl::SectionHeader("Info", Icon::Info),
                         ),
-                    ),
-                    (
-                        "Project link",
-                        "Source code on GitHub",
-                        SettingControl::Button(
-                            "Project link",
-                            Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"),
-                            false,
+                        (
+                            "Downloads",
+                            "Game setup runs in a popup you can hide; sort and 26.3 filter",
+                            SettingControl::SectionHeader("Info", Icon::Info),
                         ),
-                    ),
-                    (
-                        "NatzxDev",
-                        "Author of OrityRust Launcher",
-                        SettingControl::SectionHeader("Author", Icon::Gear),
-                    ),
-                    (
-                        "Donate",
-                        "Free to use. Donations help keep it updated",
-                        SettingControl::Button(
-                            "Donate",
-                            Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"),
-                            true,
+                        (
+                            "Appearance",
+                            "Liquid glass, new splash, tap and page animations",
+                            SettingControl::SectionHeader("Info", Icon::Info),
                         ),
-                    ),
-                    (
-                        "Based on Starling",
-                        "Unofficial fork of the Starling project",
-                        SettingControl::Button(
+                        (
+                            "Video",
+                            "Advanced Ority Settings tab with per-animation switches",
+                            SettingControl::SectionHeader("Info", Icon::Info),
+                        ),
+                        (
+                            "Mods",
+                            "WebAssembly mods are refused with a clear reason",
+                            SettingControl::SectionHeader("Info", Icon::Info),
+                        ),
+                    ],
+                    2 => vec![
+                        (
+                            "Thanks to",
+                            "Projects OrityRust Launcher is built with",
+                            SettingControl::SectionHeader("Thanks", Icon::Gear),
+                        ),
+                        (
                             "Starling",
-                            Action::OpenUrl("https://github.com/starling-client/starling"),
-                            false,
-                        ),
-                    ),
-                    (
-                        "Not affiliated",
-                        "Not a product of Mojang, Microsoft or the Starling team",
-                        SettingControl::SectionHeader("Info", Icon::Gear),
-                    ),
-                    (
-                        "Licence",
-                        "PolyForm Shield 1.0.0 with the Starling Additional Terms",
-                        SettingControl::Button(
-                            "View licence",
-                            Action::OpenUrl(
-                                "https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE",
+                            "By JuanLuci and Vasysik, the project this is forked from",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl("https://github.com/starling-client/starling"),
+                                false,
                             ),
-                            false,
                         ),
-                    ),
-                    (
-                        "Thanks to",
-                        "Projects OrityRust Launcher is built with",
-                        SettingControl::SectionHeader("Thanks", Icon::Gear),
-                    ),
-                    (
-                        "Starling",
-                        "By JuanLuci and Vasysik, the project this is forked from",
-                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/starling-client/starling"), false),
-                    ),
-                    (
-                        "Horizon",
-                        "By Ludovic Marie, the Rust game engine (MIT)",
-                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/ludovic111/horizon"), false),
-                    ),
-                    (
-                        "Modrinth",
-                        "Mod, resource pack and shader catalog",
-                        SettingControl::Button("Open", Action::OpenUrl("https://modrinth.com"), false),
-                    ),
-                    (
-                        "Components and fonts",
-                        "wgpu, android-activity, mimalloc, libadrenotools, Pixelarticons, Hugeicons and more",
-                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/THIRD_PARTY_NOTICES.md"), false),
-                    ),
-                    (
-                        "Licences",
-                        "Full licence texts of the components",
-                        SettingControl::Button("Open", Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher/tree/HEAD/LICENSES"), false),
-                    ),
-                ];
+                        (
+                            "Horizon",
+                            "By Ludovic Marie, the Rust game engine (MIT)",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl("https://github.com/ludovic111/horizon"),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Modrinth",
+                            "Mod, resource pack and shader catalog",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl("https://modrinth.com"),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Components and fonts",
+                            "wgpu, android-activity, mimalloc, libadrenotools, Pixelarticons, Hugeicons and more",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl(
+                                    "https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/THIRD_PARTY_NOTICES.md",
+                                ),
+                                false,
+                            ),
+                        ),
+                    ],
+                    3 => vec![
+                        (
+                            "Licence",
+                            "PolyForm Shield 1.0.0 with the Starling Additional Terms",
+                            SettingControl::Button(
+                                "View licence",
+                                Action::OpenUrl(
+                                    "https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/LICENSE",
+                                ),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Licences",
+                            "Full licence texts of the components",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl(
+                                    "https://github.com/Natzxdev/OrityRust-Launcher/tree/HEAD/LICENSES",
+                                ),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Third-party notices",
+                            "Credits and licences of bundled components",
+                            SettingControl::Button(
+                                "Open",
+                                Action::OpenUrl(
+                                    "https://github.com/Natzxdev/OrityRust-Launcher/blob/HEAD/THIRD_PARTY_NOTICES.md",
+                                ),
+                                false,
+                            ),
+                        ),
+                    ],
+                    _ => vec![
+                        (
+                            "OrityRust Launcher",
+                            &about_sub,
+                            SettingControl::SectionHeader(&about_badge, Icon::Gear),
+                        ),
+                        (
+                            "Check for updates",
+                            "Open the latest releases on GitHub",
+                            SettingControl::Button(
+                                "Check for updates",
+                                Action::OpenUrl(
+                                    "https://github.com/Natzxdev/OrityRust-Launcher/releases",
+                                ),
+                                true,
+                            ),
+                        ),
+                        (
+                            "Project link",
+                            "Source code on GitHub",
+                            SettingControl::Button(
+                                "Project link",
+                                Action::OpenUrl("https://github.com/Natzxdev/OrityRust-Launcher"),
+                                false,
+                            ),
+                        ),
+                        (
+                            "NatzxDev",
+                            "Author of OrityRust Launcher",
+                            SettingControl::SectionHeader("Author", Icon::Gear),
+                        ),
+                        (
+                            "Donate",
+                            "Free to use. Donations help keep it updated",
+                            SettingControl::Button(
+                                "Donate",
+                                Action::OpenUrl("https://sociabuzz.com/natzxdev/tribe"),
+                                true,
+                            ),
+                        ),
+                        (
+                            "Based on Starling",
+                            "Unofficial fork of the Starling project",
+                            SettingControl::Button(
+                                "Starling",
+                                Action::OpenUrl("https://github.com/starling-client/starling"),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Not affiliated",
+                            "Not a product of Mojang, Microsoft or the Starling team",
+                            SettingControl::SectionHeader("Info", Icon::Gear),
+                        ),
+                    ],
+                };
+                let max_scroll = (rows.len() as f32 * step_y - (list_bottom - list_top)).max(0.0);
+                self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
+                self.list_view = Some([list_top, list_bottom, max_scroll]);
                 ui.set_clip(Some([
-                    content_x - 2.0,
+                    content_x + menu - 2.0,
                     list_top,
-                    content_w + 4.0,
+                    content_w - menu + 4.0,
                     (list_bottom - list_top).max(1.0),
                 ]));
                 for (i, (title, sub, ctrl)) in rows.into_iter().enumerate() {
@@ -5917,9 +6084,9 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         &mut self.list_targets,
-                        content_x,
+                        content_x + menu,
                         y,
-                        content_w,
+                        content_w - menu,
                         card_h,
                         title,
                         sub,
@@ -6016,6 +6183,16 @@ impl Launcher {
             }
             Some(Action::SettingsCat(cat)) => {
                 self.catalog.settings_category = cat;
+                self.catalog.scroll = 0.0;
+                self.anim.trigger_page_transition();
+            }
+            Some(Action::CatalogCategory(category)) => {
+                self.catalog.category = category;
+                self.catalog.offset = 0;
+                self.catalog.browse(&self.home);
+            }
+            Some(Action::AboutTab(tab)) => {
+                self.catalog.about_tab = tab;
                 self.catalog.scroll = 0.0;
                 self.anim.trigger_page_transition();
             }
@@ -6641,7 +6818,10 @@ impl Launcher {
                 self.login.visible = true;
                 self.login.offline = false;
                 self.login.ely = false;
-                if self.login.signed_in || !self.login.saved_accounts.is_empty() || !self.catalog.config.name.is_empty() {
+                if self.login.signed_in
+                    || !self.login.saved_accounts.is_empty()
+                    || !self.catalog.config.name.is_empty()
+                {
                     // Already signed in: open the selector, with the current
                     // Microsoft/Ely.by account called out, instead of asking
                     // the player to choose a provider again.
@@ -6786,6 +6966,8 @@ impl Launcher {
             Some(Action::LoginLink) => self.login.open_link(),
             Some(Action::Page(page)) => {
                 self.skin_popup = false;
+                // Each kind has its own categories.
+                self.catalog.category = "";
                 if page == Page::Skins {
                     self.wardrobe.open(
                         &self.catalog.config.name,

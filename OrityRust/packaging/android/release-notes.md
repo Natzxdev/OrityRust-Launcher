@@ -1,6 +1,6 @@
 # OrityRust Launcher 0.0.1-beta
 
-Copyright © 2026 Natzxdev and Ority Team (https://github.com/Natzxdev/OrityRust-Launcher).
+Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher).
 
 First public beta of OrityRust Launcher, the Rust edition of Ority Launcher.
 

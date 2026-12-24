@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Mobile launcher state. Browser operations reuse the desktop backend unchanged.
 use crate::ha_launcher::browser::{self, Kind, Project, Query, Source, installed::Installed};
@@ -734,6 +734,10 @@ pub struct Catalog {
     pub project_modal: Option<ProjectModal>,
     pub modal_worker: Option<mpsc::Receiver<ModalUpdate>>,
     pub settings_category: SettingsCategory,
+    /// The About page's side menu: 0 overview, 1 what's new, 2 libraries, 3 licences.
+    pub about_tab: u8,
+    /// The catalog's chosen category, as the registries name it; empty for all of them.
+    pub category: &'static str,
     pub transfer: TransferTracker,
     pub status: String,
     pub offset: usize,
@@ -745,7 +749,7 @@ pub struct Catalog {
     search_worker: Option<mpsc::Receiver<Result<Vec<Project>, String>>>,
     icon_worker: Option<mpsc::Receiver<IconData>>,
     searches: crate::ha_launcher::search_queue::Queue<
-        (Page, browser::SourceId, String, usize),
+        (Page, browser::SourceId, String, usize, &'static str),
         Vec<Project>,
     >,
 }
@@ -929,6 +933,8 @@ impl Catalog {
             project_modal: None,
             modal_worker: None,
             settings_category: SettingsCategory::Overview,
+            about_tab: 0,
+            category: "",
             transfer: TransferTracker::default(),
             status: String::new(),
             offset: 0,
@@ -1856,7 +1862,13 @@ impl Catalog {
             Page::Mods => self.config.mod_source.source(),
             _ => browser::SourceId::Horizon,
         };
-        let key = (self.page, source, self.query.trim().to_owned(), self.offset);
+        let key = (
+            self.page,
+            source,
+            self.query.trim().to_owned(),
+            self.offset,
+            self.category,
+        );
         if let Some(items) = self.searches.request(key, refresh) {
             self.show_results(items);
             self.fetch_icons(home);
@@ -1898,7 +1910,7 @@ impl Catalog {
         if self.busy() || self.search_worker.is_some() {
             return;
         }
-        let Some((page, source, text, offset)) = self.searches.take_next() else {
+        let Some((page, source, text, offset, category)) = self.searches.take_next() else {
             return;
         };
         let (tx, rx) = mpsc::channel();
@@ -1913,6 +1925,9 @@ impl Catalog {
             query.offset = offset;
             query.limit = 100;
             query.everything = true;
+            if !category.is_empty() {
+                query.filters.categories = vec![category.to_owned()];
+            }
             let result = if page == Page::Shaders && source == browser::SourceId::Modrinth {
                 query.everything = true;
                 browser::modrinth::search_shader_packs(&query)
@@ -2088,6 +2103,8 @@ impl Catalog {
                         "Installed {count} item(s). In the game, Options > Mods > Compile plays \
                          the native mod."
                     )
+                } else if matches!(project.kind, Kind::ResourcePack | Kind::Shader) {
+                    "Installed. Turn it on in the Files page.".to_owned()
                 } else {
                     format!("Installed {count} item(s). Open Play to load this profile.")
                 },

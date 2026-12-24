@@ -1,4 +1,4 @@
-# Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+# Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 # Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 """OrityRust's touch buttons in a Bedrock-like look, drawn from scratch: a 24x24 stone-grey tile
 (a speckled face, a black outline with cut corners, a 2-pixel bevel lit at the top left) and a

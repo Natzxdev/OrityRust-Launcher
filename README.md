@@ -4,10 +4,10 @@
 
 # OrityRust Launcher
 
-<!-- Copyright © 2026 Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) -->
+<!-- Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) -->
 > Forked from [Starling](https://github.com/starling-client/starling).
 
-**OrityRust Launcher is the Rust edition of [Ority Launcher](https://github.com/Natzxdev/Ority-Launcher) (the Java one), by Natzxdev and the Ority team.** It is a lightweight, native port of Minecraft: Java Edition 26.3 to Android, with no JVM running the game: the game, its renderer and its launcher are written in Rust, with Vulkan graphics and touch controls you can edit.
+**OrityRust Launcher is the Rust edition of [Ority Launcher](https://github.com/Natzxdev/Ority-Launcher) (the Java one), by Natzxdev.** It is a lightweight, native port of Minecraft: Java Edition 26.3 to Android, with no JVM running the game: the game, its renderer and its launcher are written in Rust, with Vulkan graphics and touch controls you can edit.
 
 > Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. OrityRust Launcher contains no Minecraft code, assets or data: you need your own legally obtained copy of Minecraft: Java Edition 26.3.
 
@@ -63,11 +63,11 @@ The APK contains no game files; they are downloaded from Mojang's servers on the
 
 ## Contributing
 
-OrityRust Launcher is built and maintained by Natzxdev and the Ority team only. Thank you for your interest and your kind offers of help, but **we are not accepting outside contributors, and pull requests will not be merged**, so please don't spend your time on one. You are welcome to use the code under the licence below, and to open an issue to report a bug or share feedback; we read what we can, though we can't promise a fix. See [CONTRIBUTING.md](CONTRIBUTING.md).
+OrityRust Launcher is built and maintained by Natzxdev only. Thank you for your interest and your kind offers of help, but **we are not accepting outside contributors, and pull requests will not be merged**, so please don't spend your time on one. You are welcome to use the code under the licence below, and to open an issue to report a bug or share feedback; we read what we can, though we can't promise a fix. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-- **Natzxdev** and the **Ority team**: OrityRust Launcher, its look and its launcher.
+- **Natzxdev**: OrityRust Launcher, its look and its launcher.
 - **[Starling](https://github.com/starling-client/starling)** by JuanLuci and Vasysik: the project this was forked from.
 - **[Horizon](https://github.com/ludovic111/horizon)** by Ludovic Marie: the Rust game engine underneath (MIT).
 - [Modrinth](https://modrinth.com) for the resource pack and shader catalog.
@@ -82,7 +82,7 @@ OrityRust Launcher is free. If you like it, [a donation](https://sociabuzz.com/n
 > Required Notice: Copyright (c) 2026 Natzxdev (https://github.com/Natzxdev) - OrityRust Launcher (https://github.com/Natzxdev/OrityRust-Launcher)  
 > Required Notice: Copyright The Starling contributors (https://github.com/starling-client/starling)
 
-Copyright © 2026 Natzxdev (https://github.com/Natzxdev) and Ority team. A fork of Starling, under the [PolyForm Shield licence with the Starling Additional Terms](LICENSE). Code published before that change, Horizon's included, stays under its MIT licence. Files we changed carry a modification notice in their header; files we wrote ourselves are Copyright © Natzxdev and Ority team. This fork is open and free, has its own identity, icon, sign-in and update service, and is not an official Starling product.
+Copyright © 2026 Natzxdev (https://github.com/Natzxdev). A fork of Starling, under the [PolyForm Shield licence with the Starling Additional Terms](LICENSE). Code published before that change, Horizon's included, stays under its MIT licence. Files we changed carry a modification notice in their header; files we wrote ourselves are Copyright © Natzxdev. This fork is open and free, has its own identity, icon, sign-in and update service, and is not an official Starling product.
 
 ### Forks and redistributions
 

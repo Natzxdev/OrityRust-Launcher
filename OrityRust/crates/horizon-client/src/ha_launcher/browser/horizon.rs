@@ -1,4 +1,4 @@
-// Copyright © 2026 Modification by Natzxdev and Ority team (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
 // Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Horizon's own registry (docs/api/mod-index.md): mods, modpacks and resource packs made for
 //! Horizon, reviewed as pull requests in horizon-rust/horizon-mods. One file lists them all,
@@ -370,6 +370,10 @@ fn search(index: &Index, query: &Query) -> Vec<Project> {
         .projects
         .iter()
         .filter(|p| kind_of(&p.kind) == Some(query.kind) && matches(p, &query.text))
+        .filter(|p| {
+            let wanted = &query.filters.categories;
+            wanted.iter().all(|c| p.categories.contains(c))
+        })
         .filter(|p| query.everything || p.versions.iter().any(|v| v.game == GAME))
         .filter_map(project_of)
         .collect();
@@ -584,6 +588,12 @@ fn install_from(
             Err(error) => return Err(error),
         }
     }
+    if refused.iter().all(|error| error == WASM_UNSUPPORTED) {
+        return Err(format!(
+            "{}: semua versinya berisi kode WebAssembly, yang tidak bisa dijalankan OrityRust. Tidak ada yang dipasang.",
+            p.name
+        ));
+    }
     Err(format!(
         "{}: none of its {} versions runs on this launcher's mod engine. Newest: {}",
         p.name,
@@ -627,6 +637,11 @@ fn needs_newer(v: &index::Version, level: Option<u32>) -> bool {
 
 /// Installs version `v` of the registry's mod, resource pack or shader pack `p` into the game
 /// folder `home`.
+/// Why a WebAssembly package is refused on Android. It carries "not a valid shared group member"
+/// so that an older, content-only version is still tried.
+const WASM_UNSUPPORTED: &str =
+    "mod.wasm is not a valid shared group member (OrityRust runs no WebAssembly mods)";
+
 fn install_version(
     index: &Index,
     local: bool,
@@ -675,6 +690,18 @@ fn install_version(
     let staging = home.join("mod-browser/downloads");
     let path = fetch(file, &staging, local, &|f| progress(&line, f))?;
     let checked = index::check_file(index, p, v, &path).and_then(|trust| {
+        // The Android game carries no WebAssembly runtime: it would leave such a mod out after
+        // installing it, so it is refused here, with the words the older-version retry looks for.
+        if cfg!(target_os = "android")
+            && project.kind == Kind::Mod
+            && !native
+            && horizon_mod_package::Package::read(&path)?
+                .manifest
+                .wasm
+                .is_some()
+        {
+            return Err(WASM_UNSUPPORTED.to_string());
+        }
         // Only Rust and TOML sources, for the mod the index names: nothing in it runs here.
         match native {
             true => index::native::Bundle::read(&path).and_then(|b| match b.manifest.id == p.id {

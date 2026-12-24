@@ -1,4 +1,4 @@
-// Copyright © 2026 Natzxdev and Ority Team (https://github.com/Natzxdev/OrityRust-Launcher).
+// Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher).
 // SPDX-License-Identifier: MIT
 
 //! OrityRust Launcher's own look: the accent gradient, the wallpaper, and the Play page's
