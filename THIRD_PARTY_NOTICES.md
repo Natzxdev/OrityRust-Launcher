@@ -1,5 +1,25 @@
 # Third-party notices
 
+## Written by Natzxdev
+
+These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
+(https://github.com/Natzxdev/OrityRust-Launcher).
+
+- **Advanced Ority Settings**: the in-game Video tab with separate switches for the water, lava, fire
+  and portal animations.
+- **Game setup popup**: the game downloads and is prepared while the launcher stays usable
+  (`ha_launcher/installer.rs`).
+- **Ority launcher look**: the wallpaper backdrop, frosted panels and default wallpaper
+  (`ha_launcher/ority_ui.rs`, `assets/orityrust/`).
+- **Home page**: the top mod, resource pack and shader cards, and the skin popup.
+- **Catalog**: category chips and result sorting.
+- **Open directly in the game**: a switch that skips the launcher on start.
+- **Indonesian launcher text**, chosen automatically.
+- **About page** side menu.
+
+The files named above are under the MIT licence their headers state. Code added inside files that
+come from Starling stays under [LICENSE](LICENSE), and those files keep their Starling notice.
+
 ## cap-std / cap-fs-ext
 
 `horizon-client` directly uses `cap-std` and `cap-fs-ext` 3.4.6 from

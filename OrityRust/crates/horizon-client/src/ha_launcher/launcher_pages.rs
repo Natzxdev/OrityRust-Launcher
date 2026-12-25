@@ -5932,6 +5932,20 @@ impl Launcher {
                     ],
                     2 => vec![
                         (
+                            "Based on Starling",
+                            "Unofficial fork of the Starling project",
+                            SettingControl::Button(
+                                "Starling",
+                                Action::OpenUrl("https://github.com/starling-client/starling"),
+                                false,
+                            ),
+                        ),
+                        (
+                            "Not affiliated",
+                            "Not a product of Mojang, Microsoft or the Starling team",
+                            SettingControl::SectionHeader("Info", Icon::Gear),
+                        ),
+                        (
                             "Thanks to",
                             "Projects OrityRust Launcher is built with",
                             SettingControl::SectionHeader("Thanks", Icon::Gear),
@@ -6051,18 +6065,53 @@ impl Launcher {
                             ),
                         ),
                         (
-                            "Based on Starling",
-                            "Unofficial fork of the Starling project",
+                            "WhatsApp channel",
+                            "Ority news and updates",
                             SettingControl::Button(
-                                "Starling",
-                                Action::OpenUrl("https://github.com/starling-client/starling"),
+                                "Open",
+                                Action::OpenUrl("https://channel.ority.dite"),
                                 false,
                             ),
                         ),
                         (
-                            "Not affiliated",
-                            "Not a product of Mojang, Microsoft or the Starling team",
-                            SettingControl::SectionHeader("Info", Icon::Gear),
+                            "Written by Natzxdev",
+                            "Built from scratch for OrityRust",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Advanced Ority Settings",
+                            "Separate water, lava, fire and portal animation switches",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Game setup popup",
+                            "Download and prepare the game without leaving the launcher",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Ority launcher look",
+                            "Wallpaper backdrop, frosted panels and default wallpaper",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Home cards and skin popup",
+                            "Top mods, resource packs and shaders, and quick skin change",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Catalog categories",
+                            "Category chips and result sorting",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Open directly in the game",
+                            "Skip the launcher on start",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "Indonesian launcher",
+                            "Chosen automatically",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),
                     ],
                 };

@@ -118,6 +118,13 @@ public final class LauncherActivity extends Activity {
                 message != null && !message.isEmpty() ? message : "Starting OrityRust again…",
                 restartLook(this)));
         View decor = getWindow().getDecorView();
+        // Over the camera cutout too, as the game's window is: else a black strip on that side.
+        if (Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams attributes = getWindow().getAttributes();
+            attributes.layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(attributes);
+        }
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController bars = decor.getWindowInsetsController();
@@ -243,6 +250,10 @@ public final class LauncherActivity extends Activity {
             float u = Math.max(height / 450f, 1f);
             float w = width / u, h = height / u;
             canvas.drawColor(bg);
+            // Play sends a blank message: only the background while the game starts.
+            if (message.trim().isEmpty()) {
+                return;
+            }
 
             float cx = w * 0.5f;
             float cy = Math.max(110f, Math.min(h * 0.37f, h - 150f));

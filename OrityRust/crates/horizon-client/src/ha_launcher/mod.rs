@@ -318,8 +318,9 @@ pub fn play(installed: bool) -> Result<(), String> {
     let marker = horizon_client::logging::private_home().join(PLAY);
     std::fs::write(&marker, b"")
         .map_err(|error| format!("Could not save the launch request. {error}"))?;
+    // A blank message: the restart screen stays plain, with no logo or loading bar.
     let message = if installed {
-        horizon_client::lang::get_or("starling.restart.play", "Starting OrityRust…")
+        " ".to_owned()
     } else {
         horizon_client::lang::get_or("starling.restart.setup", "Opening setup…")
     };
