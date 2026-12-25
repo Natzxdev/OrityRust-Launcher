@@ -2,21 +2,39 @@
 
 # Changelog
 
-## 0.0.1-beta
+## 0.0.1-beta (first release)
 
-### Added
-- Sun and Moon, Stars and Beacon Beams switches in Advanced Ority Settings.
-- Water, lava, fire and portal animation switches.
-- Category buttons with icons on the Download page.
-- About page side menu, WhatsApp channel and the list of features written by Natzxdev.
+OrityRust Launcher is the Rust edition of Ority Launcher: Minecraft: Java Edition 26.3 on Android, forked from Starling.
 
-### Changed
-- The Video settings pages are a vertical list on the phone.
-- Smoother gradients; the Blue theme preset is now blue.
-- Starting the game shows a plain full-screen screen, without logo or loading bar.
-- Starling rows moved from the About overview to Libraries.
-- WebAssembly mods are refused with a clear reason.
-- Copyright headers name Natzxdev.
+### Launcher
+- Ority look: underwater default wallpaper or your own, frosted panels, the Blue theme and other themes.
+- Home page with your skin, quick skin change, account switcher and the top mods, resource packs and shaders.
+- Animated intro when the app opens; a plain full-screen screen while the game starts.
+- Game setup in a popup you can hide while it downloads.
+- Catalog of mods, resource packs and shaders with category buttons and sorting.
+- Installed files and a file manager.
+- Microsoft, Ely.by and offline accounts.
+- Indonesian chosen automatically.
+- About page with overview, what's new, libraries and licences, donation and WhatsApp channel.
+- Option to open directly in the game.
 
-### Fixed
-- The Android build failed to compile.
+### Game
+- Singleplayer with world generation, mobs, villagers, raids, redstone, commands and the recipe book.
+- Offline-mode servers, resource packs and data packs.
+- Iris and OptiFine shader packs.
+- Content mods (.hmod).
+- Editable touch controls with MCPE and GoyControl presets, and gamepad support.
+- Bedrock-style inventory.
+- The phone's keyboard in chat, signs and books.
+
+### Advanced Ority Settings
+- Video pages as a vertical list.
+- Animation switches: water, lava, fire and portal.
+- Sun and moon, stars and beacon beams.
+- Name tags, paintings, item frames, armor stands and rain splashes.
+
+### Diagnostics
+- Crash reports, Android exit history and a diagnostic ZIP you can review before sharing.
+
+### Known limitations
+- WebAssembly mods do not run and are refused when installing.

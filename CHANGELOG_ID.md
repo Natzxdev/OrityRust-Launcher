@@ -2,21 +2,39 @@
 
 # Catatan Perubahan
 
-## 0.0.1-beta
+## 0.0.1-beta (rilis pertama)
 
-### Ditambahkan
-- Sakelar Matahari dan Bulan, Bintang, serta Sinar Beacon di Advanced Ority Settings.
-- Sakelar animasi air, lava, api, dan portal.
-- Tombol kategori berikon di halaman Unduh.
-- Menu samping di halaman Tentang, saluran WhatsApp, dan daftar fitur buatan Natzxdev.
+OrityRust Launcher adalah edisi Rust dari Ority Launcher: Minecraft: Java Edition 26.3 di Android, fork dari Starling.
 
-### Diubah
-- Halaman pengaturan Video berupa daftar ke bawah di HP.
-- Gradien lebih halus; preset tema Biru sekarang benar-benar biru.
-- Masuk game hanya menampilkan layar polos penuh, tanpa logo dan bar loading.
-- Baris Starling pindah dari Ringkasan ke Pustaka.
-- Mod WebAssembly ditolak dengan alasan yang jelas.
-- Header hak cipta memakai nama Natzxdev.
+### Launcher
+- Tampilan Ority: wallpaper bawah laut atau milik sendiri, panel kaca, tema Biru dan tema lain.
+- Beranda berisi skin kamu, ganti skin cepat, pilihan akun, serta mod, resource pack, dan shader teratas.
+- Animasi intro saat aplikasi dibuka; layar polos penuh saat game dimulai.
+- Unduhan game lewat popup yang bisa disembunyikan.
+- Katalog mod, resource pack, dan shader dengan tombol kategori dan urutan.
+- Daftar file terpasang dan pengelola file.
+- Akun Microsoft, Ely.by, dan offline.
+- Bahasa Indonesia dipilih otomatis.
+- Halaman Tentang: ringkasan, yang baru, pustaka, lisensi, donasi, dan saluran WhatsApp.
+- Opsi langsung masuk game.
 
-### Diperbaiki
-- Build Android gagal di-compile.
+### Game
+- Singleplayer dengan pembuatan dunia, mob, villager, raid, redstone, perintah, dan buku resep.
+- Server mode offline, resource pack, dan data pack.
+- Shader pack Iris dan OptiFine.
+- Mod konten (.hmod).
+- Kontrol sentuh yang bisa diatur dengan preset MCPE dan GoyControl, serta dukungan gamepad.
+- Inventaris gaya Bedrock.
+- Keyboard HP di chat, papan tanda, dan buku.
+
+### Advanced Ority Settings
+- Halaman Video berupa daftar ke bawah.
+- Sakelar animasi: air, lava, api, dan portal.
+- Matahari dan bulan, bintang, dan sinar beacon.
+- Name tag, lukisan, item frame, armor stand, dan percikan hujan.
+
+### Diagnostik
+- Laporan crash, riwayat keluar Android, dan ZIP diagnostik yang bisa ditinjau sebelum dibagikan.
+
+### Keterbatasan
+- Mod WebAssembly tidak jalan dan ditolak saat dipasang.

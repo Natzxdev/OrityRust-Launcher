@@ -13,7 +13,7 @@
 
 ## Features
 
-- **A launcher before the game.** Profiles, each with its own worlds, mods and settings; a catalog of mods, resource packs and shader packs; and your installed content, to turn on and off.
+- **A launcher before the game.** Profiles, each with its own worlds, mods and settings; a catalog of mods, resource packs and shader packs with category buttons and sorting; and your installed content, to turn on and off. Indonesian is chosen automatically.
 - **Setup on the phone.** Sign in with your Microsoft account; the game's files come straight from Mojang and are prepared on the phone (a Java runtime is fetched just for that step and removed afterwards).
 - **The game.** Singleplayer with vanilla world generation, mobs, villagers, raids, redstone, every command, the HUD and the recipe book, on saves in vanilla's format.
 - **Touch controls.** Every action on screen with a layout you can move, resize and fade; Sneak as Hold or Toggle; MCPE and GoyControl presets, undo/redo and per-button sizes. Physical gamepads work too.
@@ -25,10 +25,11 @@
 - **Resource packs and data packs**, including server resource packs.
 - **Servers.** Offline-mode servers (behind a proxy such as Velocity too), chat, boss bars, signs and workstation menus.
 - **Shader packs.** Iris and OptiFine packs such as Complementary, MakeUp, BSL, Photon and Bliss, translated on load, with an Auto profile and Shader Options.
-- **Mods.** Content mods (`.hmod`) and native mods compiled for your exact build (64-bit ARM). See [docs/mods.md](OrityRust/docs/mods.md).
+- **Mods.** Content mods (`.hmod`). WebAssembly mods do not run and are refused when installing. See [docs/mods.md](OrityRust/docs/mods.md).
 - **Diagnostics.** Local crash reports, Android exit history, optional CPU/GPU recordings and a diagnostic ZIP you can review before sharing.
-- **Ority look.** The *Ority Blue* theme (navy with a blue-to-cyan gradient) is the default, plus the other themes and a custom one.
-- **About page.** Settings > About: author, project link, releases, donation and licence.
+- **Ority look.** An underwater default wallpaper or your own, frosted panels, and the *Ority Blue* theme by default, plus the other themes and a custom one.
+- **Advanced Ority Settings.** Switches for water, lava, fire and portal animations, sun and moon, stars, beacon beams, name tags, paintings, item frames, armor stands and rain splashes.
+- **About page.** Settings > About: author, project link, releases, libraries, licences, donation and WhatsApp channel. The changes of this version are in [CHANGELOG.md](CHANGELOG.md) ([Indonesia](CHANGELOG_ID.md)).
 - **Free and open.** No ads, no payments, no telemetry. Donations are a plain link.
 
 ## Requirements
@@ -45,13 +46,14 @@ OrityRust Launcher signs you in with its own Microsoft Entra application (device
 
 1. In Microsoft Entra, register an application: supported accounts *Personal Microsoft accounts* (or personal plus organisational), **Authentication > Allow public client flows = Yes**, delegated permissions `XboxLive.signin` and `offline_access`.
 2. Set its Application (client) ID as `ORITY_ENTRA_CLIENT_ID` when building (or in the environment when running).
-3. Minecraft's services only accept applications Mojang has approved; request that through Mojang's official form.
+3. For GitHub Actions builds, add it as a repository secret or variable named `ORITY_ENTRA_CLIENT_ID`. It is the application ID, not a client secret.
+4. Minecraft's services only accept applications Mojang has approved; request that through Mojang's official form.
 
 Saved Microsoft, Ely.by and offline profiles are managed from the account button, see [Android accounts](OrityRust/docs/android-accounts.md).
 
 ## Build from source
 
-Requirements: Rust 1.90 or newer with the `aarch64-linux-android` target, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), the Android SDK (build-tools 35.0.0, platform 36, NDK r28c), JDK 25 and Python 3.
+Requirements: Rust 1.95 or newer with the `aarch64-linux-android` target, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), the Android SDK (build-tools 35.0.0, platform 36, NDK r28c), JDK 25 and Python 3.
 
 ```sh
 git clone https://github.com/Natzxdev/OrityRust-Launcher.git

@@ -1362,11 +1362,13 @@ impl Launcher {
         );
         // Header: log and about on the left, account on the right; back and title elsewhere.
         if self.catalog.page == Page::Play {
-            let mark = 30.0_f32;
-            if !ui.orityrust_logo(16.0 + mark * 0.5, 8.0 + mark * 0.5, mark) {
-                ui.icon(Icon::HorizonLogo, 16.0, 8.0, mark, my3_text());
+            let mark = 36.0_f32;
+            // A light plate: the dark cube was lost on the dark backdrop.
+            ui.rounded(12.0, 3.0, 44.0, 42.0, 12.0, color::hex(0xF4F7FF, 235));
+            if !ui.orityrust_logo(34.0, 24.0, mark) {
+                ui.icon(Icon::HorizonLogo, 16.0, 6.0, mark, color::hex(0x08111F, 255));
             }
-            let log = [58.0, 6.0, 160.0, 36.0];
+            let log = [64.0, 6.0, 160.0, 36.0];
             ui.rounded(log[0], log[1], 160.0, 36.0, 12.0, color::hex(0x08111F, 200));
             button(
                 &mut ui,
@@ -1376,7 +1378,7 @@ impl Launcher {
                 Action::OpenSettings(SettingsCategory::Diagnostics),
                 false,
             );
-            let info = [226.0, 6.0, 36.0, 36.0];
+            let info = [232.0, 6.0, 36.0, 36.0];
             ui.rounded(
                 info[0],
                 info[1],

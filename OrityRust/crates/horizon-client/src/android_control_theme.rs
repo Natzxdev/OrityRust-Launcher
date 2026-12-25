@@ -1852,7 +1852,7 @@ impl<'a> Ui<'a> {
             return;
         }
         // Fine bands: with few of them the steps show on a phone's screen.
-        let bands = (steps * 4).clamp(32, 96);
+        let bands = (steps * 2).clamp(24, 64);
         let sample = |t: f32| -> u32 {
             let t = t.clamp(0.0, 1.0);
             if let Some((mid_pos, cm)) = c2 {
@@ -1888,8 +1888,8 @@ impl<'a> Ui<'a> {
             }
             GradientDirection::DiagonalDown | GradientDirection::DiagonalUp => {
                 // Render smooth 2D grid cells for diagonal gradients without heavy shader switches
-                let gx = (bands / 3).clamp(12, 32);
-                let gy = (bands / 3).clamp(12, 24);
+                let gx = (bands / 4).clamp(8, 16);
+                let gy = (bands / 4).clamp(8, 12);
                 let cw = w / gx as f32;
                 let ch = h / gy as f32;
                 for iy in 0..gy {

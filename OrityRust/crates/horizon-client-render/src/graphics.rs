@@ -964,6 +964,16 @@ pub struct Graphics {
     pub stars: bool,
     /// Draws the beams of beacons.
     pub beacon_beams: bool,
+    /// Draws names over players and mobs.
+    pub name_tags: bool,
+    /// Draws paintings.
+    pub paintings: bool,
+    /// Draws item frames and what they hold.
+    pub item_frames: bool,
+    /// Draws armor stands.
+    pub armor_stands: bool,
+    /// Particles where rain lands.
+    pub rain_splashes: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1129,6 +1139,11 @@ impl Default for Graphics {
             sun_moon: true,
             stars: true,
             beacon_beams: true,
+            name_tags: true,
+            paintings: true,
+            item_frames: true,
+            armor_stands: true,
+            rain_splashes: true,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1332,6 +1347,11 @@ impl Graphics {
                 "sunMoon" => g.sun_moon = flag(g.sun_moon),
                 "stars" => g.stars = flag(g.stars),
                 "beaconBeams" => g.beacon_beams = flag(g.beacon_beams),
+                "nameTags" => g.name_tags = flag(g.name_tags),
+                "paintings" => g.paintings = flag(g.paintings),
+                "itemFrames" => g.item_frames = flag(g.item_frames),
+                "armorStands" => g.armor_stands = flag(g.armor_stands),
+                "rainSplashes" => g.rain_splashes = flag(g.rain_splashes),
                 "ditherCutoutMips" => g.dither_cutout_mips = flag(g.dither_cutout_mips),
                 "presentMode" => g.present_mode = PresentMode::parse(value),
                 "framePacing" => {
@@ -1477,6 +1497,11 @@ impl Graphics {
             ("sunMoon", self.sun_moon),
             ("stars", self.stars),
             ("beaconBeams", self.beacon_beams),
+            ("nameTags", self.name_tags),
+            ("paintings", self.paintings),
+            ("itemFrames", self.item_frames),
+            ("armorStands", self.armor_stands),
+            ("rainSplashes", self.rain_splashes),
         ] {
             text += &format!("{key}:{}\n", bool_text(on));
         }
@@ -1924,6 +1949,11 @@ mod tests {
             sun_moon: true,
             stars: true,
             beacon_beams: true,
+            name_tags: true,
+            paintings: true,
+            item_frames: true,
+            armor_stands: true,
+            rain_splashes: true,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,

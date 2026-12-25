@@ -113,6 +113,11 @@ pub enum H {
     SunMoon,
     Stars,
     BeaconBeams,
+    NameTags,
+    Paintings,
+    ItemFrames,
+    ArmorStands,
+    RainSplashes,
     DitherCutoutMips,
     PresentMode,
     Pacing,
@@ -764,6 +769,12 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
         Item::Extra(crate::extras::Item::DynamicLights),
     ]);
     extras.push(beacon_beams);
+    let name_tags = h(H::NameTags, None, "Draws names over players and mobs.");
+    let paintings = h(H::Paintings, None, "Draws paintings.");
+    let item_frames = h(H::ItemFrames, None, "Draws item frames and what they hold.");
+    let armor_stands = h(H::ArmorStands, None, "Draws armor stands.");
+    let rain_splashes = h(H::RainSplashes, None, "Particles where rain lands.");
+    extras.push(rain_splashes);
     for (_, groups) in &mut pages {
         groups.retain(|(_, rows)| !rows.is_empty());
     }
@@ -772,6 +783,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
         vec![
             ("Animations", animations),
             ("Sky", vec![sun_moon, stars]),
+            ("Entities", vec![name_tags, paintings, item_frames, armor_stands]),
             ("Particles", particles),
             ("Details", details),
             ("Rendering", rendering),
@@ -1100,6 +1112,11 @@ impl H {
             H::SunMoon => labelled("Sun and Moon", on_off(g.sun_moon)),
             H::Stars => labelled("Stars", on_off(g.stars)),
             H::BeaconBeams => labelled("Beacon Beams", on_off(g.beacon_beams)),
+            H::NameTags => labelled("Name Tags", on_off(g.name_tags)),
+            H::Paintings => labelled("Paintings", on_off(g.paintings)),
+            H::ItemFrames => labelled("Item Frames", on_off(g.item_frames)),
+            H::ArmorStands => labelled("Armor Stands", on_off(g.armor_stands)),
+            H::RainSplashes => labelled("Rain Splashes", on_off(g.rain_splashes)),
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
             H::PresentMode => labelled("Present Mode", g.present_mode.label()),
             H::Pacing => labelled(
@@ -1265,6 +1282,11 @@ impl H {
             H::SunMoon => g.sun_moon = !g.sun_moon,
             H::Stars => g.stars = !g.stars,
             H::BeaconBeams => g.beacon_beams = !g.beacon_beams,
+            H::NameTags => g.name_tags = !g.name_tags,
+            H::Paintings => g.paintings = !g.paintings,
+            H::ItemFrames => g.item_frames = !g.item_frames,
+            H::ArmorStands => g.armor_stands = !g.armor_stands,
+            H::RainSplashes => g.rain_splashes = !g.rain_splashes,
             H::DynamicResolution => g.dynamic_resolution = !g.dynamic_resolution,
             H::DitherCutoutMips => g.dither_cutout_mips = !g.dither_cutout_mips,
             H::PresentMode => g.present_mode = step(&PresentMode::ALL, g.present_mode, back),
@@ -1436,6 +1458,11 @@ impl Item {
             Item::Horizon(H::SunMoon) => g.sun_moon,
             Item::Horizon(H::Stars) => g.stars,
             Item::Horizon(H::BeaconBeams) => g.beacon_beams,
+            Item::Horizon(H::NameTags) => g.name_tags,
+            Item::Horizon(H::Paintings) => g.paintings,
+            Item::Horizon(H::ItemFrames) => g.item_frames,
+            Item::Horizon(H::ArmorStands) => g.armor_stands,
+            Item::Horizon(H::RainSplashes) => g.rain_splashes,
             Item::Horizon(H::DynamicResolution) => g.dynamic_resolution,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::HdrLighting) => g.hdr_lighting,

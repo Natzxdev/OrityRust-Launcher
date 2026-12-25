@@ -134,10 +134,12 @@ jobs:
           HORIZON_ANDROID_STORE_PASSWORD: ${{ secrets.ORITYRUST_STORE_PASSWORD }}
           HORIZON_ANDROID_KEY_PASSWORD: ${{ secrets.ORITYRUST_KEY_PASSWORD }}
           MODS: ${{ inputs.native_mods }}
-          PROFILE: ${{ env.RELEASE_BUILD == 'true' && 'fast' || 'quick' }}
+          # Every APK with the fast profile: quick leaves the game's own crates at opt-level 1, which lags on a phone.
+          PROFILE: fast
+          # Read at compile time (crates/starling-account): without it, Microsoft sign-in is not configured.
+          ORITY_ENTRA_CLIENT_ID: ${{ secrets.ORITY_ENTRA_CLIENT_ID || vars.ORITY_ENTRA_CLIENT_ID }}
           VARIANT: ${{ env.PREVIEW == 'true' && '--preview' || '' }}
-        # Releases with the fast profile (fewer codegen units: a little quicker in game). With native mods, the APK
-        # native_build.sh makes, named after them.
+        # With native mods, the APK native_build.sh makes, named after them.
         run: |
           if [ -z "$MODS" ]; then
             python packaging/android/build_apk.py --abi "$ABI" --profile "$PROFILE" $VARIANT ${{ inputs.keep_symbols && '--keep-symbols' || '' }}

@@ -790,8 +790,10 @@ impl Game<'_> {
                         f64::from(below) + block_top.max(fluid_top),
                         f64::from(z) + bz,
                     ];
+                    if self.settings.horizon.rain_splashes {
                     self.particles
                         .add(&ParticleOptions::simple(ty), p, [0.0; 3]);
+                    }
                 }
                 // The last rain column of the tick makes the sound, more often the
                 // longer it has been quiet; indoors it is the quieter one.
