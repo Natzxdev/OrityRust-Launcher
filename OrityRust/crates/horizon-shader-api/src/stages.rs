@@ -558,7 +558,7 @@ struct HorizonMaterialIn {
 
 const MATERIAL_ENTRIES: &str = material_entries!(
     "    let input = MaterialInput(in.albedo, in.tint, in.light, in.lightmap, in.world, in.uv, in.translucent != 0u, in.tags, in.material,
-        in.position.xy / frame.resolution, in.face, fluid, in.emission, normal, tangent, vec3<f32>(0.0), 0.0);
+        in.position.xy / frame.resolution, in.face, fluid, in.emission, normal, tangent, vec3<f32>(0.0), 0.0, 1.0, 1.0, in.tint);
 ",
     "    return material(input).color;\n"
 );
@@ -568,7 +568,7 @@ const MATERIAL_ENTRIES: &str = material_entries!(
 const MATERIAL_ENTRIES_0_2: &str = material_entries!(
     "    let input = MaterialInput(horizon_decode_rgba(in.albedo), horizon_decode_rgba(in.tint), in.light,
         horizon_decode(in.lightmap), in.world, in.uv, in.translucent != 0u, in.tags, in.material,
-        in.position.xy / frame.resolution, in.face, fluid, in.emission, normal, tangent, vec3<f32>(0.0), 0.0);
+        in.position.xy / frame.resolution, in.face, fluid, in.emission, normal, tangent, vec3<f32>(0.0), 0.0, 1.0, 1.0, horizon_decode_rgba(in.tint));
 ",
     "    return horizon_encode_rgba(material(input).color);\n"
 );
@@ -604,7 +604,7 @@ const VERTEX_ENTRIES: &str = "\
     @location(0) position: vec3<f32>, @location(1) uv: vec2<f32>, @location(2) light: vec2<f32>,
     @location(3) tint: vec4<f32>, @location(4) material: u32, @location(5) flags: u32,
 ) -> @builtin(position) vec4<f32> {
-    let input = VertexInput(position, uv, material, light, tint, flags & 7u, flags >> 31u);
+    let input = VertexInput(position, uv, material, light, tint, flags & 7u, flags >> 31u, 1.0, 1.0);
     return frame.projection * frame.view * vec4<f32>(vertex(input), 1.0);
 }
 ";
@@ -615,7 +615,7 @@ const VERTEX_ENTRIES_0_2: &str = "\
     @location(0) position: vec3<f32>, @location(1) uv: vec2<f32>, @location(2) light: vec2<f32>,
     @location(3) tint: vec4<f32>, @location(4) material: u32, @location(5) flags: u32,
 ) -> @builtin(position) vec4<f32> {
-    let input = VertexInput(position, uv, material, light, horizon_decode_rgba(tint), flags & 7u, flags >> 31u);
+    let input = VertexInput(position, uv, material, light, horizon_decode_rgba(tint), flags & 7u, flags >> 31u, 1.0, 1.0);
     return frame.projection * frame.view * vec4<f32>(vertex(input), 1.0);
 }
 ";
@@ -836,6 +836,8 @@ impl StageKind {
         }
         if api == Api::V0_2 {
             out += COLOR_HELPERS;
+            // The engine fogs what packs draw, so a pack fogging by this adds nothing.
+            out += "fn vanilla_fog(position: vec3<f32>) -> f32 { return 0.0; }\n";
         }
         match self {
             StageKind::Post => {

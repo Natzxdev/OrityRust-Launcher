@@ -224,6 +224,13 @@ uniform! {
         /// (0.2126, 0.7152, 0.0722) for BT.709, (0.2627, 0.6780, 0.0593) for BT.2020.
         luminance: [f32; 3],
         @pad padding: u32,
+        /// Where vanilla's environmental fog starts and is full, in blocks.
+        fog_environment: [f32; 2],
+        /// Where vanilla's render-distance fog starts and is full, in blocks.
+        fog_render: [f32; 2],
+        /// The moon's phase: 0 full, 4 new, one a day.
+        moon_phase: u32,
+        @pad moon_gap: [u32; 3],
     }
 }
 
@@ -285,6 +292,9 @@ pub const MATERIAL_INPUT: Struct = Struct {
         tangent: "vec4<f32>" = "The surface's tangent: xyz the unit direction in world axes along which `uv.x` grows, w the sign (1 or -1) that makes `cross(normal, tangent.xyz) * tangent.w` the direction `uv.y` grows along (down the texture). With `normal` it turns a normal map's normals into world axes.",
         colored_light: "vec3<f32>" = "The frame's coloured lights at this point (`[[particle_lights]]`, held and dropped items in their `[[lights]]` colour while dynamic lights are on, and mods' visual lights), 0..1, to light the surface with as the pack likes; 0 where none reaches.",
         displaced: "f32" = "How much of the relief `[displacement]` gave this point as geometry, 0..1: 1 near the camera, where the surface already lies where `displacement` put it (`position` is that point; a parallax effect would count its depth twice), easing to 0 at `[displacement] distance`; always 0 without `[displacement]`.",
+        shade: "f32" = "1: this engine has vanilla's face shade in `tint`, so `tint * shade * ao` is vanilla's colour.",
+        ao: "f32" = "1: ambient occlusion is in `tint` too.",
+        shaded_tint: "vec4<f32>" = "`tint` with vanilla's shade and ambient occlusion in it, which here is `tint` itself.",
     },
 };
 
@@ -356,6 +366,8 @@ pub const VERTEX_INPUT: Struct = Struct {
         tint: "vec4<f32>" = "The vertex colour (biome tint, face shade, ambient occlusion); alpha 1.",
         face: "u32" = "For a fluid, the face of the block the corner is on (as `MaterialInput.face`), else 0.",
         fluid: "u32" = "1 on a fluid's surface (water or lava), else 0.",
+        shade: "f32" = "1: this engine has vanilla's face shade in `tint`, so `tint * shade * ao` is vanilla's colour.",
+        ao: "f32" = "1: ambient occlusion is in `tint` too.",
     },
 };
 

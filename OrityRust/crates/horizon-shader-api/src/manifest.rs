@@ -413,6 +413,9 @@ pub struct Stage {
     /// false for a pack whose sky draws its own. The moon stays.
     #[serde(default)]
     pub sun: Option<bool>,
+    /// Read so that packs for newer engines load; the moon still draws here.
+    #[serde(default)]
+    pub moon: Option<bool>,
     /// The sky stage only: whether Minecraft's stars still draw over the sky (true when absent);
     /// false for a pack whose sky draws its own.
     #[serde(default)]
@@ -555,6 +558,9 @@ struct RawOption {
     max: Option<toml::Value>,
     step: Option<f64>,
     values: Option<Vec<String>>,
+    /// Read so that packs for newer engines load; nothing is reset here.
+    #[allow(dead_code)]
+    resets: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -562,6 +568,10 @@ struct RawOption {
 struct RawFrame {
     blend: Option<String>,
     primaries: Option<String>,
+    /// `"pack"`: written for engines that leave fog to the pack. This one fogs itself, and its
+    /// `vanilla_fog` answers 0, so the fog is never applied twice.
+    #[allow(dead_code)]
+    fog: Option<String>,
 }
 
 #[derive(Default, Deserialize)]

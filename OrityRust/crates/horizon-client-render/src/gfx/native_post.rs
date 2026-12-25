@@ -1604,6 +1604,14 @@ pub fn frame_inputs(
         eye_light: [level(pack.eye_light[0]), level(pack.eye_light[1])],
         fog_start,
         fog_end,
+        moon_phase: pack.day_time.div_euclid(24000).rem_euclid(8) as u32,
+        moon_gap: [0; 3],
+        fog_environment: frame.fog.as_ref().map_or([fog_end, fog_end], |f| {
+            [f.environmental_start, f.environmental_end]
+        }),
+        fog_render: frame.fog.as_ref().map_or([fog_start, fog_end], |f| {
+            [f.render_distance_start, f.render_distance_end]
+        }),
         render_distance: frame.distance,
         far: frame.depth_far,
         night_vision: frame.night_vision,

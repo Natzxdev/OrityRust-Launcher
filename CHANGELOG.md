@@ -25,6 +25,7 @@ OrityRust Launcher is the Rust edition of Ority Launcher: Minecraft: Java Editio
 - Singleplayer with world generation, mobs, villagers, raids, redstone, commands and the recipe book.
 - Offline-mode servers, resource packs and data packs.
 - Iris and OptiFine shader packs.
+- Horizon shader packs, including many written for newer engines.
 - Content and WebAssembly mods (.hmod).
 - Editable touch controls with MCPE and GoyControl presets, and gamepad support.
 - Bedrock-style inventory.
