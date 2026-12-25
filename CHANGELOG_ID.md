@@ -18,12 +18,13 @@ OrityRust Launcher adalah edisi Rust dari Ority Launcher: Minecraft: Java Editio
 - Bahasa Indonesia dipilih otomatis.
 - Halaman Tentang: ringkasan, yang baru, pustaka, lisensi, donasi, dan saluran WhatsApp.
 - Opsi langsung masuk game.
+- Mode Performa, Sedang, Hemat, dan sakelar FPS Maks di Beranda.
 
 ### Game
 - Singleplayer dengan pembuatan dunia, mob, villager, raid, redstone, perintah, dan buku resep.
 - Server mode offline, resource pack, dan data pack.
 - Shader pack Iris dan OptiFine.
-- Mod konten (.hmod).
+- Mod konten dan WebAssembly (.hmod).
 - Kontrol sentuh yang bisa diatur dengan preset MCPE dan GoyControl, serta dukungan gamepad.
 - Inventaris gaya Bedrock.
 - Keyboard HP di chat, papan tanda, dan buku.
@@ -38,4 +39,4 @@ OrityRust Launcher adalah edisi Rust dari Ority Launcher: Minecraft: Java Editio
 - Laporan crash, riwayat keluar Android, dan ZIP diagnostik yang bisa ditinjau sebelum dibagikan.
 
 ### Keterbatasan
-- Mod WebAssembly tidak jalan dan ditolak saat dipasang.
+- Mod WebAssembly untuk mesin mod yang lebih baru tetap ditolak.

@@ -12,7 +12,8 @@ These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
   (`ha_launcher/installer.rs`).
 - **Ority launcher look**: the wallpaper backdrop, frosted panels and default wallpaper
   (`ha_launcher/ority_ui.rs`, `assets/orityrust/`).
-- **Home page**: the top mod, resource pack and shader cards, and the skin popup.
+- **Home page**: the top mod, resource pack and shader cards, the skin popup, and the performance mode
+  and Max FPS pills.
 - **Catalog**: category chips and result sorting.
 - **Open directly in the game**: a switch that skips the launcher on start.
 - **Indonesian launcher text**, chosen automatically.

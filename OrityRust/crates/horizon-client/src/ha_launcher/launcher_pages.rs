@@ -152,7 +152,8 @@ impl AnimState {
         let now = std::time::Instant::now();
         if !self.intro_done {
             // Counted frame by frame: the first one loads the wallpaper and can take seconds.
-            self.intro_elapsed += now.duration_since(self.last_tick).as_secs_f32().min(0.034);
+            self.intro_elapsed +=
+                now.duration_since(self.last_tick).as_secs_f32().min(0.034) * 1.35;
         }
         let raw_dt = now
             .duration_since(self.last_tick)
@@ -380,6 +381,7 @@ pub(super) enum Action {
     ToggleSuperPerf,
     ToggleBatteryPerf,
     ToggleMaxFpsMode,
+    PerfMode(u8),
     ToggleZeroLatencyTouch,
     ToggleFastChunkUpload,
     ToggleExperimentalLeaves,
@@ -1362,14 +1364,58 @@ impl Launcher {
         );
         // Header: log and about on the left, account on the right; back and title elsewhere.
         if self.catalog.page == Page::Play {
-            let mark = 36.0_f32;
-            // A light plate: the dark cube was lost on the dark backdrop.
-            ui.rounded(12.0, 3.0, 44.0, 42.0, 12.0, color::hex(0xF4F7FF, 235));
-            if !ui.orityrust_logo(34.0, 24.0, mark) {
-                ui.icon(Icon::HorizonLogo, 16.0, 6.0, mark, color::hex(0x08111F, 255));
+            let cards = if ui.w >= 800.0 {
+                270.0
+            } else if ui.w >= 700.0 {
+                230.0
+            } else {
+                0.0
+            };
+            // Performance mode, one of three, and the uncapped frame rate beside it.
+            let c = &self.catalog.config;
+            let chosen = if c.super_perf_mode {
+                0
+            } else if c.battery_perf_mode {
+                2
+            } else {
+                1
+            };
+            ui.rounded(10.0, 6.0, 186.0, 36.0, 18.0, color::hex(0x08111F, 200));
+            for (i, name) in ["Perf", "Medium", "Saver"].into_iter().enumerate() {
+                button_rounded(
+                    &mut ui,
+                    &mut self.targets,
+                    [13.0 + i as f32 * 60.0, 9.0, 60.0, 30.0],
+                    name,
+                    Action::PerfMode(i as u8),
+                    chosen == i,
+                    15.0,
+                );
             }
-            let log = [64.0, 6.0, 160.0, 36.0];
-            ui.rounded(log[0], log[1], 160.0, 36.0, 12.0, color::hex(0x08111F, 200));
+            ui.rounded(202.0, 6.0, 84.0, 36.0, 18.0, color::hex(0x08111F, 200));
+            button_rounded(
+                &mut ui,
+                &mut self.targets,
+                [205.0, 9.0, 78.0, 30.0],
+                "FPS Max",
+                Action::ToggleMaxFpsMode,
+                c.max_fps_mode,
+                15.0,
+            );
+            let right = if cards > 0.0 {
+                ui.w - cards - 22.0
+            } else {
+                ui.w - 10.0
+            };
+            let x = right - 204.0;
+            let mark = 32.0_f32;
+            // A light plate: the dark cube was lost on the dark backdrop.
+            ui.rounded(x, 4.0, 40.0, 40.0, 12.0, color::hex(0xF4F7FF, 235));
+            if !ui.orityrust_logo(x + 20.0, 24.0, mark) {
+                ui.icon(Icon::HorizonLogo, x + 4.0, 8.0, mark, color::hex(0x08111F, 255));
+            }
+            let log = [x + 46.0, 6.0, 116.0, 36.0];
+            ui.rounded(log[0], log[1], 116.0, 36.0, 12.0, color::hex(0x08111F, 200));
             button(
                 &mut ui,
                 &mut self.targets,
@@ -1378,7 +1424,7 @@ impl Launcher {
                 Action::OpenSettings(SettingsCategory::Diagnostics),
                 false,
             );
-            let info = [232.0, 6.0, 36.0, 36.0];
+            let info = [x + 168.0, 6.0, 36.0, 36.0];
             ui.rounded(
                 info[0],
                 info[1],
@@ -2223,19 +2269,21 @@ impl Launcher {
 
             ui.set_clip(None);
             let pager_y = h - 36.0;
+            // Both inside the left column, clear of the list.
+            let pager_w = (rail_w - 6.0) * 0.5;
             button(
                 &mut ui,
                 &mut self.targets,
-                [px, pager_y, 102.0, 32.0],
-                "Previous",
+                [px, pager_y, pager_w, 32.0],
+                "<",
                 Action::Previous,
                 false,
             );
             button(
                 &mut ui,
                 &mut self.targets,
-                [px + 108.0, pager_y, 102.0, 32.0],
-                "Next",
+                [px + pager_w + 6.0, pager_y, pager_w, 32.0],
+                ">",
                 Action::Next,
                 false,
             );
@@ -5698,7 +5746,7 @@ impl Launcher {
             }
             SettingsCategory::Experimental => {
                 let c = &self.catalog.config;
-                let count = 10;
+                let count = 7;
                 let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
                 self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
                 self.list_view = Some([list_top, list_bottom, max_scroll]);
@@ -5713,26 +5761,11 @@ impl Launcher {
                     "Balanced Default"
                 };
 
-                let rows: [(&str, &str, SettingControl<'_>); 10] = [
+                let rows: [(&str, &str, SettingControl<'_>); 7] = [
                     (
                         "PERFORMANCE PROFILES & GPU PIPELINE",
                         "Hardware-tuned presets for Mali-G52 / Adreno GPUs and high-refresh displays",
                         SettingControl::SectionHeader(active_mode_badge, Icon::Flask),
-                    ),
-                    (
-                        "Super Performance Mode",
-                        "Aggressive chunk culling, fast clouds, minimal particles & Vulkan batching",
-                        SettingControl::Toggle(c.super_perf_mode, Action::ToggleSuperPerf),
-                    ),
-                    (
-                        "Battery Performance Mode",
-                        "Caps framerate to 60 FPS with VSync and reduces background worker wakeups",
-                        SettingControl::Toggle(c.battery_perf_mode, Action::ToggleBatteryPerf),
-                    ),
-                    (
-                        "Max FPS Mode (Uncapped 260 FPS)",
-                        "Disables VSync, unlocks framerate ceiling and requests maximum display Hz",
-                        SettingControl::Toggle(c.max_fps_mode, Action::ToggleMaxFpsMode),
                     ),
                     (
                         "LOW-LATENCY INPUT, STREAMING & SCHEDULER",
@@ -5929,7 +5962,7 @@ impl Launcher {
                         ),
                         (
                             "Mods",
-                            "WebAssembly mods are refused with a clear reason",
+                            "WebAssembly mods can be installed again",
                             SettingControl::SectionHeader("Info", Icon::Info),
                         ),
                     ],
@@ -6424,9 +6457,6 @@ impl Launcher {
                     self.catalog.config.renderer =
                         crate::ha_launcher::catalog::RendererMode::Vulkan;
                 }
-                crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-                    self.catalog.config.super_perf_mode || self.catalog.config.battery_perf_mode,
-                );
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.super_perf_mode {
@@ -6442,9 +6472,6 @@ impl Launcher {
                     self.catalog.config.super_perf_mode = false;
                     self.catalog.config.max_fps_mode = false;
                 }
-                crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-                    self.catalog.config.super_perf_mode || self.catalog.config.battery_perf_mode,
-                );
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
                 self.catalog.status = if self.catalog.config.battery_perf_mode {
@@ -6453,6 +6480,19 @@ impl Launcher {
                     "Battery Performance Mode disabled."
                 }
                 .into();
+            }
+            Some(Action::PerfMode(mode)) => {
+                let c = &mut self.catalog.config;
+                c.super_perf_mode = mode == 0;
+                c.battery_perf_mode = mode == 2;
+                if mode == 0 {
+                    c.renderer = crate::ha_launcher::catalog::RendererMode::Vulkan;
+                }
+                if mode == 2 {
+                    c.max_fps_mode = false;
+                }
+                c.save(&self.home)?;
+                c.apply_experimental_to_game(&self.home);
             }
             Some(Action::ToggleMaxFpsMode) => {
                 self.catalog.config.max_fps_mode = !self.catalog.config.max_fps_mode;

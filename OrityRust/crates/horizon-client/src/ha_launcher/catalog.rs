@@ -266,9 +266,7 @@ impl Config {
         config.theme.sanitize();
         crate::ha_launcher::client::ui_theme::set_active_theme(config.theme.resolve());
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-            config.disable_launcher_animations
-                || config.super_perf_mode
-                || config.battery_perf_mode,
+            config.disable_launcher_animations,
         );
         crate::ha_launcher::client::ui_theme::motion::set_game_animations_disabled(
             config.disable_game_animations,

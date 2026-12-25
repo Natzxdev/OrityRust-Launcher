@@ -581,18 +581,15 @@ fn install_from(
         }
         match install_version(index, local, p, v, home, progress) {
             Ok(entry) => return Ok(vec![entry]),
-            Err(error) if error.contains("not a valid shared group member") => {
+            Err(error)
+                if error.contains("not a valid shared group member")
+                    || (error.contains("TOML parse error") && error.contains("unknown field")) =>
+            {
                 log::warn!("{} {}: {error}", p.name, v.version);
                 refused.push(error);
             }
             Err(error) => return Err(error),
         }
-    }
-    if refused.iter().all(|error| error == WASM_UNSUPPORTED) {
-        return Err(format!(
-            "{}: semua versinya berisi kode WebAssembly, yang tidak bisa dijalankan OrityRust. Tidak ada yang dipasang.",
-            p.name
-        ));
     }
     Err(format!(
         "{}: none of its {} versions runs on this launcher's mod engine. Newest: {}",
@@ -637,11 +634,6 @@ fn needs_newer(v: &index::Version, level: Option<u32>) -> bool {
 
 /// Installs version `v` of the registry's mod, resource pack or shader pack `p` into the game
 /// folder `home`.
-/// Why a WebAssembly package is refused on Android. It carries "not a valid shared group member"
-/// so that an older, content-only version is still tried.
-const WASM_UNSUPPORTED: &str =
-    "mod.wasm is not a valid shared group member (OrityRust runs no WebAssembly mods)";
-
 fn install_version(
     index: &Index,
     local: bool,
@@ -690,18 +682,6 @@ fn install_version(
     let staging = home.join("mod-browser/downloads");
     let path = fetch(file, &staging, local, &|f| progress(&line, f))?;
     let checked = index::check_file(index, p, v, &path).and_then(|trust| {
-        // The Android game carries no WebAssembly runtime: it would leave such a mod out after
-        // installing it, so it is refused here, with the words the older-version retry looks for.
-        if cfg!(target_os = "android")
-            && project.kind == Kind::Mod
-            && !native
-            && horizon_mod_package::Package::read(&path)?
-                .manifest
-                .wasm
-                .is_some()
-        {
-            return Err(WASM_UNSUPPORTED.to_string());
-        }
         // Only Rust and TOML sources, for the mod the index names: nothing in it runs here.
         match native {
             true => index::native::Bundle::read(&path).and_then(|b| match b.manifest.id == p.id {
@@ -710,11 +690,6 @@ fn install_version(
             }),
             false => Ok(trust),
         }
-    })
-    // A package the reader already rejects over its mod.wasm gets the same plain reason.
-    .map_err(|error: String| match error.contains("mod.wasm") {
-        true if cfg!(target_os = "android") => WASM_UNSUPPORTED.to_string(),
-        _ => error,
     });
     let trust = checked.inspect_err(|_| {
         let _ = fs::remove_file(&path);

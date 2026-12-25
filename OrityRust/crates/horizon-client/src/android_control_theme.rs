@@ -990,7 +990,7 @@ impl<'a> Ui<'a> {
         let max_safe_density = if ph > pw {
             (pw / 340.0).max(1.0)
         } else {
-            (ph / 410.0).min(pw / 760.0).max(1.0)
+            (ph / 430.0).min(pw / 820.0).max(1.0)
         };
         ui.density = (base_density * user_scale)
             .min(max_safe_density)
@@ -3274,6 +3274,11 @@ pub mod i18n {
             "Thanks to" => "Ucapan terima kasih",
             "Components and fonts" => "Komponen dan font",
             "Licences" => "Lisensi",
+            "Perf" => "Performa",
+            "Medium" => "Sedang",
+            "Saver" => "Hemat",
+            "FPS Max" => "FPS Maks",
+            "WebAssembly mods can be installed again" => "Mod WebAssembly bisa dipasang lagi",
             "Written by Natzxdev" => "Ditulis oleh Natzxdev",
             "Built from scratch for OrityRust" => "Dibuat dari nol untuk OrityRust",
             "WhatsApp channel" => "Saluran WhatsApp",
