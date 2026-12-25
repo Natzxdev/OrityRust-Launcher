@@ -710,6 +710,11 @@ fn install_version(
             }),
             false => Ok(trust),
         }
+    })
+    // A package the reader already rejects over its mod.wasm gets the same plain reason.
+    .map_err(|error: String| match error.contains("mod.wasm") {
+        true if cfg!(target_os = "android") => WASM_UNSUPPORTED.to_string(),
+        _ => error,
     });
     let trust = checked.inspect_err(|_| {
         let _ = fs::remove_file(&path);

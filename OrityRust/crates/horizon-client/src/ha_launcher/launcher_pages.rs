@@ -1797,7 +1797,8 @@ impl Launcher {
 
             // The kind's categories under it, two to a row.
             let chip_w = (rail_w - 6.0) * 0.5;
-            let step = ((h - py - 4.0) / 4.0).min(36.0);
+            // Above the Previous / Next buttons at the bottom of the column.
+            let step = ((h - 40.0 - py) / 4.0).min(36.0);
             for (i, (category, name, icon)) in catalog_categories(page).into_iter().enumerate() {
                 let x = px + (i % 2) as f32 * (chip_w + 6.0);
                 let y = py + (i / 2) as f32 * step;

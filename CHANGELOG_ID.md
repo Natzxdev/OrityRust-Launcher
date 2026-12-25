@@ -13,6 +13,7 @@ OrityRust Launcher adalah edisi Rust dari Ority Launcher: Minecraft: Java Editio
 - Unduhan game lewat popup yang bisa disembunyikan.
 - Katalog mod, resource pack, dan shader dengan tombol kategori dan urutan.
 - Daftar file terpasang dan pengelola file.
+- Mod yang tidak bisa jalan ditolak dengan alasan yang singkat dan jelas.
 - Akun Microsoft, Ely.by, dan offline.
 - Bahasa Indonesia dipilih otomatis.
 - Halaman Tentang: ringkasan, yang baru, pustaka, lisensi, donasi, dan saluran WhatsApp.
