@@ -1876,20 +1876,35 @@ impl<S: Screen> Shell<S> {
             .iter()
             .rposition(|p| p.heading.is_some())
             .unwrap_or(0);
-        let collapse = atlas.filter(|_| listed.len() + headings > cols.page_room());
+        // The phone lists every page down the column, closer together when they don't all fit,
+        // as Sodium's side list does; elsewhere the last section folds into one row.
+        let crowded = listed.len() + headings > cols.page_room();
+        let collapse = atlas.filter(|_| crowded && !cfg!(target_os = "android"));
+        let place = |i: usize| {
+            let mut rect = cols.page(i);
+            if crowded && cfg!(target_os = "android") {
+                let room = cols.button(1)[1] - FOOT_GAP - cols.page(0)[1];
+                let step = (room / (listed.len() + headings) as f32)
+                    .floor()
+                    .clamp(10.0, PAGE_STEP);
+                rect[1] = cols.page(0)[1] + i as f32 * step;
+                rect[3] = step - 1.0;
+            }
+            rect
+        };
         let mut list = PageList {
             lit: self.lit(view),
             ..PageList::default()
         };
         for (i, page) in listed.iter().enumerate() {
             if let Some(text) = &page.heading {
-                list.headings.push((text.clone(), cols.page(list.used)));
+                list.headings.push((text.clone(), place(list.used)));
                 list.used += 1;
             }
             if collapse.is_some() && i >= section {
                 break;
             }
-            list.places.push((page.id, cols.page(list.used), Part::Tab));
+            list.places.push((page.id, place(list.used), Part::Tab));
             list.used += 1;
         }
         let Some(atlas) = collapse else {

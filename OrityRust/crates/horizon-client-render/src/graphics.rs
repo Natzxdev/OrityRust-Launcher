@@ -958,6 +958,12 @@ pub struct Graphics {
     pub anim_fire: bool,
     /// Whether the portal textures move. Applies at the next resource load.
     pub anim_portal: bool,
+    /// Draws the sun and the moon.
+    pub sun_moon: bool,
+    /// Draws the stars at night.
+    pub stars: bool,
+    /// Draws the beams of beacons.
+    pub beacon_beams: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1120,6 +1126,9 @@ impl Default for Graphics {
             anim_lava: true,
             anim_fire: true,
             anim_portal: true,
+            sun_moon: true,
+            stars: true,
+            beacon_beams: true,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1320,6 +1329,9 @@ impl Graphics {
                 "animLava" => g.anim_lava = flag(g.anim_lava),
                 "animFire" => g.anim_fire = flag(g.anim_fire),
                 "animPortal" => g.anim_portal = flag(g.anim_portal),
+                "sunMoon" => g.sun_moon = flag(g.sun_moon),
+                "stars" => g.stars = flag(g.stars),
+                "beaconBeams" => g.beacon_beams = flag(g.beacon_beams),
                 "ditherCutoutMips" => g.dither_cutout_mips = flag(g.dither_cutout_mips),
                 "presentMode" => g.present_mode = PresentMode::parse(value),
                 "framePacing" => {
@@ -1462,6 +1474,9 @@ impl Graphics {
             ("animLava", self.anim_lava),
             ("animFire", self.anim_fire),
             ("animPortal", self.anim_portal),
+            ("sunMoon", self.sun_moon),
+            ("stars", self.stars),
+            ("beaconBeams", self.beacon_beams),
         ] {
             text += &format!("{key}:{}\n", bool_text(on));
         }
@@ -1906,6 +1921,9 @@ mod tests {
             anim_lava: false,
             anim_fire: false,
             anim_portal: false,
+            sun_moon: true,
+            stars: true,
+            beacon_beams: true,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,

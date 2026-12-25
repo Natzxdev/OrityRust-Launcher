@@ -1851,7 +1851,8 @@ impl<'a> Ui<'a> {
         if w <= 0.0 || h <= 0.0 {
             return;
         }
-        let bands = steps.clamp(8, 32);
+        // Fine bands: with few of them the steps show on a phone's screen.
+        let bands = (steps * 4).clamp(32, 96);
         let sample = |t: f32| -> u32 {
             let t = t.clamp(0.0, 1.0);
             if let Some((mid_pos, cm)) = c2 {
@@ -1865,25 +1866,30 @@ impl<'a> Ui<'a> {
                 lerp_color(c0, c1, t)
             }
         };
+        let seam = if (c0 >> 24) == 0xFF && (c1 >> 24) == 0xFF {
+            0.6
+        } else {
+            0.0
+        };
         match direction {
             GradientDirection::Vertical => {
                 let bh = h / bands as f32;
                 for i in 0..bands {
                     let t = (i as f32 + 0.5) / bands as f32;
-                    self.fill(x, y + i as f32 * bh, w, bh + 0.6, sample(t));
+                    self.fill(x, y + i as f32 * bh, w, bh + seam, sample(t));
                 }
             }
             GradientDirection::Horizontal => {
                 let bw = w / bands as f32;
                 for i in 0..bands {
                     let t = (i as f32 + 0.5) / bands as f32;
-                    self.fill(x + i as f32 * bw, y, bw + 0.6, h, sample(t));
+                    self.fill(x + i as f32 * bw, y, bw + seam, h, sample(t));
                 }
             }
             GradientDirection::DiagonalDown | GradientDirection::DiagonalUp => {
                 // Render smooth 2D grid cells for diagonal gradients without heavy shader switches
-                let gx = (bands / 2).clamp(6, 14);
-                let gy = (bands / 2).clamp(6, 14);
+                let gx = (bands / 3).clamp(12, 32);
+                let gy = (bands / 3).clamp(12, 24);
                 let cw = w / gx as f32;
                 let ch = h / gy as f32;
                 for iy in 0..gy {
@@ -1898,8 +1904,8 @@ impl<'a> Ui<'a> {
                         self.fill(
                             x + ix as f32 * cw,
                             y + iy as f32 * ch,
-                            cw + 0.6,
-                            ch + 0.6,
+                            cw + seam,
+                            ch + seam,
                             sample(t),
                         );
                     }
@@ -2369,7 +2375,7 @@ impl ThemePreset {
     pub fn palette_rgb(self) -> (u32, u32, u32, u32, u32, u32, bool) {
         match self {
             Self::OrityBlue => (
-                0x15101F, 0x221A30, 0xFF9F45, 0x2A1B33, 0x3A2140, 0x0E0A16, false,
+                0x070D1E, 0x0E1730, 0x1EA7FF, 0x0A1A3A, 0x0B2447, 0x050A18, false,
             ),
             Self::ObsidianViolet | Self::Custom => (
                 0x070D1E, 0x0E1730, 0xB000FF, 0x0A1A3A, 0x0B2447, 0x050A18, false,

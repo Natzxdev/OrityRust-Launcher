@@ -110,6 +110,9 @@ pub enum H {
     AnimLava,
     AnimFire,
     AnimPortal,
+    SunMoon,
+    Stars,
+    BeaconBeams,
     DitherCutoutMips,
     PresentMode,
     Pacing,
@@ -728,6 +731,9 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
     let anim_fire = h(H::AnimFire, None, "Moves the fire textures. Off needs a game restart to show.");
     let anim_portal = h(H::AnimPortal, None, "Moves the portal textures. Off needs a game restart to show.");
     animations.extend([anim_water, anim_lava, anim_fire, anim_portal]);
+    let sun_moon = h(H::SunMoon, None, "Draws the sun and the moon.");
+    let stars = h(H::Stars, None, "Draws the stars at night.");
+    let beacon_beams = h(H::BeaconBeams, None, "Draws the beams of beacons.");
     let particles = group(&[
         Item::Vanilla(Opt::Particles),
         Item::Extra(crate::extras::Item::HideBlockParticles),
@@ -752,11 +758,12 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
         Item::Horizon(H::ChunkUpdates),
         Item::Vanilla(Opt::ChunkBuilder),
     ]);
-    let extras = group(&[
+    let mut extras = group(&[
         Item::Horizon(H::Overlay),
         Item::Extra(crate::extras::Item::Fullbright),
         Item::Extra(crate::extras::Item::DynamicLights),
     ]);
+    extras.push(beacon_beams);
     for (_, groups) in &mut pages {
         groups.retain(|(_, rows)| !rows.is_empty());
     }
@@ -764,6 +771,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
         Page::Ority,
         vec![
             ("Animations", animations),
+            ("Sky", vec![sun_moon, stars]),
             ("Particles", particles),
             ("Details", details),
             ("Rendering", rendering),
@@ -1089,6 +1097,9 @@ impl H {
             H::AnimLava => labelled("Lava Animation", on_off(g.anim_lava)),
             H::AnimFire => labelled("Fire Animation", on_off(g.anim_fire)),
             H::AnimPortal => labelled("Portal Animation", on_off(g.anim_portal)),
+            H::SunMoon => labelled("Sun and Moon", on_off(g.sun_moon)),
+            H::Stars => labelled("Stars", on_off(g.stars)),
+            H::BeaconBeams => labelled("Beacon Beams", on_off(g.beacon_beams)),
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
             H::PresentMode => labelled("Present Mode", g.present_mode.label()),
             H::Pacing => labelled(
@@ -1251,6 +1262,9 @@ impl H {
             H::AnimLava => g.anim_lava = !g.anim_lava,
             H::AnimFire => g.anim_fire = !g.anim_fire,
             H::AnimPortal => g.anim_portal = !g.anim_portal,
+            H::SunMoon => g.sun_moon = !g.sun_moon,
+            H::Stars => g.stars = !g.stars,
+            H::BeaconBeams => g.beacon_beams = !g.beacon_beams,
             H::DynamicResolution => g.dynamic_resolution = !g.dynamic_resolution,
             H::DitherCutoutMips => g.dither_cutout_mips = !g.dither_cutout_mips,
             H::PresentMode => g.present_mode = step(&PresentMode::ALL, g.present_mode, back),
@@ -1419,6 +1433,9 @@ impl Item {
             Item::Horizon(H::AnimLava) => g.anim_lava,
             Item::Horizon(H::AnimFire) => g.anim_fire,
             Item::Horizon(H::AnimPortal) => g.anim_portal,
+            Item::Horizon(H::SunMoon) => g.sun_moon,
+            Item::Horizon(H::Stars) => g.stars,
+            Item::Horizon(H::BeaconBeams) => g.beacon_beams,
             Item::Horizon(H::DynamicResolution) => g.dynamic_resolution,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::HdrLighting) => g.hdr_lighting,

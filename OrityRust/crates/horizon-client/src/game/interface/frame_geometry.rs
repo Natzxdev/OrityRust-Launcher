@@ -95,7 +95,9 @@ impl Game<'_> {
                 });
             }
         };
-        body("environment/celestial/sun", sky.sun_angle, 30.0, false);
+        if self.settings.horizon.sun_moon {
+            body("environment/celestial/sun", sky.sun_angle, 30.0, false);
+        }
         let phases = [
             "full_moon",
             "waning_gibbous",
@@ -107,15 +109,17 @@ impl Game<'_> {
             "waxing_gibbous",
         ];
         let phase = phases[(self.view_day_time() / 24000).rem_euclid(8) as usize];
+        if self.settings.horizon.sun_moon {
         body(
             &format!("environment/celestial/moon/{phase}"),
             sky.moon_angle,
             20.0,
             true,
         );
+        }
         // SkyRenderer.renderStars: the static star buffer on the same frame.
         let stars =
-            (sky.star_brightness > 0.0).then(|| (frame(sky.star_angle), sky.star_brightness));
+            (self.settings.horizon.stars && sky.star_brightness > 0.0).then(|| (frame(sky.star_angle), sky.star_brightness));
         (out, stars)
     }
     /// `renderPlayerHand` (`AvatarRenderer.renderHand`): the player's own

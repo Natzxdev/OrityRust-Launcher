@@ -681,6 +681,9 @@ impl Game<'_> {
         alpha: f64,
         out: &mut Vec<Vertex>,
     ) {
+        if !self.settings.horizon.beacon_beams {
+            return;
+        }
         let Some(s) = self
             .gui
             .atlas
