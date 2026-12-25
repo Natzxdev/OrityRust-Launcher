@@ -10,7 +10,8 @@ OrityRust Launcher adalah edisi Rust dari Ority Launcher: Minecraft: Java Editio
 - Tampilan Ority: wallpaper bawah laut atau milik sendiri, panel kaca, tema Biru dan tema lain.
 - Beranda berisi skin kamu, ganti skin cepat, pilihan akun, serta mod, resource pack, dan shader teratas.
 - Animasi intro saat aplikasi dibuka; layar polos penuh saat game dimulai.
-- Unduhan game lewat popup yang bisa disembunyikan.
+- Unduhan game dan add-on lewat popup yang bisa disembunyikan.
+- Tombol log terbaru di Beranda langsung membuka ringkasan diagnostik.
 - Katalog mod, resource pack, dan shader dengan tombol kategori dan urutan.
 - Daftar file terpasang dan pengelola file.
 - Mod yang tidak bisa jalan ditolak dengan alasan yang singkat dan jelas.

@@ -10,7 +10,8 @@ OrityRust Launcher is the Rust edition of Ority Launcher: Minecraft: Java Editio
 - Ority look: underwater default wallpaper or your own, frosted panels, the Blue theme and other themes.
 - Home page with your skin, quick skin change, account switcher and the top mods, resource packs and shaders.
 - Animated intro when the app opens; a plain full-screen screen while the game starts.
-- Game setup in a popup you can hide while it downloads.
+- Game setup and add-on downloads in a popup you can hide.
+- Latest log on Home opens the diagnostics summary.
 - Catalog of mods, resource packs and shaders with category buttons and sorting.
 - Installed files and a file manager.
 - A mod that cannot run is refused with a short, plain reason.

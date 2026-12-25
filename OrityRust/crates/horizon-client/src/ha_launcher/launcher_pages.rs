@@ -278,6 +278,8 @@ pub(super) enum Action {
     SkinImport,
     AlertClose,
     InstallerHide,
+    DownloadHide,
+    DownloadShow,
     InstallerShow,
     InstallerRetry,
     InstallerCancel,
@@ -1371,69 +1373,60 @@ impl Launcher {
             } else {
                 0.0
             };
-            // Performance mode, one of three, and the uncapped frame rate beside it.
-            let c = &self.catalog.config;
-            let chosen = if c.super_perf_mode {
-                0
-            } else if c.battery_perf_mode {
-                2
-            } else {
-                1
-            };
-            ui.rounded(10.0, 6.0, 186.0, 36.0, 18.0, color::hex(0x08111F, 200));
-            for (i, name) in ["Perf", "Medium", "Saver"].into_iter().enumerate() {
-                button_rounded(
-                    &mut ui,
-                    &mut self.targets,
-                    [13.0 + i as f32 * 60.0, 9.0, 60.0, 30.0],
-                    name,
-                    Action::PerfMode(i as u8),
-                    chosen == i,
-                    15.0,
-                );
+            // Logo in the corner, then the performance mode (one of three) and the uncapped frame
+            // rate, on light glass.
+            let glass = color::hex(0xFFFFFF, 46);
+            if !ui.orityrust_logo(31.0, 25.0, 48.0) {
+                ui.icon(Icon::HorizonLogo, 7.0, 1.0, 48.0, my3_text());
             }
-            ui.rounded(202.0, 6.0, 84.0, 36.0, 18.0, color::hex(0x08111F, 200));
-            button_rounded(
-                &mut ui,
-                &mut self.targets,
-                [205.0, 9.0, 78.0, 30.0],
-                "FPS Max",
-                Action::ToggleMaxFpsMode,
-                c.max_fps_mode,
-                15.0,
-            );
             let right = if cards > 0.0 {
                 ui.w - cards - 22.0
             } else {
                 ui.w - 10.0
             };
-            let x = right - 204.0;
-            let mark = 32.0_f32;
-            // A light plate: the dark cube was lost on the dark backdrop.
-            ui.rounded(x, 4.0, 40.0, 40.0, 12.0, color::hex(0xF4F7FF, 235));
-            if !ui.orityrust_logo(x + 20.0, 24.0, mark) {
-                ui.icon(Icon::HorizonLogo, x + 4.0, 8.0, mark, color::hex(0x08111F, 255));
+            let log_w = if ui.w >= 960.0 { 108.0 } else { 56.0 };
+            let log_x = right - log_w - 42.0;
+            let seg = ((log_x - 62.0 - 8.0 - 98.0) / 3.0).clamp(56.0, 80.0);
+            let c = &self.catalog.config;
+            let chosen = if c.battery_perf_mode {
+                0
+            } else if c.super_perf_mode {
+                2
+            } else {
+                1
+            };
+            let fps_x = 62.0 + 3.0 * seg + 12.0;
+            let mut chips = vec![
+                ("Saver", [65.0, 9.0, seg, 30.0], Action::PerfMode(2), chosen == 0),
+                ("Medium", [65.0 + seg, 9.0, seg, 30.0], Action::PerfMode(1), chosen == 1),
+                ("Perf", [65.0 + 2.0 * seg, 9.0, seg, 30.0], Action::PerfMode(0), chosen == 2),
+                ("FPS Max", [fps_x + 3.0, 9.0, 80.0, 30.0], Action::ToggleMaxFpsMode, c.max_fps_mode),
+            ];
+            ui.rounded(62.0, 6.0, 3.0 * seg + 6.0, 36.0, 18.0, glass);
+            ui.rounded(fps_x, 6.0, 86.0, 36.0, 18.0, glass);
+            let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
+            chips.push((log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false));
+            ui.rounded(log_x, 6.0, log_w, 36.0, 18.0, glass);
+            for (name, rect, action, on) in chips {
+                let [x, y, width, height] = rect;
+                if on {
+                    let (from, to) = accent_gradient();
+                    gradient_rounded(&mut ui, x, y, width, height, height * 0.5, from, to);
+                }
+                let label = ui.fit_text(Face::Medium, 14.0, name, width - 4.0);
+                let text_w = ui.measure(Face::Medium, 14.0, &label);
+                ui.text(
+                    Face::Medium,
+                    14.0,
+                    x + (width - text_w) * 0.5,
+                    y + (height - 14.0) * 0.5,
+                    if on { my3_on_accent() } else { my3_text() },
+                    &label,
+                );
+                self.targets.push((rect, action));
             }
-            let log = [x + 46.0, 6.0, 116.0, 36.0];
-            ui.rounded(log[0], log[1], 116.0, 36.0, 12.0, color::hex(0x08111F, 200));
-            button(
-                &mut ui,
-                &mut self.targets,
-                log,
-                "Latest log",
-                Action::OpenSettings(SettingsCategory::Diagnostics),
-                false,
-            );
-            let info = [x + 168.0, 6.0, 36.0, 36.0];
-            ui.rounded(
-                info[0],
-                info[1],
-                36.0,
-                36.0,
-                12.0,
-                color::hex(0x08111F, 200),
-            );
-            ui.rounded(info[0], info[1], 36.0, 36.0, 12.0, my3_surface());
+            let info = [right - 36.0, 6.0, 36.0, 36.0];
+            ui.rounded(info[0], info[1], 36.0, 36.0, 18.0, glass);
             ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
             self.targets
                 .push((info, Action::OpenSettings(SettingsCategory::About)));
@@ -1467,61 +1460,7 @@ impl Launcher {
         let page = self.catalog.page;
         let slide_y = self.anim.page_slide;
 
-        // When any catalog item (Mod, Pack, Shader) is downloading/installing, take the entire
-        // middle screen to show the MY3 downloading view with Speed, ETA, and Steps.
-        if let Some((source_id, _)) = self
-            .catalog
-            .downloading
-            .as_ref()
-            .filter(|_| self.catalog.busy())
-        {
-            let frac = self.catalog.progress_fraction().clamp(0.0, 1.0);
-            self.anim.progress_smooth += (frac - self.anim.progress_smooth) * 0.25;
-            let smooth_frac = self.anim.progress_smooth.clamp(0.04, 1.0);
-            let total_mib = f64::from(self.catalog.downloading_size_mib.max(1.0));
-            let done_mib = (total_mib * f64::from(frac)).clamp(0.0, total_mib);
-            let title = if self.catalog.downloading_title.is_empty() {
-                "Downloading add-on...".to_owned()
-            } else {
-                format!("Installing {}", self.catalog.downloading_title)
-            };
-            let sub_left = format!(
-                "Minecraft 26.3 • {} • Profile {}",
-                source_id.label(),
-                self.catalog.config.profile + 1
-            );
-            let sub_right = format!("{done_mib:.1} / {total_mib:.1} MiB ({:.0}%)", frac * 100.0);
-            let stage = self.catalog.progress_stage();
-            let step_idx = if frac < 0.15 {
-                0
-            } else if frac < 0.72 {
-                1
-            } else if frac < 0.92 {
-                2
-            } else {
-                3
-            };
-            draw_my3_progress_view(
-                &mut ui,
-                &mut self.targets,
-                content_x,
-                content_w,
-                h,
-                &title,
-                &sub_left,
-                &sub_right,
-                &self.catalog.transfer.speed_label(),
-                &self.catalog.transfer.eta_label(done_mib, total_mib),
-                step_idx,
-                &["Resolve", "Download", "Verify", "Install"],
-                smooth_frac,
-                self.anim.shimmer_phase,
-                &stage,
-                self.catalog.is_paused(),
-                Action::PauseCatalogDownload,
-                Action::CancelCatalogDownload,
-            );
-        } else if page == Page::Play {
+        if page == Page::Play {
             use crate::ha_launcher::client::official_install::InstallStage;
             let installed = crate::ha_launcher::client::official_install::ready(&self.home);
             let installing = self.worker.is_some();
@@ -2297,7 +2236,7 @@ impl Launcher {
 
         // Bottom status strip when not in a full-screen progress dialog.
         let in_progress_dialog = (page == Page::Play && self.worker.is_some())
-            || (self.catalog.downloading.is_some() && self.catalog.busy());
+            ;
         if !in_progress_dialog {
             let status = self.error.as_deref().unwrap_or(&self.catalog.status);
             // Catalog search messages must not follow the user to other pages.
@@ -2467,7 +2406,7 @@ impl Launcher {
         {
             let view = self.installer.view();
             if self.installer.hidden {
-                let rect = [(w - 188.0) * 0.5, 4.0, 188.0, 32.0];
+                let rect = [(w - 188.0) * 0.5, 48.0, 188.0, 32.0];
                 let percent = view
                     .fraction
                     .map(|f| format!(" {}%", (f.clamp(0.0, 1.0) * 100.0) as u32))
@@ -2555,6 +2494,78 @@ impl Launcher {
                         label,
                         action,
                         true,
+                    );
+                }
+            }
+        }
+        if !self.catalog.busy() {
+            self.download_hidden = false;
+        } else if self.catalog.downloading.is_some()
+            && !self.exit_confirmation
+            && self.chooser.is_none()
+            && self.catalog.project_modal.is_none()
+        {
+            let frac = self.catalog.progress_fraction().clamp(0.0, 1.0);
+            if self.download_hidden {
+                let rect = [(w - 188.0) * 0.5, 48.0, 188.0, 32.0];
+                let label = format!(
+                    "{} {}%",
+                    crate::android_control_theme::i18n::tr("Downloading…"),
+                    (frac * 100.0) as u32
+                );
+                button(&mut ui, &mut self.targets, rect, &label, Action::DownloadShow, true);
+            } else {
+                let width = (w - 32.0).min(460.0);
+                let x = (w - width) * 0.5;
+                let y = (h - 180.0) * 0.5;
+                ui.rounded(x, y, width, 180.0, 16.0, my3_modal());
+                ui.border(x, y, width, 180.0, 16.0, my3_accent());
+                self.targets.push(([x, y, width, 180.0], Action::InstallerCard));
+                ui.icon(Icon::Download, x + 20.0, y + 20.0, 24.0, my3_accent());
+                let title = ui.fit_text(
+                    Face::SemiBold,
+                    18.0,
+                    &self.catalog.downloading_title,
+                    width - 74.0,
+                );
+                ui.text(Face::SemiBold, 18.0, x + 54.0, y + 20.0, my3_text(), &title);
+                let stage = self.catalog.progress_stage();
+                let detail = format!("{} • {:.0}%", stage, frac * 100.0);
+                let detail = ui.fit_text(Face::Regular, 12.0, &detail, width - 40.0);
+                ui.text(Face::Regular, 12.0, x + 20.0, y + 58.0, my3_muted(), &detail);
+                let cells = 24;
+                let cell = (width - 40.0) / cells as f32;
+                for i in 0..cells {
+                    ui.rounded(
+                        x + 20.0 + i as f32 * cell,
+                        y + 84.0,
+                        cell - 3.0,
+                        16.0,
+                        2.0,
+                        if (i as f32) < frac * cells as f32 {
+                            my3_accent()
+                        } else {
+                            my3_track()
+                        },
+                    );
+                }
+                let third = (width - 64.0) / 3.0;
+                let pause = if self.catalog.is_paused() { "Resume" } else { "Pause" };
+                for (i, (label, action)) in [
+                    ("Hide", Action::DownloadHide),
+                    (pause, Action::PauseCatalogDownload),
+                    ("Cancel", Action::CancelCatalogDownload),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    button(
+                        &mut ui,
+                        &mut self.targets,
+                        [x + 20.0 + i as f32 * (third + 12.0), y + 122.0, third, 42.0],
+                        label,
+                        action,
+                        i == 0,
                     );
                 }
             }
@@ -6298,6 +6309,8 @@ impl Launcher {
                 self.wardrobe.import();
             }
             Some(Action::InstallerHide) => self.installer.hidden = true,
+            Some(Action::DownloadHide) => self.download_hidden = true,
+            Some(Action::DownloadShow) => self.download_hidden = false,
             Some(Action::InstallerShow) => self.installer.hidden = false,
             Some(Action::InstallerRetry) => self.installer.start(),
             Some(Action::InstallerCancel) => self.installer.cancel(),
