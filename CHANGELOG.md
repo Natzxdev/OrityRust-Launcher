@@ -19,7 +19,8 @@ OrityRust Launcher is the Rust edition of Ority Launcher: Minecraft: Java Editio
 - Indonesian chosen automatically.
 - About page with overview, what's new, libraries and licences, donation and WhatsApp channel.
 - Option to open directly in the game.
-- Performance, Medium and Saver modes and a Max FPS switch on Home.
+- Performance, Medium and Saver modes and a Max FPS switch on Home, in one pill.
+- The menu and "..." buttons in game share one pill.
 
 ### Game
 - Singleplayer with world generation, mobs, villagers, raids, redstone, commands and the recipe book.

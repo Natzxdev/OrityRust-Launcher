@@ -325,6 +325,10 @@ impl Launcher {
     }
 
     fn poll_gui_assets(&mut self) {
+        // Uploading the atlas holds the frame: not while the intro is moving.
+        if !self.anim.intro_done {
+            return;
+        }
         let Some(renderer) = &mut self.renderer else {
             return;
         };

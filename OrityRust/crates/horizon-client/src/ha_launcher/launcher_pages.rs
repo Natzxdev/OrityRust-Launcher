@@ -1375,7 +1375,7 @@ impl Launcher {
             };
             // Logo in the corner, then the performance mode (one of three) and the uncapped frame
             // rate, on light glass.
-            let glass = color::hex(0xFFFFFF, 46);
+            let glass = color::hex(0x06122A, 175);
             if !ui.orityrust_logo(31.0, 25.0, 48.0) {
                 ui.icon(Icon::HorizonLogo, 7.0, 1.0, 48.0, my3_text());
             }
@@ -1402,8 +1402,11 @@ impl Launcher {
                 ("Perf", [65.0 + 2.0 * seg, 9.0, seg, 30.0], Action::PerfMode(0), chosen == 2),
                 ("FPS Max", [fps_x + 3.0, 9.0, 80.0, 30.0], Action::ToggleMaxFpsMode, c.max_fps_mode),
             ];
-            ui.rounded(62.0, 6.0, 3.0 * seg + 6.0, 36.0, 18.0, glass);
-            ui.rounded(fps_x, 6.0, 86.0, 36.0, 18.0, glass);
+            // One pill for all four, with a line between each.
+            ui.rounded(62.0, 6.0, fps_x + 86.0 - 62.0, 36.0, 18.0, glass);
+            for x in [65.0 + seg, 65.0 + 2.0 * seg, fps_x - 4.0] {
+                ui.fill(x, 13.0, 1.0, 22.0, color::hex(0xFFFFFF, 70));
+            }
             let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
             chips.push((log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false));
             ui.rounded(log_x, 6.0, log_w, 36.0, 18.0, glass);

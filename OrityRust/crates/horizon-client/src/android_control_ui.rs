@@ -992,14 +992,16 @@ impl TouchUi {
         }
         if !self.expanded {
             if !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
-                button(
-                    b,
-                    a,
-                    "...",
-                    if self.hub_visible { 39. } else { 3. },
-                    3.0 + self.utility_offset_y,
-                    33.0,
-                );
+                let y = 3.0 + self.utility_offset_y;
+                if self.hub_visible {
+                    // The right half of one pill with the menu's button.
+                    half_pill(b, a, PILL_JOIN, y, 72.0 - PILL_JOIN, false);
+                    b.fill(a, PILL_JOIN, y + 4.0, 1.0, 12.0, rgba(255, 255, 255, 90));
+                    let x = 39.0 + (33.0 - HudBatch::text_width(a, "...")) * 0.5;
+                    b.text(a, "...", x, y + 6.0, rgba(245, 245, 245, 255), true);
+                } else {
+                    button(b, a, "...", 3.0, y, 33.0);
+                }
             }
             return;
         }
@@ -1099,6 +1101,20 @@ const HUB_LINE_END: f32 = 292.0;
 fn hub_launcher_button(dx: f32, dy: f32, dw: f32) -> Option<[f32; 4]> {
     let r = [dx + dw - 272.0, dy + 10.0, 76.0, 28.0];
     (r[0] >= dx + HUB_TITLE_END).then_some(r)
+}
+
+/// Where the menu's button and "..." meet in their shared pill, in GUI pixels.
+const PILL_JOIN: f32 = 37.5;
+
+/// Half of a 20 GUI pixel high pill, round on its left or its right end.
+fn half_pill(b: &mut HudBatch, a: &HudAtlas, x: f32, y: f32, w: f32, left: bool) {
+    let radius = 10.0_f32;
+    for row in 0..20 {
+        let dy = row as f32 + 0.5 - radius;
+        let inset = radius - (radius * radius - dy * dy).max(0.0).sqrt();
+        let start = if left { x + inset } else { x };
+        b.fill(a, start, y + row as f32, w - inset, 1.0, rgba(16, 18, 24, 180));
+    }
 }
 
 fn button(b: &mut HudBatch, a: &HudAtlas, label: &str, x: f32, y: f32, w: f32) {
@@ -2867,12 +2883,14 @@ impl TouchUi {
                 )
             };
             if settings.control_style == ControlStyle::Mcpe {
-                ui.fill(
-                    bx,
-                    by,
-                    bw,
-                    bh,
-                    color::with_alpha(rgba(16, 18, 24, 180), bubble_alpha),
+                // The left half of one pill with the "..." button.
+                half_pill(
+                    ui.batch,
+                    a,
+                    3.0,
+                    3.0 + self.utility_offset_y,
+                    PILL_JOIN - 3.0,
+                    true,
                 );
                 ui.icon(
                     Icon::HorizonLogo,
