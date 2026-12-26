@@ -1366,73 +1366,7 @@ impl Launcher {
         );
         // Header: log and about on the left, account on the right; back and title elsewhere.
         if self.catalog.page == Page::Play {
-            let cards = if ui.w >= 800.0 {
-                270.0
-            } else if ui.w >= 700.0 {
-                230.0
-            } else {
-                0.0
-            };
-            // Logo in the corner, then the performance mode (one of three) and the uncapped frame
-            // rate, on light glass.
-            let glass = color::hex(0x06122A, 175);
-            if !ui.orityrust_logo(31.0, 25.0, 48.0) {
-                ui.icon(Icon::HorizonLogo, 7.0, 1.0, 48.0, my3_text());
-            }
-            let right = if cards > 0.0 {
-                ui.w - cards - 22.0
-            } else {
-                ui.w - 10.0
-            };
-            let log_w = if ui.w >= 960.0 { 108.0 } else { 56.0 };
-            let log_x = right - log_w - 42.0;
-            let seg = ((log_x - 62.0 - 8.0 - 98.0) / 3.0).clamp(56.0, 80.0);
-            let c = &self.catalog.config;
-            let chosen = if c.battery_perf_mode {
-                0
-            } else if c.super_perf_mode {
-                2
-            } else {
-                1
-            };
-            let fps_x = 62.0 + 3.0 * seg + 12.0;
-            let mut chips = vec![
-                ("Saver", [65.0, 9.0, seg, 30.0], Action::PerfMode(2), chosen == 0),
-                ("Medium", [65.0 + seg, 9.0, seg, 30.0], Action::PerfMode(1), chosen == 1),
-                ("Perf", [65.0 + 2.0 * seg, 9.0, seg, 30.0], Action::PerfMode(0), chosen == 2),
-                ("FPS Max", [fps_x + 3.0, 9.0, 80.0, 30.0], Action::ToggleMaxFpsMode, c.max_fps_mode),
-            ];
-            // One pill for all four, with a line between each.
-            ui.rounded(62.0, 6.0, fps_x + 86.0 - 62.0, 36.0, 18.0, glass);
-            for x in [65.0 + seg, 65.0 + 2.0 * seg, fps_x - 4.0] {
-                ui.fill(x, 13.0, 1.0, 22.0, color::hex(0xFFFFFF, 70));
-            }
-            let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
-            chips.push((log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false));
-            ui.rounded(log_x, 6.0, log_w, 36.0, 18.0, glass);
-            for (name, rect, action, on) in chips {
-                let [x, y, width, height] = rect;
-                if on {
-                    let (from, to) = accent_gradient();
-                    gradient_rounded(&mut ui, x, y, width, height, height * 0.5, from, to);
-                }
-                let label = ui.fit_text(Face::Medium, 14.0, name, width - 4.0);
-                let text_w = ui.measure(Face::Medium, 14.0, &label);
-                ui.text(
-                    Face::Medium,
-                    14.0,
-                    x + (width - text_w) * 0.5,
-                    y + (height - 14.0) * 0.5,
-                    if on { my3_on_accent() } else { my3_text() },
-                    &label,
-                );
-                self.targets.push((rect, action));
-            }
-            let info = [right - 36.0, 6.0, 36.0, 36.0];
-            ui.rounded(info[0], info[1], 36.0, 36.0, 18.0, glass);
-            ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
-            self.targets
-                .push((info, Action::OpenSettings(SettingsCategory::About)));
+            // Drawn after the home page's shade, which would otherwise dim it.
         } else {
             ui.icon(Icon::ArrowLeft, 18.0, 11.0, 20.0, my3_text());
             self.targets
@@ -1550,6 +1484,78 @@ impl Launcher {
                     None,
                     16,
                 );
+                {
+            let cards = if ui.w >= 800.0 {
+                270.0
+            } else if ui.w >= 700.0 {
+                230.0
+            } else {
+                0.0
+            };
+            // Logo in the corner, then the performance mode (one of three) and the uncapped frame
+            // rate.
+            let glass = my3_surface();
+            if !ui.orityrust_logo(31.0, 25.0, 48.0) {
+                ui.icon(Icon::HorizonLogo, 7.0, 1.0, 48.0, my3_text());
+            }
+            let right = if cards > 0.0 {
+                ui.w - cards - 22.0
+            } else {
+                ui.w - 10.0
+            };
+            let log_w = if ui.w >= 960.0 { 108.0 } else { 56.0 };
+            let log_x = right - log_w - 42.0;
+            let seg = ((log_x - 62.0 - 8.0 - 98.0) / 3.0).clamp(56.0, 80.0);
+            let c = &self.catalog.config;
+            let chosen = if c.battery_perf_mode {
+                0
+            } else if c.super_perf_mode {
+                2
+            } else {
+                1
+            };
+            let fps_x = 62.0 + 3.0 * seg + 12.0;
+            let mut chips = vec![
+                ("Saver", [65.0, 9.0, seg, 30.0], Action::PerfMode(2), chosen == 0),
+                ("Medium", [65.0 + seg, 9.0, seg, 30.0], Action::PerfMode(1), chosen == 1),
+                ("Perf", [65.0 + 2.0 * seg, 9.0, seg, 30.0], Action::PerfMode(0), chosen == 2),
+                ("FPS Max", [fps_x + 3.0, 9.0, 80.0, 30.0], Action::ToggleMaxFpsMode, c.max_fps_mode),
+            ];
+            // One pill for all four, with a line between each.
+            ui.rounded(62.0, 6.0, fps_x + 86.0 - 62.0, 36.0, 18.0, glass);
+            ui.border(62.0, 6.0, fps_x + 86.0 - 62.0, 36.0, 18.0, my3_border());
+            for x in [65.0 + seg, 65.0 + 2.0 * seg, fps_x - 4.0] {
+                ui.fill(x, 13.0, 1.0, 22.0, color::hex(0xFFFFFF, 70));
+            }
+            let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
+            chips.push((log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false));
+            ui.rounded(log_x, 6.0, log_w, 36.0, 18.0, glass);
+            ui.border(log_x, 6.0, log_w, 36.0, 18.0, my3_border());
+            for (name, rect, action, on) in chips {
+                let [x, y, width, height] = rect;
+                if on {
+                    let (from, to) = accent_gradient();
+                    gradient_rounded(&mut ui, x, y, width, height, height * 0.5, from, to);
+                }
+                let label = ui.fit_text(Face::Medium, 14.0, name, width - 4.0);
+                let text_w = ui.measure(Face::Medium, 14.0, &label);
+                ui.text(
+                    Face::Medium,
+                    14.0,
+                    x + (width - text_w) * 0.5,
+                    y + (height - 14.0) * 0.5,
+                    if on { my3_on_accent() } else { my3_text() },
+                    &label,
+                );
+                self.targets.push((rect, action));
+            }
+            let info = [right - 36.0, 6.0, 36.0, 36.0];
+            ui.rounded(info[0], info[1], 36.0, 36.0, 18.0, glass);
+            ui.border(info[0], info[1], 36.0, 36.0, 18.0, my3_border());
+            ui.icon(Icon::Info, info[0] + 9.0, info[1] + 9.0, 18.0, my3_text());
+            self.targets
+                .push((info, Action::OpenSettings(SettingsCategory::About)));
+                }
                 // Top three of each catalog, down the right edge.
                 let card_w = if w >= 800.0 {
                     270.0
