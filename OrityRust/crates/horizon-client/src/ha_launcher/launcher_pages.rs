@@ -1515,11 +1515,13 @@ impl Launcher {
                 1
             };
             let fps_x = 62.0 + 3.0 * seg + 12.0;
-            let mut chips = vec![
+            let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
+            let chips = [
                 ("Saver", [65.0, 9.0, seg, 30.0], Action::PerfMode(2), chosen == 0),
                 ("Medium", [65.0 + seg, 9.0, seg, 30.0], Action::PerfMode(1), chosen == 1),
                 ("Perf", [65.0 + 2.0 * seg, 9.0, seg, 30.0], Action::PerfMode(0), chosen == 2),
                 ("FPS Max", [fps_x + 3.0, 9.0, 80.0, 30.0], Action::ToggleMaxFpsMode, c.max_fps_mode),
+                (log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false),
             ];
             // One pill for all four, with a line between each.
             ui.rounded(62.0, 6.0, fps_x + 86.0 - 62.0, 36.0, 18.0, glass);
@@ -1527,8 +1529,6 @@ impl Launcher {
             for x in [65.0 + seg, 65.0 + 2.0 * seg, fps_x - 4.0] {
                 ui.fill(x, 13.0, 1.0, 22.0, color::hex(0xFFFFFF, 70));
             }
-            let log_label = if log_w > 60.0 { "Latest log" } else { "Log" };
-            chips.push((log_label, [log_x, 6.0, log_w, 36.0], Action::Logs, false));
             ui.rounded(log_x, 6.0, log_w, 36.0, 18.0, glass);
             ui.border(log_x, 6.0, log_w, 36.0, 18.0, my3_border());
             for (name, rect, action, on) in chips {

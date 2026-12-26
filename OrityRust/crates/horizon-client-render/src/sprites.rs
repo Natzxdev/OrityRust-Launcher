@@ -337,6 +337,8 @@ impl Sprites {
         }
         let mut resized = Vec::with_capacity(self.native.len());
         self.pixels.clear();
+        self.pixels
+            .reserve_exact(self.native.len() * (size * size * 4) as usize);
         for (from, frames, initial) in &self.native {
             // Native frames already match the atlas size: share the immutable
             // buffers with animations rather than copying every frame again.
