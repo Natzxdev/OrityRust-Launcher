@@ -776,6 +776,11 @@ fn source(depth_test: DepthTest) -> String {
 /// the sections it removes. Keep the pass available for explicit A/B checks,
 /// while leaving hardware adapters on the existing default.
 pub(super) fn occlusion_culling_requested(info: &wgpu::AdapterInfo, env: Option<&str>) -> bool {
+    // Phones without a usable Vulkan driver draw through OpenGL ES, where a PowerVR GE8320 showed the
+    // world for a second and then lost its blocks once the culling results arrived.
+    if cfg!(target_os = "android") && info.backend == wgpu::Backend::Gl && env.is_none() {
+        return false;
+    }
     env != Some("0") && (env.is_some() || info.device_type != wgpu::DeviceType::Cpu)
 }
 

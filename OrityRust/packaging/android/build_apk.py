@@ -45,8 +45,8 @@ LABEL = "OrityRust Launcher"
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
 VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": ("", "")}
-VERSION_NAME = "0.0.1-beta"
-VERSION_CODE = 1
+VERSION_NAME = "0.0.2-beta"
+VERSION_CODE = 2
 MIN_SDK = 26  # AAudio (cpal)
 TARGET_SDK = 35
 PLATFORM = 36

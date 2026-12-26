@@ -5961,29 +5961,19 @@ impl Launcher {
                 let rows: Vec<(&str, &str, SettingControl<'_>)> = match self.catalog.about_tab {
                     1 => vec![
                         (
-                            "Home",
-                            "Short dock, skin popup, account below the doll, top 3 cards",
-                            SettingControl::SectionHeader("Info", Icon::Info),
+                            "OpenGL phones",
+                            "Fix for blocks turning black after a second",
+                            SettingControl::SectionHeader("0.0.2", Icon::Info),
                         ),
                         (
-                            "Downloads",
-                            "Game setup runs in a popup you can hide; sort and 26.3 filter",
-                            SettingControl::SectionHeader("Info", Icon::Info),
+                            "Performance",
+                            "Performance mode and FPS Max work together",
+                            SettingControl::SectionHeader("0.0.2", Icon::Info),
                         ),
                         (
-                            "Appearance",
-                            "Liquid glass, new splash, tap and page animations",
-                            SettingControl::SectionHeader("Info", Icon::Info),
-                        ),
-                        (
-                            "Video",
-                            "Advanced Ority Settings tab with per-animation switches",
-                            SettingControl::SectionHeader("Info", Icon::Info),
-                        ),
-                        (
-                            "Mods",
-                            "WebAssembly mods can be installed again",
-                            SettingControl::SectionHeader("Info", Icon::Info),
+                            "Names",
+                            "Diagnostic ZIPs and credits use the OrityRust name",
+                            SettingControl::SectionHeader("0.0.2", Icon::Info),
                         ),
                     ],
                     2 => vec![

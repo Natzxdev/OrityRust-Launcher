@@ -381,9 +381,14 @@ impl Config {
             settings.max_fps = 60;
             settings.vsync = true;
             settings.menu_blur = 0;
-        } else if self.max_fps_mode {
+        }
+        // Apart from the modes above: Performance and FPS Max can both be on.
+        if self.max_fps_mode && !self.battery_perf_mode {
             settings.max_fps = 260;
             settings.vsync = false;
+        }
+        if self.super_perf_mode {
+            settings.horizon.rain_splashes = false;
         }
         if self.fast_chunk_upload {
             settings.horizon.upload_budget_kib = settings.horizon.upload_budget_kib.max(4096);
