@@ -664,6 +664,7 @@ impl Game<'_> {
         self.particles.particle_level = self.settings.particles;
         if let Some(e) = eye {
             self.particles.camera = e;
+            self.particles.hidden = self.settings.horizon.hidden_effects();
         }
         let (rain, _) = self.weather_levels(1.0);
         let marker = marker_particle_target(self.mode, self.stack_in(self.selected));

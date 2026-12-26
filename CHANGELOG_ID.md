@@ -4,6 +4,8 @@
 
 ## 0.0.2-beta
 
+- Advanced Ority Settings dipisah menjadi halaman Animations, Effects, Details, Rendering, dan Extras, di bawah judul sendiri dengan ring Ority.
+- Tiap efek partikel dan animasi punya sakelar sendiri, ada sakelar All; warna biome bisa dimatikan.
 - HP yang menggambar lewat OpenGL ES: occlusion culling dimatikan, untuk dunia yang bloknya jadi hitam setelah sedetik.
 - Mode Performa tidak lagi membatalkan FPS Maks, dan mematikan percikan hujan.
 - ZIP diagnostik bernama orityrust-diagnostics.

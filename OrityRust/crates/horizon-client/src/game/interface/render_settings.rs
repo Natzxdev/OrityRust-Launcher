@@ -149,7 +149,12 @@ impl Game<'_> {
         // LevelExtractor.allChanged when they change.
         let leaf_culling = self.effective_leaf_culling();
         let (s, st) = (&self.settings, &self.streaming);
+        let colors = self.settings.horizon.biome_colors;
+        let recolored = horizon_client_render::mesher::BIOME_COLORS
+            .swap(colors, std::sync::atomic::Ordering::Relaxed)
+            != colors;
         let reload = render_distance_changed
+            || recolored
             || (
                 s.biome_blend,
                 s.smooth_lighting,

@@ -37,10 +37,14 @@ pub enum Page {
     Advanced,
     /// HDR output's own settings.
     Hdr,
-    Ority,
+    OrityAnimations,
+    OrityEffects,
+    OrityDetails,
+    OrityRender,
+    OrityExtras,
 }
 impl Page {
-    pub const ALL: [Page; 7 + cfg!(target_os = "android") as usize] = [
+    pub const ALL: [Page; 11 + cfg!(target_os = "android") as usize] = [
         Page::General,
         #[cfg(target_os = "android")]
         Page::Display,
@@ -49,7 +53,11 @@ impl Page {
         Page::Shaders,
         Page::Advanced,
         Page::Hdr,
-        Page::Ority,
+        Page::OrityAnimations,
+        Page::OrityEffects,
+        Page::OrityDetails,
+        Page::OrityRender,
+        Page::OrityExtras,
     ];
     pub fn name(self) -> &'static str {
         match self {
@@ -60,7 +68,11 @@ impl Page {
             Page::Shaders => "Shaders",
             Page::Advanced => "Advanced",
             Page::Hdr => "HDR",
-            Page::Ority => "Advanced Ority Settings",
+            Page::OrityAnimations => "Animations",
+            Page::OrityEffects => "Effects",
+            Page::OrityDetails => "Details",
+            Page::OrityRender => "Rendering",
+            Page::OrityExtras => "Extras",
         }
     }
     /// What the page holds, in the strip while no setting is pointed at.
@@ -73,7 +85,11 @@ impl Page {
             Page::Shaders => "Shader packs, Horizon's and shaders/ folder ones, and their options.",
             Page::Advanced => "How frames reach the screen, and the performance overlay.",
             Page::Hdr => "Brighter-than-white output on an HDR display.",
-            Page::Ority => "Animations, particles, details and culling in one place.",
+            Page::OrityAnimations => "Moving textures, one by one or all at once.",
+            Page::OrityEffects => "Particle effects, one by one or all at once.",
+            Page::OrityDetails => "Sky, weather, biome colours and what is drawn in the world.",
+            Page::OrityRender => "Culling and chunk building.",
+            Page::OrityExtras => "The overlay, fullbright and dynamic lights.",
         }
     }
 }
@@ -118,6 +134,19 @@ pub enum H {
     ItemFrames,
     ArmorStands,
     RainSplashes,
+    FxExplosion,
+    FxSmoke,
+    FxFlame,
+    FxWater,
+    FxDrips,
+    FxPortal,
+    FxPotion,
+    FxHits,
+    FxCelebration,
+    FxAmbient,
+    BiomeColors,
+    AllParticles,
+    AllAnimations,
     DitherCutoutMips,
     PresentMode,
     Pacing,
@@ -735,7 +764,8 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
     let anim_lava = h(H::AnimLava, None, "Moves the lava textures. Off needs a game restart to show.");
     let anim_fire = h(H::AnimFire, None, "Moves the fire textures. Off needs a game restart to show.");
     let anim_portal = h(H::AnimPortal, None, "Moves the portal textures. Off needs a game restart to show.");
-    animations.extend([anim_water, anim_lava, anim_fire, anim_portal]);
+    let all = h(H::AllAnimations, None, "Turns the four animations below on or off together.");
+    animations.extend([all, anim_water, anim_lava, anim_fire, anim_portal]);
     let sun_moon = h(H::SunMoon, None, "Draws the sun and the moon.");
     let stars = h(H::Stars, None, "Draws the stars at night.");
     let beacon_beams = h(H::BeaconBeams, None, "Draws the beams of beacons.");
@@ -774,22 +804,41 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
     let item_frames = h(H::ItemFrames, None, "Draws item frames and what they hold.");
     let armor_stands = h(H::ArmorStands, None, "Draws armor stands.");
     let rain_splashes = h(H::RainSplashes, None, "Particles where rain lands.");
-    extras.push(rain_splashes);
     for (_, groups) in &mut pages {
         groups.retain(|(_, rows)| !rows.is_empty());
     }
+    let fx_explosion = h(H::FxExplosion, None, "Explosion, poof and gust particles.");
+    let fx_smoke = h(H::FxSmoke, None, "Smoke particles of fires, furnaces and campfires.");
+    let fx_flame = h(H::FxFlame, None, "Flame and lava spark particles.");
+    let fx_water = h(H::FxWater, None, "Bubbles, splashes and fishing wakes.");
+    let fx_drips = h(H::FxDrips, None, "Water, lava and honey drips.");
+    let fx_portal = h(H::FxPortal, None, "Portal, end rod and enchanting table particles.");
+    let fx_potion = h(H::FxPotion, None, "Potion, spell and witch particles.");
+    let fx_hits = h(H::FxHits, None, "Critical hit, damage and sweep particles.");
+    let fx_celebration = h(H::FxCelebration, None, "Fireworks, totem, hearts and villager particles.");
+    let fx_ambient = h(H::FxAmbient, None, "Spores, ash, falling leaves, fireflies and snow.");
+    let biome_colors = h(H::BiomeColors, None, "Grass, leaves and water take the colour of their biome. Off: plains colours.");
+    let all_particles = h(H::AllParticles, None, "Turns every effect below on or off together.");
     pages.push((
-        Page::Ority,
+        Page::OrityAnimations,
+        vec![("Animations", animations)],
+    ));
+    let mut effects = vec![all_particles, rain_splashes];
+    effects.extend([fx_explosion, fx_smoke, fx_flame, fx_water, fx_drips, fx_portal, fx_potion, fx_hits, fx_celebration, fx_ambient]);
+    pages.push((
+        Page::OrityEffects,
+        vec![("Effects", effects), ("Particles", particles)],
+    ));
+    pages.push((
+        Page::OrityDetails,
         vec![
-            ("Animations", animations),
-            ("Sky", vec![sun_moon, stars]),
-            ("Entities", vec![name_tags, paintings, item_frames, armor_stands]),
-            ("Particles", particles),
+            ("Sky", vec![sun_moon, stars, biome_colors]),
             ("Details", details),
-            ("Rendering", rendering),
-            ("Extras", extras),
+            ("Entities", vec![name_tags, paintings, item_frames, armor_stands]),
         ],
     ));
+    pages.push((Page::OrityRender, vec![("Rendering", rendering)]));
+    pages.push((Page::OrityExtras, vec![("Extras", extras)]));
     // OrityRust finds the fastest way of drawing on the phone it runs on (game/starling/perf_lab.rs).
     if cfg!(target_os = "android")
         && let Some((_, groups)) = pages.iter_mut().find(|(p, _)| *p == Page::Performance)
@@ -955,6 +1004,24 @@ fn on_off(on: bool) -> String {
 /// A control's caption and its value, both through the language table: Horizon's captions are
 /// English sentences, and some of the values ("Off", "12 chunks") are words too.
 /// "Caption: value" (`options.generic_value`), both looked up in the language table.
+fn all_effects(g: &crate::graphics::Graphics) -> bool {
+    g.rain_splashes
+        && g.fx_explosion
+        && g.fx_smoke
+        && g.fx_flame
+        && g.fx_water
+        && g.fx_drips
+        && g.fx_portal
+        && g.fx_potion
+        && g.fx_hits
+        && g.fx_celebration
+        && g.fx_ambient
+}
+
+fn all_animations(g: &crate::graphics::Graphics) -> bool {
+    g.anim_water && g.anim_lava && g.anim_fire && g.anim_portal
+}
+
 fn labelled(caption: &str, value: impl std::fmt::Display) -> Text {
     let value = value.to_string();
     Text::option_name_value(
@@ -1117,6 +1184,19 @@ impl H {
             H::ItemFrames => labelled("Item Frames", on_off(g.item_frames)),
             H::ArmorStands => labelled("Armor Stands", on_off(g.armor_stands)),
             H::RainSplashes => labelled("Rain Splashes", on_off(g.rain_splashes)),
+            H::FxExplosion => labelled("Explosions", on_off(g.fx_explosion)),
+            H::FxSmoke => labelled("Smoke", on_off(g.fx_smoke)),
+            H::FxFlame => labelled("Flames", on_off(g.fx_flame)),
+            H::FxWater => labelled("Bubbles and Splashes", on_off(g.fx_water)),
+            H::FxDrips => labelled("Drips", on_off(g.fx_drips)),
+            H::FxPortal => labelled("Portal and Enchant", on_off(g.fx_portal)),
+            H::FxPotion => labelled("Potion Effects", on_off(g.fx_potion)),
+            H::FxHits => labelled("Hits", on_off(g.fx_hits)),
+            H::FxCelebration => labelled("Fireworks and Hearts", on_off(g.fx_celebration)),
+            H::FxAmbient => labelled("Ambient", on_off(g.fx_ambient)),
+            H::BiomeColors => labelled("Biome Colors", on_off(g.biome_colors)),
+            H::AllParticles => labelled("All Effects", on_off(all_effects(g))),
+            H::AllAnimations => labelled("All Animations", on_off(all_animations(g))),
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
             H::PresentMode => labelled("Present Mode", g.present_mode.label()),
             H::Pacing => labelled(
@@ -1287,6 +1367,38 @@ impl H {
             H::ItemFrames => g.item_frames = !g.item_frames,
             H::ArmorStands => g.armor_stands = !g.armor_stands,
             H::RainSplashes => g.rain_splashes = !g.rain_splashes,
+            H::FxExplosion => g.fx_explosion = !g.fx_explosion,
+            H::FxSmoke => g.fx_smoke = !g.fx_smoke,
+            H::FxFlame => g.fx_flame = !g.fx_flame,
+            H::FxWater => g.fx_water = !g.fx_water,
+            H::FxDrips => g.fx_drips = !g.fx_drips,
+            H::FxPortal => g.fx_portal = !g.fx_portal,
+            H::FxPotion => g.fx_potion = !g.fx_potion,
+            H::FxHits => g.fx_hits = !g.fx_hits,
+            H::FxCelebration => g.fx_celebration = !g.fx_celebration,
+            H::FxAmbient => g.fx_ambient = !g.fx_ambient,
+            H::BiomeColors => g.biome_colors = !g.biome_colors,
+            H::AllParticles => {
+                let on = !all_effects(g);
+                g.rain_splashes = on;
+                g.fx_explosion = on;
+                g.fx_smoke = on;
+                g.fx_flame = on;
+                g.fx_water = on;
+                g.fx_drips = on;
+                g.fx_portal = on;
+                g.fx_potion = on;
+                g.fx_hits = on;
+                g.fx_celebration = on;
+                g.fx_ambient = on;
+            }
+            H::AllAnimations => {
+                let on = !all_animations(g);
+                g.anim_water = on;
+                g.anim_lava = on;
+                g.anim_fire = on;
+                g.anim_portal = on;
+            }
             H::DynamicResolution => g.dynamic_resolution = !g.dynamic_resolution,
             H::DitherCutoutMips => g.dither_cutout_mips = !g.dither_cutout_mips,
             H::PresentMode => g.present_mode = step(&PresentMode::ALL, g.present_mode, back),
@@ -1463,6 +1575,19 @@ impl Item {
             Item::Horizon(H::ItemFrames) => g.item_frames,
             Item::Horizon(H::ArmorStands) => g.armor_stands,
             Item::Horizon(H::RainSplashes) => g.rain_splashes,
+            Item::Horizon(H::FxExplosion) => g.fx_explosion,
+            Item::Horizon(H::FxSmoke) => g.fx_smoke,
+            Item::Horizon(H::FxFlame) => g.fx_flame,
+            Item::Horizon(H::FxWater) => g.fx_water,
+            Item::Horizon(H::FxDrips) => g.fx_drips,
+            Item::Horizon(H::FxPortal) => g.fx_portal,
+            Item::Horizon(H::FxPotion) => g.fx_potion,
+            Item::Horizon(H::FxHits) => g.fx_hits,
+            Item::Horizon(H::FxCelebration) => g.fx_celebration,
+            Item::Horizon(H::FxAmbient) => g.fx_ambient,
+            Item::Horizon(H::BiomeColors) => g.biome_colors,
+            Item::Horizon(H::AllParticles) => all_effects(g),
+            Item::Horizon(H::AllAnimations) => all_animations(g),
             Item::Horizon(H::DynamicResolution) => g.dynamic_resolution,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::HdrLighting) => g.hdr_lighting,
@@ -1773,7 +1898,7 @@ impl Screen for GraphicsScreen {
                 })
                 .collect(),
             listed: true,
-            heading: None,
+            heading: (page == Page::OrityAnimations).then(|| shell::ORITY_HEADING.to_owned()),
         };
         rows().into_iter().map(sheet).collect()
     }

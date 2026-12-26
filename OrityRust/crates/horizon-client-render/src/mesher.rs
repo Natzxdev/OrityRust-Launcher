@@ -885,7 +885,21 @@ fn source_of(tint: Tint) -> Option<TintSource> {
 }
 /// `BlockTintSource.colorInWorld` of a vanilla tint at section-local `[x, y, z]`, or `None`
 /// for an untinted (-1) layer.
+/// Advanced Ority Settings' Biome Colors, read by every mesher thread.
+pub static BIOME_COLORS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
 fn world_tint(tint: Tint, tints: &mut Tints, [x, y, z]: [i32; 3]) -> Option<u32> {
+    if !BIOME_COLORS.load(std::sync::atomic::Ordering::Relaxed) {
+        // The plains biome's colours everywhere.
+        match tint {
+            Tint::Grass | Tint::GrassBlock | Tint::SugarCane | Tint::TallGrassUpper => {
+                return Some(0x91_BD59);
+            }
+            Tint::Foliage => return Some(0x77_AB2F),
+            Tint::Water => return Some(0x3F_76E4),
+            _ => {}
+        }
+    }
     Some(match tint {
         Tint::None | Tint::Mod(_) => return None,
         Tint::Grass | Tint::GrassBlock | Tint::SugarCane => tints.get(Resolver::Grass, x, y, z),

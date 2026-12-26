@@ -974,6 +974,28 @@ pub struct Graphics {
     pub armor_stands: bool,
     /// Particles where rain lands.
     pub rain_splashes: bool,
+    /// Explosion, poof and gust particles.
+    pub fx_explosion: bool,
+    /// Smoke particles of fires, furnaces and campfires.
+    pub fx_smoke: bool,
+    /// Flame and lava spark particles.
+    pub fx_flame: bool,
+    /// Bubbles, splashes and fishing wakes.
+    pub fx_water: bool,
+    /// Water, lava and honey drips.
+    pub fx_drips: bool,
+    /// Portal, end rod and enchanting table particles.
+    pub fx_portal: bool,
+    /// Potion, spell and witch particles.
+    pub fx_potion: bool,
+    /// Critical hit, damage and sweep particles.
+    pub fx_hits: bool,
+    /// Fireworks, totem, hearts and villager particles.
+    pub fx_celebration: bool,
+    /// Spores, ash, falling leaves, fireflies and snow.
+    pub fx_ambient: bool,
+    /// Grass, leaves and water take the colour of their biome. Off: plains colours.
+    pub biome_colors: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1144,6 +1166,17 @@ impl Default for Graphics {
             item_frames: true,
             armor_stands: true,
             rain_splashes: true,
+            fx_explosion: true,
+            fx_smoke: true,
+            fx_flame: true,
+            fx_water: true,
+            fx_drips: true,
+            fx_portal: true,
+            fx_potion: true,
+            fx_hits: true,
+            fx_celebration: true,
+            fx_ambient: true,
+            biome_colors: true,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1352,6 +1385,17 @@ impl Graphics {
                 "itemFrames" => g.item_frames = flag(g.item_frames),
                 "armorStands" => g.armor_stands = flag(g.armor_stands),
                 "rainSplashes" => g.rain_splashes = flag(g.rain_splashes),
+                "fxExplosion" => g.fx_explosion = flag(g.fx_explosion),
+                "fxSmoke" => g.fx_smoke = flag(g.fx_smoke),
+                "fxFlame" => g.fx_flame = flag(g.fx_flame),
+                "fxWater" => g.fx_water = flag(g.fx_water),
+                "fxDrips" => g.fx_drips = flag(g.fx_drips),
+                "fxPortal" => g.fx_portal = flag(g.fx_portal),
+                "fxPotion" => g.fx_potion = flag(g.fx_potion),
+                "fxHits" => g.fx_hits = flag(g.fx_hits),
+                "fxCelebration" => g.fx_celebration = flag(g.fx_celebration),
+                "fxAmbient" => g.fx_ambient = flag(g.fx_ambient),
+                "biomeColors" => g.biome_colors = flag(g.biome_colors),
                 "ditherCutoutMips" => g.dither_cutout_mips = flag(g.dither_cutout_mips),
                 "presentMode" => g.present_mode = PresentMode::parse(value),
                 "framePacing" => {
@@ -1502,6 +1546,17 @@ impl Graphics {
             ("itemFrames", self.item_frames),
             ("armorStands", self.armor_stands),
             ("rainSplashes", self.rain_splashes),
+            ("fxExplosion", self.fx_explosion),
+            ("fxSmoke", self.fx_smoke),
+            ("fxFlame", self.fx_flame),
+            ("fxWater", self.fx_water),
+            ("fxDrips", self.fx_drips),
+            ("fxPortal", self.fx_portal),
+            ("fxPotion", self.fx_potion),
+            ("fxHits", self.fx_hits),
+            ("fxCelebration", self.fx_celebration),
+            ("fxAmbient", self.fx_ambient),
+            ("biomeColors", self.biome_colors),
         ] {
             text += &format!("{key}:{}\n", bool_text(on));
         }
@@ -1954,6 +2009,17 @@ mod tests {
             item_frames: true,
             armor_stands: true,
             rain_splashes: true,
+            fx_explosion: true,
+            fx_smoke: true,
+            fx_flame: true,
+            fx_water: true,
+            fx_drips: true,
+            fx_portal: true,
+            fx_potion: true,
+            fx_hits: true,
+            fx_celebration: true,
+            fx_ambient: true,
+            biome_colors: true,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,
@@ -2362,5 +2428,26 @@ mod tests {
         assert_eq!(g.battery_limit(260, false, true), 30);
         assert_eq!(g.battery_limit(260, true, false), 30);
         assert_eq!(g.battery_limit(10, true, false), 10);
+    }
+}
+
+impl Graphics {
+    /// The particle effects switched off, a bit each (`particles::effect_bit`).
+    pub fn hidden_effects(&self) -> u32 {
+        [
+            self.fx_explosion,
+            self.fx_smoke,
+            self.fx_flame,
+            self.fx_water,
+            self.fx_drips,
+            self.fx_portal,
+            self.fx_potion,
+            self.fx_hits,
+            self.fx_celebration,
+            self.fx_ambient,
+        ]
+        .iter()
+        .enumerate()
+        .fold(0, |mask, (i, &on)| if on { mask } else { mask | 1 << i })
     }
 }

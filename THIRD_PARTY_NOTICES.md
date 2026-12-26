@@ -7,7 +7,8 @@ These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
 
 - **Advanced Ority Settings**: the in-game Video tab with separate switches for the water, lava, fire
   and portal animations, sun and moon, stars, beacon beams, name tags, paintings, item frames,
-  armor stands and rain splashes.
+  armor stands and rain splashes, a switch per particle effect, Biome Colors, and
+  the All switches.
 - **Game setup popup**: the game downloads and is prepared while the launcher stays usable
   (`ha_launcher/installer.rs`).
 - **Ority launcher look**: the wallpaper backdrop, frosted panels and default wallpaper

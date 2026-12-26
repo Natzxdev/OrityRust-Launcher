@@ -809,6 +809,8 @@ const SIDE_INSET: f32 = 2.0;
 const SIDE_LINE_H: f32 = 10.0;
 /// A line naming a section of the page list, from the top of its place.
 const HEADING_Y: f32 = 6.0;
+/// The line over Ority's own pages, apart from the game's: drawn on two lines with Ority's ring.
+pub(crate) const ORITY_HEADING: &str = "Advanced Ority Settings";
 /// What the narrator and the widget tree call the collapsed row's arrows: vanilla's words.
 const PREVIOUS_PAGE: &str = "spectatorMenu.previous_page";
 const NEXT_PAGE: &str = "spectatorMenu.next_page";
@@ -879,7 +881,27 @@ fn strip_place(
 }
 
 /// A line naming the section of the page list under it, at the place `rect`.
-fn heading(batch: &mut HudBatch, atlas: &HudAtlas, text: &str, [x, y, w, _]: [f32; 4]) {
+fn heading(batch: &mut HudBatch, atlas: &HudAtlas, text: &str, [x, y, w, h]: [f32; 4]) {
+    if text == ORITY_HEADING {
+        // A dividing line, then Ority's ring (blue and red) beside the name.
+        style::fill(batch, atlas, [x, y, w, 1.0], style::accent());
+        let (rx, ry) = (x + SIDE_INSET, y + 3.0);
+        let (blue, red) = (
+            crate::menu_style::hud_colour(0x2F_7BFF, 255),
+            crate::menu_style::hud_colour(0xE0_343A, 255),
+        );
+        style::fill(batch, atlas, [rx + 2.0, ry, 3.0, 2.0], blue);
+        style::fill(batch, atlas, [rx, ry + 2.0, 2.0, 3.0], blue);
+        style::fill(batch, atlas, [rx + 5.0, ry + 2.0, 2.0, 3.0], red);
+        style::fill(batch, atlas, [rx + 2.0, ry + 5.0, 3.0, 2.0], red);
+        for (line, dx, dy) in [("Advanced Ority", 10.0, 3.0), ("Settings", 10.0, h + 3.0)] {
+            let rect = [x + SIDE_INSET + dx, y + dy, w - 2.0 * SIDE_INSET - dx, 8.0];
+            crate::widgets::record(line, rect, false);
+            let shown = Text::literal(style::fit(atlas, line, rect[2]));
+            batch.text_styled(atlas, &shown, rect[0], rect[1], style::accent(), true);
+        }
+        return;
+    }
     let rect = [x + SIDE_INSET, y + HEADING_Y, w - 2.0 * SIDE_INSET, 8.0];
     crate::widgets::record(text, rect, false);
     let shown = Text::literal(style::fit(atlas, text, rect[2]));
@@ -1870,8 +1892,24 @@ impl<S: Screen> Shell<S> {
             return PageList::default();
         }
         let cols = &view.cols;
-        let listed: Vec<&PageOf<S::Page>> = view.pages.iter().filter(|p| p.listed).collect();
-        let headings = listed.iter().filter(|p| p.heading.is_some()).count();
+        let mut listed: Vec<&PageOf<S::Page>> = view.pages.iter().filter(|p| p.listed).collect();
+        let ority = |p: &&PageOf<S::Page>| p.heading.as_deref() == Some(ORITY_HEADING);
+        // The phone's column is short: while one of Ority's pages is open it lists those (and the
+        // first page, the way back), otherwise the game's pages and the way into Ority's.
+        if cfg!(target_os = "android")
+            && let Some(at) = listed.iter().position(ority)
+            && listed.len() + 2 > cols.page_room()
+        {
+            let lit = self.lit(view);
+            if listed[at..].iter().any(|p| Some(p.id) == lit) {
+                listed.drain(1..at);
+            } else {
+                listed.truncate(at + 1);
+            }
+        }
+        // Ority's heading takes two lines.
+        let headings = listed.iter().filter(|p| p.heading.is_some()).count()
+            + listed.iter().filter(|p| ority(p)).count();
         let section = listed
             .iter()
             .rposition(|p| p.heading.is_some())
@@ -1899,7 +1937,7 @@ impl<S: Screen> Shell<S> {
         for (i, page) in listed.iter().enumerate() {
             if let Some(text) = &page.heading {
                 list.headings.push((text.clone(), place(list.used)));
-                list.used += 1;
+                list.used += if ority(page) { 2 } else { 1 };
             }
             if collapse.is_some() && i >= section {
                 break;

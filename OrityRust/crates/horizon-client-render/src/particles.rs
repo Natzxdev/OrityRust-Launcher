@@ -1079,6 +1079,8 @@ pub struct ParticleEngine {
     /// When set, particles ask the level for other particles here instead
     /// (type, position, velocity), as the parity probe's stand-in level does.
     pub requested: Option<Vec<(ParticleOptions, [f64; 3], [f64; 3])>>,
+    /// The effects switched off (`effect_bit`), from Advanced Ority Settings.
+    pub hidden: u32,
     /// When set, `create` records every particle the level is asked for here and
     /// makes none: no particle's own random is drawn and no sprite is picked, so a
     /// parity probe compares exactly what a block, fluid or entity asked for.
@@ -1204,6 +1206,7 @@ impl ParticleEngine {
             scope_eye: None,
             seeds: LegacyRandom::new(0x7365_6564),
             requested: None,
+            hidden: 0,
             created_requests: None,
             names: Vec::new(),
             rects: Vec::new(),
@@ -1527,6 +1530,9 @@ impl ParticleEngine {
         let d2 = (p[0] - c[0]).powi(2) + (p[1] - c[1]).powi(2) + (p[2] - c[2]).powi(2);
         if let Some(requested) = &mut self.requested {
             requested.push((options.clone(), p, v));
+            return;
+        }
+        if self.hidden & effect_bit(options.ty.name()) != 0 {
             return;
         }
         let minimal = self.calculate_particle_level(always_show) == 2;
@@ -6245,4 +6251,34 @@ mod tests {
         assert_eq!(engine.pending.len(), 0);
         assert!(engine.tracked_explosions.is_empty());
     }
+}
+
+/// The Advanced Ority Settings switch a particle type answers to, as a bit; 0 for the types
+/// without one. The order is `graphics::Graphics::hidden_effects`'.
+pub fn effect_bit(name: &str) -> u32 {
+    let has = |parts: &[&str]| parts.iter().any(|part| name.contains(part));
+    let group = if has(&["explosion", "poof", "gust"]) {
+        0
+    } else if has(&["smoke"]) {
+        1
+    } else if has(&["drip", "landing_", "falling_water", "falling_lava", "falling_honey"]) {
+        4
+    } else if has(&["flame", "lava"]) {
+        2
+    } else if has(&["bubble", "splash", "fishing", "underwater", "current"]) {
+        3
+    } else if has(&["portal", "end_rod", "enchant"]) && name != "enchanted_hit" {
+        5
+    } else if has(&["effect", "witch"]) {
+        6
+    } else if has(&["crit", "damage", "sweep", "enchanted_hit"]) {
+        7
+    } else if has(&["firework", "totem", "heart", "happy_villager"]) {
+        8
+    } else if has(&["spore", "ash", "cherry", "leaves", "mycelium", "firefly", "snowflake"]) {
+        9
+    } else {
+        return 0;
+    };
+    1 << group
 }
