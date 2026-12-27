@@ -9,6 +9,8 @@ These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
   and portal animations, sun and moon, stars, beacon beams, name tags, paintings, item frames,
   armor stands and rain splashes, a switch per particle effect, Biome Colors, and
   the All switches.
+- **OrityPunchy**: the built-in first-person animation (`ority_punchy.rs`), All Rights Reserved. Its
+  code and animation are written for OrityRust; it shares no code or assets with other mods.
 - **Game setup popup**: the game downloads and is prepared while the launcher stays usable
   (`ha_launcher/installer.rs`).
 - **Ority launcher look**: the wallpaper backdrop, frosted panels and default wallpaper

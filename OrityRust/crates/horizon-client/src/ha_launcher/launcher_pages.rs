@@ -383,6 +383,7 @@ pub(super) enum Action {
     ToggleSuperPerf,
     ToggleBatteryPerf,
     ToggleMaxFpsMode,
+    ToggleOrityPunchy,
     PerfMode(u8),
     ToggleZeroLatencyTouch,
     ToggleFastChunkUpload,
@@ -5766,7 +5767,7 @@ impl Launcher {
             }
             SettingsCategory::Experimental => {
                 let c = &self.catalog.config;
-                let count = 7;
+                let count = 8;
                 let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
                 self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
                 self.list_view = Some([list_top, list_bottom, max_scroll]);
@@ -5781,7 +5782,7 @@ impl Launcher {
                     "Balanced Default"
                 };
 
-                let rows: [(&str, &str, SettingControl<'_>); 7] = [
+                let rows: [(&str, &str, SettingControl<'_>); 8] = [
                     (
                         "PERFORMANCE PROFILES & GPU PIPELINE",
                         "Hardware-tuned presets for Mali-G52 / Adreno GPUs and high-refresh displays",
@@ -5825,6 +5826,11 @@ impl Launcher {
                             c.experimental_leaf_culling,
                             Action::ToggleExperimentalLeaves,
                         ),
+                    ),
+                    (
+                        "OrityPunchy (built-in mod)",
+                        "First-person punching with both fists and weighty swings",
+                        SettingControl::Toggle(c.ority_punchy, Action::ToggleOrityPunchy),
                     ),
                 ];
 
@@ -6152,6 +6158,11 @@ impl Launcher {
                         (
                             "Open directly in the game",
                             "Skip the launcher on start",
+                            SettingControl::SectionHeader("© Natzxdev", Icon::Info),
+                        ),
+                        (
+                            "OrityPunchy",
+                            "Built-in first-person animation, off by default",
                             SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),
                         (
@@ -6505,6 +6516,11 @@ impl Launcher {
                 }
                 c.save(&self.home)?;
                 c.apply_experimental_to_game(&self.home);
+            }
+            Some(Action::ToggleOrityPunchy) => {
+                self.catalog.config.ority_punchy = !self.catalog.config.ority_punchy;
+                self.catalog.config.save(&self.home)?;
+                self.catalog.config.apply_experimental_to_game(&self.home);
             }
             Some(Action::ToggleMaxFpsMode) => {
                 self.catalog.config.max_fps_mode = !self.catalog.config.max_fps_mode;

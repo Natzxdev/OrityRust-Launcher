@@ -119,6 +119,9 @@ pub struct Config {
     pub ui_scale_percent: u32,
     #[serde(default)]
     pub super_perf_mode: bool,
+    /// The built-in OrityPunchy animation, off unless the player turns it on.
+    #[serde(default)]
+    pub ority_punchy: bool,
     #[serde(default)]
     pub battery_perf_mode: bool,
     #[serde(default)]
@@ -394,6 +397,7 @@ impl Config {
             settings.horizon.upload_budget_kib = settings.horizon.upload_budget_kib.max(4096);
         }
         settings.horizon.cave_culling = true;
+        settings.horizon.ority_punchy = self.ority_punchy;
         // Entity culling stays the player's choice in the game's Video Settings (three modes).
         // OrityRust's game reads the rest from its graphics settings (horizon-graphics.txt): the
         // workers' ceiling as their number, and the leaf culling as its Hidden mode, leaving a

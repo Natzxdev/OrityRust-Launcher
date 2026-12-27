@@ -4,6 +4,7 @@
 
 ## 0.0.2
 
+- OrityPunchy, animasi pukulan orang pertama bawaan, mati secara bawaan (Pengaturan > Eksperimental).
 - Advanced Ority Settings dipisah menjadi halaman Animations, Effects, Details, Rendering, dan Extras, di bawah judul sendiri dengan ring Ority.
 - Tiap efek partikel dan animasi punya sakelar sendiri, ada sakelar All; warna biome bisa dimatikan.
 - HP yang menggambar lewat OpenGL ES: occlusion culling dimatikan, untuk dunia yang bloknya jadi hitam setelah sedetik.

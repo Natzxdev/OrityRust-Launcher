@@ -996,6 +996,8 @@ pub struct Graphics {
     pub fx_ambient: bool,
     /// Grass, leaves and water take the colour of their biome. Off: plains colours.
     pub biome_colors: bool,
+    /// The built-in OrityPunchy first-person animation, turned on in the launcher.
+    pub ority_punchy: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1177,6 +1179,7 @@ impl Default for Graphics {
             fx_celebration: true,
             fx_ambient: true,
             biome_colors: true,
+            ority_punchy: false,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1396,6 +1399,7 @@ impl Graphics {
                 "fxCelebration" => g.fx_celebration = flag(g.fx_celebration),
                 "fxAmbient" => g.fx_ambient = flag(g.fx_ambient),
                 "biomeColors" => g.biome_colors = flag(g.biome_colors),
+                "orityPunchy" => g.ority_punchy = flag(g.ority_punchy),
                 "ditherCutoutMips" => g.dither_cutout_mips = flag(g.dither_cutout_mips),
                 "presentMode" => g.present_mode = PresentMode::parse(value),
                 "framePacing" => {
@@ -1557,6 +1561,7 @@ impl Graphics {
             ("fxCelebration", self.fx_celebration),
             ("fxAmbient", self.fx_ambient),
             ("biomeColors", self.biome_colors),
+            ("orityPunchy", self.ority_punchy),
         ] {
             text += &format!("{key}:{}\n", bool_text(on));
         }
@@ -2020,6 +2025,7 @@ mod tests {
             fx_celebration: true,
             fx_ambient: true,
             biome_colors: true,
+            ority_punchy: false,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,

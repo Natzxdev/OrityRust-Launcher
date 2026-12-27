@@ -217,8 +217,14 @@ impl Game<'_> {
         // swings; each hand has its inverse arm height (the swap scale is 1
         // for every item but spears).
         let swing = self.swing.animation(a);
+        // OrityPunchy, with nothing in either hand: the fists take the swings in turn.
+        let punchy = self.settings.horizon.ority_punchy;
+        let fists = punchy && self.visible_hand_items().iter().all(Option::is_none);
+        let off_punches = fists && horizon_client::ority_punchy::off_hand_punch(swing);
         let attacks = Hand::BOTH.map(|h| {
-            if self.swing.attack_hand() == h {
+            if fists {
+                if (h == Hand::Off) == off_punches { swing } else { 0.0 }
+            } else if self.swing.attack_hand() == h {
                 swing
             } else {
                 0.0
@@ -258,7 +264,7 @@ impl Game<'_> {
                 Some(Hand::Main) => false,
             };
         for (i, (hand, item)) in Hand::BOTH.into_iter().zip(items).enumerate() {
-            if !shown[i] {
+            if !shown[i] && !fists {
                 continue;
             }
             let scale = item.as_ref().map_or(1.0, |stack| {
@@ -311,6 +317,13 @@ impl Game<'_> {
             };
             // The main hand on its arm, the off hand on the other one.
             let left = self.settings.main_hand_left != (hand == Hand::Off);
+            let to_world = if punchy {
+                let ticks = self.world.game_time as f32 + a;
+                to_world
+                    * horizon_client::ority_punchy::hand_offset(left, attack, item.is_some(), ticks)
+            } else {
+                to_world
+            };
             // A Legacy sword held up hides the off hand's shield.
             if hand == Hand::Off && legacy_block {
                 continue;
@@ -319,7 +332,7 @@ impl Game<'_> {
                 // renderArmWithItem: only the main hand's empty arm shows,
                 // on the main arm (the left one with the main hand set to
                 // left), and not while the player is invisible.
-                if hand == Hand::Off || self.own_invisible() {
+                if (hand == Hand::Off && !fists) || self.own_invisible() {
                     continue;
                 }
                 // renderPlayerArm

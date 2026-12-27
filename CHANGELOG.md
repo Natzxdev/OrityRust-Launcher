@@ -4,6 +4,7 @@
 
 ## 0.0.2
 
+- OrityPunchy, a built-in first-person punching animation, off by default (Settings > Experimental).
 - Advanced Ority Settings is split into Animations, Effects, Details, Rendering and Extras pages, under its own heading with the Ority ring.
 - Each particle effect and animation has its own switch, with an All switch; Biome Colors can be turned off.
 - Phones that draw through OpenGL ES: occlusion culling is off, for a world whose blocks went black after a second.
