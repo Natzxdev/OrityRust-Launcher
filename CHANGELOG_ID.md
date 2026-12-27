@@ -2,7 +2,7 @@
 
 # Catatan Perubahan
 
-## 0.0.2-beta
+## 0.0.2
 
 - Advanced Ority Settings dipisah menjadi halaman Animations, Effects, Details, Rendering, dan Extras, di bawah judul sendiri dengan ring Ority.
 - Tiap efek partikel dan animasi punya sakelar sendiri, ada sakelar All; warna biome bisa dimatikan.

@@ -117,7 +117,7 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.ORITYRUST_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEYSTORE" || exit 0
+          test -n "$KEYSTORE" || { echo "::warning::ORITYRUST_DEBUG_KEYSTORE_BASE64 is not set: this APK gets a new key and cannot be installed over another build"; exit 0; }
           mkdir -p target/android
           echo "$KEYSTORE" | base64 -d > target/android/debug.keystore
       # Compile v2: the arm64 APK's game is a set of Rust libraries (the mod API's crates and the mod host among

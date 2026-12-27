@@ -2,7 +2,7 @@
 
 # Changelog
 
-## 0.0.2-beta
+## 0.0.2
 
 - Advanced Ority Settings is split into Animations, Effects, Details, Rendering and Extras pages, under its own heading with the Ority ring.
 - Each particle effect and animation has its own switch, with an All switch; Biome Colors can be turned off.
