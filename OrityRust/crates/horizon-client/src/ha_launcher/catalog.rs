@@ -1641,26 +1641,35 @@ impl Catalog {
         let home = home.to_path_buf();
         let (tx, rx) = mpsc::channel();
         self.icon_worker = Some(rx);
-        std::thread::spawn(move || {
-            for (id, title, direct_url, kind) in tasks {
-                let mut icon_url = direct_url;
-                let mut found_summary = None;
-                if icon_url.is_none() {
-                    if let Some(hit) = lookup_modrinth_by_name(&title, kind) {
-                        icon_url = hit.icon;
-                        if !hit.summary.trim().is_empty() {
-                            found_summary = Some(hit.summary);
+        // Four at a time, in the list's order: one slow picture holds up only its own thread.
+        let tasks = std::sync::Arc::new(std::sync::Mutex::new(tasks.into_iter()));
+        for _ in 0..4 {
+            let (tasks, tx, home) = (tasks.clone(), tx.clone(), home.clone());
+            std::thread::spawn(move || {
+                loop {
+                    let next = tasks.lock().unwrap_or_else(|e| e.into_inner()).next();
+                    let Some((id, title, direct_url, kind)) = next else {
+                        break;
+                    };
+                    let mut icon_url = direct_url;
+                    let mut found_summary = None;
+                    if icon_url.is_none() {
+                        if let Some(hit) = lookup_modrinth_by_name(&title, kind) {
+                            icon_url = hit.icon;
+                            if !hit.summary.trim().is_empty() {
+                                found_summary = Some(hit.summary);
+                            }
                         }
                     }
+                    if let Some(url) = icon_url
+                        && let Ok(path) = browser::images::fetch(&home, &url, browser::images::ROW)
+                        && let Ok((w, h, rgba)) = crate::ha_launcher::client::hud::decode(&path)
+                    {
+                        let _ = tx.send((id, w, h, rgba, found_summary));
+                    }
                 }
-                if let Some(url) = icon_url
-                    && let Ok(path) = browser::images::fetch(&home, &url, browser::images::ROW)
-                    && let Ok((w, h, rgba)) = crate::ha_launcher::client::hud::decode(&path)
-                {
-                    let _ = tx.send((id, w, h, rgba, found_summary));
-                }
-            }
-        });
+            });
+        }
     }
 
     pub fn open_project_modal(
@@ -1930,7 +1939,7 @@ impl Catalog {
             };
             let mut query = Query::new(&text, kind);
             query.offset = offset;
-            query.limit = 100;
+            query.limit = 40;
             query.everything = true;
             if !category.is_empty() {
                 query.filters.categories = vec![category.to_owned()];

@@ -6088,7 +6088,9 @@ impl OptionsUi {
             return;
         }
         if let Some(shell) = self.shell_mut() {
-            shell.scroll(s, size, amount);
+            if !shell.scroll_side(s, size, cursor.0, amount) {
+                shell.scroll(s, size, amount);
+            }
             return;
         }
         if self.page() == Page::Studio {

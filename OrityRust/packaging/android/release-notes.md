@@ -1,4 +1,4 @@
-# OrityRust Launcher 0.0.2
+# OrityRust Launcher 0.0.2 beta
 
 Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher).
 

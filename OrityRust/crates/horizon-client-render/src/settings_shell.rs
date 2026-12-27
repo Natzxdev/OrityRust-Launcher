@@ -809,6 +809,8 @@ const SIDE_INSET: f32 = 2.0;
 const SIDE_LINE_H: f32 = 10.0;
 /// A line naming a section of the page list, from the top of its place.
 const HEADING_Y: f32 = 6.0;
+/// The height of a row of the phone's page list when it scrolls.
+const SIDE_STEP: f32 = 13.0;
 /// The line over Ority's own pages, apart from the game's: drawn on two lines with Ority's ring.
 pub(crate) const ORITY_HEADING: &str = "Advanced Ority Settings";
 /// What the narrator and the widget tree call the collapsed row's arrows: vanilla's words.
@@ -1542,6 +1544,8 @@ pub(crate) trait Hosted {
     ) -> Vec<Output>;
     /// The one way a list scrolls: the wheel, a right stick and a D-pad past the view's edge.
     fn scroll(&mut self, s: &Settings, size: (f32, f32), amount: f32);
+    /// Scrolls the page list instead, when `x` is over its column; whether it did.
+    fn scroll_side(&mut self, s: &Settings, size: (f32, f32), x: f32, amount: f32) -> bool;
     /// Typing in the search field, Tab and the arrows between controls, Left and Right on a
     /// slider or a choice, Enter or Space to press, Escape to leave.
     fn key(
@@ -1636,6 +1640,8 @@ pub(crate) struct Shell<S: Screen> {
     picked: Option<S::Page>,
     waiting: Option<Capture>,
     /// The rows as last built, and what for.
+    /// How far the phone's page list is scrolled.
+    side_scroll: f32,
     built: Option<(Built<S::Page, S::Row>, Rc<View<S::Page, S::Row>>)>,
     /// This frame's prepared view, consumed before the foreground hook.
     frame_draw: Option<Rc<View<S::Page, S::Row>>>,
@@ -1674,6 +1680,7 @@ impl<S: Screen + Default> Default for Shell<S> {
             picked: None,
             waiting: None,
             built: None,
+            side_scroll: 0.0,
             frame_draw: None,
             before: None,
             changed: false,
@@ -1894,19 +1901,6 @@ impl<S: Screen> Shell<S> {
         let cols = &view.cols;
         let mut listed: Vec<&PageOf<S::Page>> = view.pages.iter().filter(|p| p.listed).collect();
         let ority = |p: &&PageOf<S::Page>| p.heading.as_deref() == Some(ORITY_HEADING);
-        // The phone's column is short: while one of Ority's pages is open it lists those (and the
-        // first page, the way back), otherwise the game's pages and the way into Ority's.
-        if cfg!(target_os = "android")
-            && let Some(at) = listed.iter().position(ority)
-            && listed.len() + 2 > cols.page_room()
-        {
-            let lit = self.lit(view);
-            if listed[at..].iter().any(|p| Some(p.id) == lit) {
-                listed.drain(1..at);
-            } else {
-                listed.truncate(at + 1);
-            }
-        }
         // Ority's heading takes two lines.
         let headings = listed.iter().filter(|p| p.heading.is_some()).count()
             + listed.iter().filter(|p| ority(p)).count();
@@ -1914,21 +1908,30 @@ impl<S: Screen> Shell<S> {
             .iter()
             .rposition(|p| p.heading.is_some())
             .unwrap_or(0);
-        // The phone lists every page down the column, closer together when they don't all fit,
-        // as Sodium's side list does; elsewhere the last section folds into one row.
+        // The phone lists every page down the column, which a swipe scrolls when they don't all
+        // fit; elsewhere the last section folds into one row.
+        let phone = cfg!(target_os = "android");
         let crowded = listed.len() + headings > cols.page_room();
-        let collapse = atlas.filter(|_| crowded && !cfg!(target_os = "android"));
+        let collapse = atlas.filter(|_| crowded && !phone);
+        let (top, bottom) = (cols.page(0)[1], cols.button(1)[1] - FOOT_GAP);
+        let step = if phone && crowded {
+            SIDE_STEP
+        } else {
+            PAGE_STEP
+        };
+        let max = (((listed.len() + headings) as f32) * step - (bottom - top)).max(0.0);
+        let offset = self.side_scroll.clamp(0.0, max);
         let place = |i: usize| {
             let mut rect = cols.page(i);
-            if crowded && cfg!(target_os = "android") {
-                let room = cols.button(1)[1] - FOOT_GAP - cols.page(0)[1];
-                let step = (room / (listed.len() + headings) as f32)
-                    .floor()
-                    .clamp(10.0, PAGE_STEP);
-                rect[1] = cols.page(0)[1] + i as f32 * step;
+            if phone && crowded {
+                rect[1] = top + i as f32 * step - offset;
                 rect[3] = step - 1.0;
             }
             rect
+        };
+        // Only rows wholly inside the column are drawn or tapped.
+        let inside = |rect: [f32; 4], rows: f32| {
+            !(phone && crowded) || (rect[1] >= top - 0.5 && rect[1] + rows * step <= bottom + 1.0)
         };
         let mut list = PageList {
             lit: self.lit(view),
@@ -1936,13 +1939,18 @@ impl<S: Screen> Shell<S> {
         };
         for (i, page) in listed.iter().enumerate() {
             if let Some(text) = &page.heading {
-                list.headings.push((text.clone(), place(list.used)));
-                list.used += if ority(page) { 2 } else { 1 };
+                let rows = if ority(page) { 2 } else { 1 };
+                if inside(place(list.used), rows as f32) {
+                    list.headings.push((text.clone(), place(list.used)));
+                }
+                list.used += rows;
             }
             if collapse.is_some() && i >= section {
                 break;
             }
-            list.places.push((page.id, place(list.used), Part::Tab));
+            if inside(place(list.used), 1.0) {
+                list.places.push((page.id, place(list.used), Part::Tab));
+            }
             list.used += 1;
         }
         let Some(atlas) = collapse else {
@@ -2680,6 +2688,29 @@ impl<S: Screen + Default> Hosted for Shell<S> {
         }
         self.scroll(s, size, amount);
         Vec::new()
+    }
+    fn scroll_side(&mut self, s: &Settings, size: (f32, f32), x: f32, amount: f32) -> bool {
+        let view = self.view(s, size);
+        let cols = &view.cols;
+        let column = cols.page(0);
+        if !cfg!(target_os = "android") || !Self::has_list(&view) || x >= column[0] + column[2] {
+            return false;
+        }
+        let listed = view.pages.iter().filter(|p| p.listed);
+        // As `page_list` counts them: Ority's heading takes two rows.
+        let rows: usize = listed
+            .map(|p| match p.heading.as_deref() {
+                Some(ORITY_HEADING) => 3,
+                Some(_) => 2,
+                None => 1,
+            })
+            .sum();
+        let room = cols.button(1)[1] - FOOT_GAP - column[1];
+        let max = (rows as f32 * SIDE_STEP - room).max(0.0);
+        self.side_scroll = (self.side_scroll - amount * SCROLL_RATE).clamp(0.0, max);
+        // The list as last drawn is where the rows were.
+        self.drawn = None;
+        true
     }
     fn scroll(&mut self, s: &Settings, size: (f32, f32), amount: f32) {
         let view = self.view(s, size);

@@ -7205,11 +7205,11 @@ impl Launcher {
             }
             Some(Action::Install(i)) => self.catalog.install(&self.home, i),
             Some(Action::Next) => {
-                self.catalog.offset += 12;
+                self.catalog.offset += 40;
                 self.catalog.search(&self.home);
             }
             Some(Action::Previous) => {
-                self.catalog.offset = self.catalog.offset.saturating_sub(12);
+                self.catalog.offset = self.catalog.offset.saturating_sub(40);
                 self.catalog.search(&self.home);
             }
             Some(Action::Profile) => self.open_chooser(chooser::Kind::Profile),

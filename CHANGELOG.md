@@ -2,8 +2,10 @@
 
 # Changelog
 
-## 0.0.2
+## 0.0.2-beta
 
+- The settings' side list scrolls, with every page on it.
+- Catalog results and their pictures load faster.
 - OrityPunchy, a built-in first-person punching animation, off by default (Settings > Experimental).
 - Advanced Ority Settings is split into Animations, Effects, Details, Rendering and Extras pages, under its own heading with the Ority ring.
 - Each particle effect and animation has its own switch, with an All switch; Biome Colors can be turned off.

@@ -2,8 +2,10 @@
 
 # Catatan Perubahan
 
-## 0.0.2
+## 0.0.2-beta
 
+- Daftar samping pengaturan bisa di-scroll dan memuat semua halaman.
+- Hasil katalog dan gambarnya dimuat lebih cepat.
 - OrityPunchy, animasi pukulan orang pertama bawaan, mati secara bawaan (Pengaturan > Eksperimental).
 - Advanced Ority Settings dipisah menjadi halaman Animations, Effects, Details, Rendering, dan Extras, di bawah judul sendiri dengan ring Ority.
 - Tiap efek partikel dan animasi punya sakelar sendiri, ada sakelar All; warna biome bisa dimatikan.
