@@ -42,9 +42,10 @@ pub enum Page {
     OrityDetails,
     OrityRender,
     OrityExtras,
+    OrityPunchy,
 }
 impl Page {
-    pub const ALL: [Page; 11 + cfg!(target_os = "android") as usize] = [
+    pub const ALL: [Page; 12 + cfg!(target_os = "android") as usize] = [
         Page::General,
         #[cfg(target_os = "android")]
         Page::Display,
@@ -58,6 +59,7 @@ impl Page {
         Page::OrityDetails,
         Page::OrityRender,
         Page::OrityExtras,
+        Page::OrityPunchy,
     ];
     pub fn name(self) -> &'static str {
         match self {
@@ -73,6 +75,7 @@ impl Page {
             Page::OrityDetails => "Details",
             Page::OrityRender => "Rendering",
             Page::OrityExtras => "Extras",
+            Page::OrityPunchy => "OrityPunchy",
         }
     }
     /// What the page holds, in the strip while no setting is pointed at.
@@ -90,6 +93,7 @@ impl Page {
             Page::OrityDetails => "Sky, weather, biome colours and what is drawn in the world.",
             Page::OrityRender => "Culling and chunk building.",
             Page::OrityExtras => "The overlay, fullbright and dynamic lights.",
+            Page::OrityPunchy => "The built-in first-person animation and its hands.",
         }
     }
 }
@@ -147,6 +151,9 @@ pub enum H {
     BiomeColors,
     AllParticles,
     AllAnimations,
+    Punchy,
+    PunchyItems,
+    PunchyTune(u8),
     DitherCutoutMips,
     PresentMode,
     Pacing,
@@ -839,6 +846,17 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
     ));
     pages.push((Page::OrityRender, vec![("Rendering", rendering)]));
     pages.push((Page::OrityExtras, vec![("Extras", extras)]));
+    let punchy = vec![
+        h(H::Punchy, None, "Turns OrityPunchy on."),
+        h(H::PunchyItems, None, "Shows the arm that holds an item."),
+    ];
+    let hands = (0..6)
+        .map(|i| h(H::PunchyTune(i), None, "From -5 to 5; 0 is as made."))
+        .collect();
+    pages.push((
+        Page::OrityPunchy,
+        vec![("OrityPunchy", punchy), ("Hands", hands)],
+    ));
     // OrityRust finds the fastest way of drawing on the phone it runs on (game/starling/perf_lab.rs).
     if cfg!(target_os = "android")
         && let Some((_, groups)) = pages.iter_mut().find(|(p, _)| *p == Page::Performance)
@@ -1197,6 +1215,20 @@ impl H {
             H::BiomeColors => labelled("Biome Colors", on_off(g.biome_colors)),
             H::AllParticles => labelled("All Effects", on_off(all_effects(g))),
             H::AllAnimations => labelled("All Animations", on_off(all_animations(g))),
+            H::Punchy => labelled("OrityPunchy", on_off(g.ority_punchy)),
+            H::PunchyItems => labelled("Hands With Items", on_off(g.punchy_items)),
+            H::PunchyTune(i) => {
+                let name = [
+                    "Hand Size",
+                    "Arm Length",
+                    "Hand Spread",
+                    "Hand Height",
+                    "Hand Distance",
+                    "Animation Strength",
+                ][usize::from(i).min(5)];
+                let value = g.punchy_tune[usize::from(i).min(5)];
+                labelled(name, &value.to_string())
+            }
             H::DitherCutoutMips => labelled("Distant Plant Dither", on_off(g.dither_cutout_mips)),
             H::PresentMode => labelled("Present Mode", g.present_mode.label()),
             H::Pacing => labelled(
@@ -1391,6 +1423,14 @@ impl H {
                 g.fx_hits = on;
                 g.fx_celebration = on;
                 g.fx_ambient = on;
+            }
+            H::Punchy => g.ority_punchy = !g.ority_punchy,
+            H::PunchyItems => g.punchy_items = !g.punchy_items,
+            H::PunchyTune(i) => {
+                let value = &mut g.punchy_tune[usize::from(i).min(5)];
+                // Round the range, either way.
+                let step = if back { -1 } else { 1 };
+                *value = (*value + step + 5).rem_euclid(11) - 5;
             }
             H::AllAnimations => {
                 let on = !all_animations(g);
@@ -1588,6 +1628,8 @@ impl Item {
             Item::Horizon(H::BiomeColors) => g.biome_colors,
             Item::Horizon(H::AllParticles) => all_effects(g),
             Item::Horizon(H::AllAnimations) => all_animations(g),
+            Item::Horizon(H::Punchy) => g.ority_punchy,
+            Item::Horizon(H::PunchyItems) => g.punchy_items,
             Item::Horizon(H::DynamicResolution) => g.dynamic_resolution,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::HdrLighting) => g.hdr_lighting,

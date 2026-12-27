@@ -481,6 +481,15 @@ impl Launcher {
         crate::ha_launcher::configure_input_mode(self.catalog.config.input_host);
         crate::ha_launcher::device_runtime::configure(self.catalog.config.device);
         crate::ha_launcher::platform::hide();
+        if installed {
+            // OrityPunchy can also be set in the game: what the game saved wins.
+            let saved = self.catalog.config.game_home(&self.home).join("options.txt");
+            if saved.exists() {
+                let game = crate::ha_launcher::client::settings::Settings::load(&saved);
+                self.catalog.config.ority_punchy = game.horizon.ority_punchy;
+                self.catalog.config.punchy_tune = game.horizon.punchy_tune;
+            }
+        }
         self.catalog.config.save(&self.home)?;
         if installed {
             self.catalog.config.apply_experimental_to_game(&self.home);

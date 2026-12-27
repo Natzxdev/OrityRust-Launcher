@@ -4,6 +4,7 @@
 
 ## 0.0.2-beta
 
+- OrityPunchy: the arm shows under held items, swords, tools, placing and fists each move their own way, one hand when empty, and its own page in the game's Video settings.
 - OrityPunchy is listed on the Files page, with an on/off button and adjustments for hand size, arm length, spread, height, distance and punch strength.
 - The settings' side list scrolls, with every page on it.
 - Catalog results and their pictures load faster.
