@@ -320,7 +320,13 @@ impl Game<'_> {
             let to_world = if punchy {
                 let ticks = self.world.game_time as f32 + a;
                 to_world
-                    * horizon_client::ority_punchy::hand_offset(left, attack, item.is_some(), ticks)
+                    * horizon_client::ority_punchy::hand_offset(
+                        left,
+                        attack,
+                        item.is_some(),
+                        ticks,
+                        self.settings.horizon.punchy_tune,
+                    )
             } else {
                 to_world
             };
@@ -338,6 +344,11 @@ impl Game<'_> {
                 // renderPlayerArm
                 let m = to_world
                     * horizon_client::first_person::player_arm_pose(left, inverse_height, attack);
+                let m = if punchy {
+                    m * horizon_client::ority_punchy::arm_scale(self.settings.horizon.punchy_tune)
+                } else {
+                    m
+                };
                 runs.push((out.len() as u32, 0));
                 self.first_person_arm(left, m, packed, a, &mut out);
                 continue;

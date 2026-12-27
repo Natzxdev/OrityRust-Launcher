@@ -68,6 +68,8 @@ pub(super) struct Launcher {
     pub(super) diagnostics_modal_open: bool,
     /// The mod download popup was hidden; the download goes on.
     pub(super) download_hidden: bool,
+    /// OrityPunchy's adjustment popup is open.
+    pub(super) punchy_open: bool,
     focus: Option<usize>,
     /// When the next frame is due; input pulls it to now.
     next_frame: Instant,
@@ -229,6 +231,7 @@ impl Launcher {
             launch_pending_tick: false,
             diagnostics_modal_open: false,
             download_hidden: false,
+            punchy_open: false,
             pending_focus: None,
             diagnostic_export: None,
         }
@@ -384,6 +387,8 @@ impl Launcher {
             // Back closes the popup.
         } else if self.catalog.alert.take().is_some() {
             // Back closes the error.
+        } else if self.punchy_open {
+            self.punchy_open = false;
         } else if self.catalog.busy() && self.catalog.downloading.is_some() && !self.download_hidden {
             self.download_hidden = true;
         } else if self.installer.active() && !self.installer.hidden {

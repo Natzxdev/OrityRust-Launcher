@@ -4,6 +4,7 @@
 
 ## 0.0.2-beta
 
+- OrityPunchy is listed on the Files page, with an on/off button and adjustments for hand size, arm length, spread, height, distance and punch strength.
 - The settings' side list scrolls, with every page on it.
 - Catalog results and their pictures load faster.
 - OrityPunchy, a built-in first-person punching animation, off by default (Settings > Experimental).

@@ -4,6 +4,7 @@
 
 ## 0.0.2-beta
 
+- OrityPunchy ada di halaman File, dengan tombol hidup/mati dan pengaturan ukuran, panjang, lebar, tinggi, jarak tangan, serta kekuatan pukulan.
 - Daftar samping pengaturan bisa di-scroll dan memuat semua halaman.
 - Hasil katalog dan gambarnya dimuat lebih cepat.
 - OrityPunchy, animasi pukulan orang pertama bawaan, mati secara bawaan (Pengaturan > Eksperimental).

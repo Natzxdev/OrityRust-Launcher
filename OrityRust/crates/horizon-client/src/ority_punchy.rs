@@ -20,7 +20,16 @@ pub fn off_hand_punch(swing: f32) -> bool {
 
 /// What OrityPunchy adds to a hand in view space: a slow breath, and for a swing at `attack`
 /// (0 to 1) a lunge forward and a roll, deeper for an empty fist than for a held item.
-pub fn hand_offset(left: bool, attack: f32, holding: bool, ticks: f32) -> glam::Mat4 {
+///
+/// `tune` is the player's adjustment, -5 to 5 each, 0 as made: hand size, arm length, spread,
+/// height, distance and punch strength.
+pub fn hand_offset(
+    left: bool,
+    attack: f32,
+    holding: bool,
+    ticks: f32,
+    tune: [i8; 6],
+) -> glam::Mat4 {
     let side = if left { -1.0 } else { 1.0 };
     let hit = (attack * std::f32::consts::PI).sin();
     let snap = (attack.sqrt() * std::f32::consts::PI).sin();
@@ -31,8 +40,20 @@ pub fn hand_offset(left: bool, attack: f32, holding: bool, ticks: f32) -> glam::
         (0.30, 0.10, 0.20)
     };
     glam::Mat4::from_translation(glam::vec3(
-        -side * hit * reach * 0.45,
-        breath + hit * lift,
-        -snap * reach,
-    )) * glam::Mat4::from_rotation_z(side * hit * roll)
+        side * f32::from(tune[2]) * 0.05 - side * hit * reach * 0.45 * power(tune),
+        f32::from(tune[3]) * 0.05 + breath + hit * lift * power(tune),
+        -f32::from(tune[4]) * 0.06 - snap * reach * power(tune),
+    )) * glam::Mat4::from_rotation_z(side * hit * roll * power(tune))
+}
+
+/// The punch strength's factor on the lunge and roll: none at -5, twice at 5.
+fn power(tune: [i8; 6]) -> f32 {
+    1.0 + f32::from(tune[5]) * 0.2
+}
+
+/// The empty arm's size and length, for after its pose.
+pub fn arm_scale(tune: [i8; 6]) -> glam::Mat4 {
+    let size = 1.0 + f32::from(tune[0]) * 0.1;
+    let length = 1.0 + f32::from(tune[1]) * 0.1;
+    glam::Mat4::from_scale(glam::vec3(size, size * length, size))
 }

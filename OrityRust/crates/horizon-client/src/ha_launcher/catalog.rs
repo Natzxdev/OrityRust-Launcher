@@ -122,6 +122,9 @@ pub struct Config {
     /// The built-in OrityPunchy animation, off unless the player turns it on.
     #[serde(default)]
     pub ority_punchy: bool,
+    /// OrityPunchy's hand adjustments, -5 to 5 each (`ority_punchy::hand_offset`).
+    #[serde(default)]
+    pub punchy_tune: [i8; 6],
     #[serde(default)]
     pub battery_perf_mode: bool,
     #[serde(default)]
@@ -398,6 +401,7 @@ impl Config {
         }
         settings.horizon.cave_culling = true;
         settings.horizon.ority_punchy = self.ority_punchy;
+        settings.horizon.punchy_tune = self.punchy_tune;
         // Entity culling stays the player's choice in the game's Video Settings (three modes).
         // OrityRust's game reads the rest from its graphics settings (horizon-graphics.txt): the
         // workers' ceiling as their number, and the leaf culling as its Hidden mode, leaving a
