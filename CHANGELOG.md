@@ -5,7 +5,7 @@
 ## 0.0.2-beta
 
 ### New
-- OrityPunchy, a built-in first-person animation, off by default: the arm shows under held items, each kind of swing moves its own way, and hands follow walking and hits. Hand and item size and position are adjustable, on the Files page and on the game's Mods page.
+- OrityPunchy (beta), a built-in first-person animation, off by default: the arm shows under held items, each kind of swing moves its own way, and hands follow walking, hits, swimming, sneaking, jumping and falling, and drop and roll when the held item changes. Hand and item size and position are adjustable, on the Files page and on the game's Mods page.
 - Advanced Ority Settings has its own section with the Ority ring: Animations, Effects, Details, Rendering and Extras, with a switch for each particle effect and animation, All switches, and Biome Colors.
 
 ### Improved

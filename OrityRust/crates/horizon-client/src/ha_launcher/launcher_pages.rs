@@ -3067,7 +3067,7 @@ impl Launcher {
                     content_x + 54.0,
                     top + 10.0,
                     my3_text(),
-                    "OrityPunchy",
+                    "OrityPunchy (beta)",
                 );
                 ui.hint_line(
                     content_x + 54.0,
@@ -5948,7 +5948,7 @@ impl Launcher {
                         ),
                     ),
                     (
-                        "OrityPunchy (built-in mod)",
+                        "OrityPunchy (beta)",
                         "First-person punching with both fists and weighty swings",
                         SettingControl::Toggle(c.ority_punchy, Action::ToggleOrityPunchy),
                     ),
@@ -6087,7 +6087,7 @@ impl Launcher {
                 let rows: Vec<(&str, &str, SettingControl<'_>)> = match self.catalog.about_tab {
                     1 => vec![
                         (
-                            "OrityPunchy",
+                            "OrityPunchy (beta)",
                             "Built-in first-person animation, off by default",
                             SettingControl::SectionHeader("0.0.2", Icon::Info),
                         ),
@@ -6291,7 +6291,7 @@ impl Launcher {
                             SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),
                         (
-                            "OrityPunchy",
+                            "OrityPunchy (beta)",
                             "Built-in first-person animation, off by default",
                             SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),

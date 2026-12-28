@@ -218,10 +218,6 @@ impl Game<'_> {
         // for every item but spears).
         let swing = self.swing.animation(a);
         let punchy = self.settings.horizon.ority_punchy;
-        // OrityPunchy: running with both hands empty pumps both arms.
-        let running = punchy
-            && self.player.as_ref().is_some_and(|p| p.sprinting)
-            && self.visible_hand_items().iter().all(Option::is_none);
         let attacks = Hand::BOTH.map(|h| {
             if self.swing.attack_hand() == h {
                 swing
@@ -263,7 +259,7 @@ impl Game<'_> {
                 Some(Hand::Main) => false,
             };
         for (i, (hand, item)) in Hand::BOTH.into_iter().zip(items).enumerate() {
-            if !shown[i] && !running {
+            if !shown[i] {
                 continue;
             }
             let scale = item.as_ref().map_or(1.0, |stack| {
@@ -321,6 +317,17 @@ impl Game<'_> {
                 let motion = horizon_client::ority_punchy::motion(name, self.right);
                 to_world
                     * horizon_client::ority_punchy::hand_offset(
+                        self.player.as_ref().map_or_else(Default::default, |p| {
+                            horizon_client::ority_punchy::Stance {
+                                swimming: p.swimming,
+                                sneaking: self.keys.held(horizon_client::actions::Action::Sneak),
+                                rise: if p.ground.on_ground {
+                                    0.0
+                                } else {
+                                    p.velocity.y as f32
+                                },
+                            }
+                        }),
                         (
                             self.avatar.backwards_interpolated_walk_distance(a),
                             self.avatar.interpolated_bob(a),
@@ -346,19 +353,10 @@ impl Game<'_> {
                 // renderArmWithItem: only the main hand's empty arm shows,
                 // on the main arm (the left one with the main hand set to
                 // left), and not while the player is invisible.
-                if (hand == Hand::Off && !running) || self.own_invisible() {
+                if hand == Hand::Off || self.own_invisible() {
                     continue;
                 }
                 // renderPlayerArm
-                let to_world = if running {
-                    to_world
-                        * horizon_client::ority_punchy::run_pump(
-                            left,
-                            self.avatar.backwards_interpolated_walk_distance(a),
-                        )
-                } else {
-                    to_world
-                };
                 let m = to_world
                     * horizon_client::first_person::player_arm_pose(left, inverse_height, attack);
                 let m = if punchy {

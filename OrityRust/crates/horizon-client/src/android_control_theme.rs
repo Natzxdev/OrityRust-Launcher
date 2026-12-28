@@ -3285,7 +3285,7 @@ pub mod i18n {
             "Hand distance" => "Jarak tangan",
             "Punch strength" => "Kekuatan pukulan",
             "Reset" => "Atur ulang",
-            "OrityPunchy (built-in mod)" => "OrityPunchy (mod bawaan)",
+            "OrityPunchy (beta)" => "OrityPunchy (beta)",
             "First-person punching with both fists and weighty swings" => "Pukulan orang pertama dua tangan dengan ayunan berbobot",
             "Built-in first-person animation, off by default" => "Animasi orang pertama bawaan, bawaannya mati",
             "OpenGL phones" => "HP OpenGL",

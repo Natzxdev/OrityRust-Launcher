@@ -2983,7 +2983,7 @@ fn punchy_rows(s: &Settings) -> Vec<Row> {
     };
     let on = |v: bool| if v { "ON" } else { "OFF" };
     let mut rows = vec![
-        Row::Header("OrityPunchy"),
+        Row::Header("OrityPunchy (beta)"),
         Row::Buttons(
             key(format!("OrityPunchy: {}", on(g.ority_punchy)), 0, 1),
             Some(key(format!("Hands With Items: {}", on(g.punchy_items)), 1, 1)),

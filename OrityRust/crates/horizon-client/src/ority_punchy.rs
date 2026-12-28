@@ -4,6 +4,15 @@
 
 use glam::{Mat4, vec3};
 
+/// How the player is moving, for what the hands add to a swing.
+#[derive(Clone, Copy, Default)]
+pub struct Stance {
+    pub swimming: bool,
+    pub sneaking: bool,
+    /// Blocks a tick up (down below 0) while off the ground, 0 on it.
+    pub rise: f32,
+}
+
 /// What a swing is made with.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Motion {
@@ -46,6 +55,7 @@ pub fn motion(item: Option<&str>, using: bool) -> Motion {
 /// height, distance and animation strength.
 #[allow(clippy::too_many_arguments)]
 pub fn hand_offset(
+    stance: Stance,
     walk: (f32, f32),
     hurt: f32,
     motion: Motion,
@@ -79,6 +89,30 @@ pub fn hand_offset(
             hurt * 0.10,
         );
     let roll = roll + side * hurt * 0.25;
+    // Changing what is held: the hand drops further than vanilla's, drawn back and turned away,
+    // and rolls upright again as it comes up.
+    let shift = shift + vec3(side * lowered * 0.22, -lowered * 0.28, lowered * 0.12);
+    let pitch = pitch - lowered * 0.55;
+    let yaw = yaw - side * lowered * 0.35;
+    // Swimming strokes: the hand reaches forward, sweeps out and draws back. Sneaking holds it
+    // low, and a jump or a fall leaves it behind for a moment.
+    let (mut shift, mut pitch, mut yaw, mut roll) = (shift, pitch, yaw, roll);
+    if stance.swimming {
+        let stroke = ticks * 0.42;
+        let reach = stroke.sin();
+        let sweep = stroke.cos().max(0.0);
+        shift += vec3(side * sweep * 0.20, -sweep * 0.08, -reach * 0.24);
+        pitch += reach * 0.18;
+        yaw -= side * sweep * 0.45;
+        roll += side * sweep * 0.30;
+    }
+    if stance.sneaking && !stance.swimming {
+        shift += vec3(-side * 0.04, -0.07, 0.05);
+        roll += side * 0.10;
+    }
+    let drift = stance.rise.clamp(-0.6, 0.6);
+    shift.y -= drift * 0.22;
+    pitch += drift * 0.20;
     // Turned about the hand, not the eye, so it swings where it is.
     let hand = vec3(side * 0.56, -0.52, -0.72);
     let place = vec3(
@@ -89,7 +123,7 @@ pub fn hand_offset(
     Mat4::from_translation(hand + place + shift)
         * Mat4::from_rotation_y(yaw)
         * Mat4::from_rotation_x(pitch)
-        * Mat4::from_rotation_z(roll + side * lowered * 0.25)
+        * Mat4::from_rotation_z(roll + side * lowered * 0.45)
         * Mat4::from_translation(-hand)
 }
 
@@ -116,13 +150,6 @@ pub fn to_grip(left: bool, pose: Mat4) -> Mat4 {
     let grip = vec3(side * 0.58, -0.45, -0.95);
     // The resting pose's hand, so a swing still moves the arm with the item.
     Mat4::from_translation(grip - pose.transform_point3(hand_end(left)))
-}
-
-/// What running with empty hands adds to each arm: the two pump in turn.
-pub fn run_pump(left: bool, walked: f32) -> Mat4 {
-    let side = if left { -1.0 } else { 1.0 };
-    let swing = side * (walked * std::f32::consts::PI).sin();
-    Mat4::from_translation(vec3(0.0, swing * 0.10, -swing * 0.16))
 }
 
 /// The held item's size and place about its hand: the hand's size times the item's own, so 0

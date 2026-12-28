@@ -5,7 +5,7 @@
 ## 0.0.2-beta
 
 ### Baru
-- OrityPunchy, animasi orang pertama bawaan, mati secara bawaan: tangan terlihat memegang item, tiap jenis ayunan punya gerakan sendiri, dan tangan mengikuti langkah serta pukulan yang diterima. Ukuran dan posisi tangan serta item bisa diatur, di halaman File dan halaman Mods di dalam game.
+- OrityPunchy (beta), animasi orang pertama bawaan, mati secara bawaan: tangan terlihat memegang item, tiap jenis ayunan punya gerakan sendiri, dan tangan mengikuti langkah, pukulan yang diterima, berenang, jongkok, lompat dan jatuh, serta turun dan berputar saat ganti item. Ukuran dan posisi tangan serta item bisa diatur, di halaman File dan halaman Mods di dalam game.
 - Advanced Ority Settings punya bagian sendiri dengan ring Ority: Animations, Effects, Details, Rendering, dan Extras, dengan sakelar untuk tiap efek partikel dan animasi, sakelar All, dan Biome Colors.
 
 ### Ditingkatkan
