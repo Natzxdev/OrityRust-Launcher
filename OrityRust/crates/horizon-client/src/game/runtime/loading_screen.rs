@@ -657,6 +657,10 @@ impl Loading {
         if drawn && self.gui.is_some() && self.menu.pending.is_none() {
             self.title_drawn = true;
         }
+        #[cfg(target_os = "android")]
+        if self.title_drawn || self.failure.is_some() {
+            crate::android::hold_input(false);
+        }
         let diagnostic_spans = if horizon_client::spans::recording_here() {
             horizon_client::spans::take_raw()
         } else {
@@ -721,6 +725,10 @@ impl Loading {
             // The system's starting window stayed over the app until now (OrityRustActivity).
             #[cfg(target_os = "android")]
             crate::android::first_frame_shown();
+            #[cfg(target_os = "android")]
+            if !self.title_drawn && self.failure.is_none() {
+                crate::android::hold_input(true);
+            }
             // Not before the first frame: opening the output takes a moment.
             if self.audio.is_none()
                 && self.failure.is_none()

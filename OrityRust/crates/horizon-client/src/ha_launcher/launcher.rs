@@ -328,6 +328,9 @@ impl Launcher {
     }
 
     fn poll_gui_assets(&mut self) {
+        // Loading and uploading these holds the thread: touches go to the cover meanwhile.
+        #[cfg(target_os = "android")]
+        crate::android::hold_input(self.gui_loader.is_some());
         let Some(renderer) = &mut self.renderer else {
             return;
         };

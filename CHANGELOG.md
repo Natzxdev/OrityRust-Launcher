@@ -14,6 +14,7 @@
 - Diagnostic ZIPs and the in-game credits use the OrityRust name; the Starling attribution is under About > Libraries.
 
 ### Fixed
+- Fewer "isn't responding" popups while loading: touches are answered during it, with a turning spinner.
 - Phones on OpenGL ES: blocks turning black after a second (occlusion culling is off there).
 - Performance mode no longer cancels FPS Max.
 - In-game animations switched off stay off after visiting the settings.

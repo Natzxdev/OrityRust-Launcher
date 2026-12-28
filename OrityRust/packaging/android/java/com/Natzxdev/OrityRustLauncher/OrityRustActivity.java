@@ -562,6 +562,65 @@ public class OrityRustActivity extends NativeActivity {
         });
     }
 
+    /**
+     * While the native side loads, it can be busy for longer than Android waits for a touch, which
+     * brings up "isn't responding". This window, over the game's, takes the touches on the UI
+     * thread instead, and its spinner keeps turning.
+     */
+    private android.app.Dialog loadingCover;
+
+    private final Runnable uncover = new Runnable() {
+        @Override
+        public void run() {
+            if (loadingCover != null) {
+                try {
+                    loadingCover.dismiss();
+                } catch (IllegalArgumentException gone) {
+                    // The activity's window went first.
+                }
+                loadingCover = null;
+            }
+        }
+    };
+
+    public void holdInput(final boolean hold) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                View decor = getWindow().getDecorView();
+                decor.removeCallbacks(uncover);
+                if (!hold) {
+                    uncover.run();
+                    return;
+                }
+                if (loadingCover != null || isFinishing()) {
+                    return;
+                }
+                android.app.Dialog cover = new android.app.Dialog(OrityRustActivity.this,
+                        android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
+                android.widget.FrameLayout page = new android.widget.FrameLayout(OrityRustActivity.this);
+                android.widget.ProgressBar spinner = new android.widget.ProgressBar(OrityRustActivity.this);
+                int size = (int) (32 * getResources().getDisplayMetrics().density);
+                android.widget.FrameLayout.LayoutParams place =
+                        new android.widget.FrameLayout.LayoutParams(size, size,
+                                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+                place.setMargins(size / 2, size / 2, size / 2, size / 2);
+                page.addView(spinner, place);
+                cover.setContentView(page);
+                cover.setCancelable(false);
+                android.view.Window window = cover.getWindow();
+                // Not focusable: the game keeps the focus and its full screen.
+                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+                window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+                cover.show();
+                loadingCover = cover;
+                // Never left up: a load that does not report its end gets the screen back.
+                decor.postDelayed(uncover, 45000);
+            }
+        });
+    }
+
     /** The game drew its first frame: let the window show. */
     public void firstFrame() {
         StartupRecovery.shown(this);

@@ -14,6 +14,7 @@
 - ZIP diagnostik dan kredit di game memakai nama OrityRust; atribusi Starling ada di Tentang > Pustaka.
 
 ### Diperbaiki
+- Popup "tidak ada tanggapan" saat loading dikurangi: sentuhan tetap dijawab, ada putaran loading.
 - HP dengan OpenGL ES: blok jadi hitam setelah sedetik (occlusion culling dimatikan di sana).
 - Mode Performa tidak lagi membatalkan FPS Maks.
 - Animasi dalam game yang dimatikan tetap mati setelah membuka pengaturan.

@@ -481,6 +481,19 @@ pub fn open_file_access_settings() {
     });
 }
 
+/// Covers the screen while loading keeps this thread from answering touches, or uncovers it
+/// (OrityRustActivity.holdInput). Only a change is passed on.
+pub fn hold_input(hold: bool) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static HELD: AtomicBool = AtomicBool::new(false);
+    if HELD.swap(hold, Ordering::Relaxed) != hold {
+        with_activity(|env, activity| {
+            env.call_method(activity, "holdInput", "(Z)V", &[u8::from(hold).into()])
+                .map(drop)
+        });
+    }
+}
+
 /// The game drew its first frame: the activity lets its window show, and the system's
 /// starting window (the app icon) goes.
 pub fn first_frame_shown() {

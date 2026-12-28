@@ -12014,6 +12014,9 @@ impl Game<'_> {
     fn platform_first_frame(&self) {
         #[cfg(target_os = "android")]
         crate::android::first_frame_shown();
+        // A start straight into a world never draws the title screen.
+        #[cfg(target_os = "android")]
+        crate::android::hold_input(false);
     }
 }
 
