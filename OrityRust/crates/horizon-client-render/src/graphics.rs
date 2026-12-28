@@ -1002,6 +1002,8 @@ pub struct Graphics {
     pub punchy_tune: [i8; 6],
     /// Whether OrityPunchy draws the arm under a held item.
     pub punchy_items: bool,
+    /// The held item's size and x, y, z on top of the hand's, 0 to follow the hand.
+    pub punchy_item: [i8; 4],
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1186,6 +1188,7 @@ impl Default for Graphics {
             ority_punchy: false,
             punchy_tune: [0; 6],
             punchy_items: true,
+            punchy_item: [0; 4],
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1407,6 +1410,11 @@ impl Graphics {
                 "biomeColors" => g.biome_colors = flag(g.biome_colors),
                 "orityPunchy" => g.ority_punchy = flag(g.ority_punchy),
                 "orityPunchyItems" => g.punchy_items = flag(g.punchy_items),
+                "orityPunchyItem" => {
+                    for (slot, part) in g.punchy_item.iter_mut().zip(value.split(',')) {
+                        *slot = part.parse::<i8>().map_or(*slot, |v| v.clamp(-5, 5));
+                    }
+                }
                 "orityPunchyTune" => {
                     for (slot, part) in g.punchy_tune.iter_mut().zip(value.split(',')) {
                         *slot = part.parse::<i8>().map_or(*slot, |v| v.clamp(-5, 5));
@@ -1578,6 +1586,10 @@ impl Graphics {
         ] {
             text += &format!("{key}:{}\n", bool_text(on));
         }
+        text += &format!(
+            "orityPunchyItem:{}\n",
+            self.punchy_item.map(|v| v.to_string()).join(",")
+        );
         text += &format!(
             "orityPunchyTune:{}\n",
             self.punchy_tune.map(|v| v.to_string()).join(",")
@@ -2045,6 +2057,7 @@ mod tests {
             ority_punchy: false,
             punchy_tune: [0; 6],
             punchy_items: true,
+            punchy_item: [0; 4],
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,

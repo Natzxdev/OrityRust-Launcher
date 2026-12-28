@@ -20,4 +20,5 @@ What you can do:
   from another project is credited to that project instead.
 - Every change is recorded in [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG_ID.md](CHANGELOG_ID.md).
   They describe one version only: when the version changes, delete the entries and write the new
-  version's.
+  version's. Each entry says what the version has that the last released one did not: a change to
+  something first added in this version goes into that entry, not into a new line.

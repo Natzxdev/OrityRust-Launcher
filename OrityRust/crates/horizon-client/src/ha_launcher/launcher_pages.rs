@@ -6087,6 +6087,16 @@ impl Launcher {
                 let rows: Vec<(&str, &str, SettingControl<'_>)> = match self.catalog.about_tab {
                     1 => vec![
                         (
+                            "OrityPunchy",
+                            "Built-in first-person animation, off by default",
+                            SettingControl::SectionHeader("0.0.2", Icon::Info),
+                        ),
+                        (
+                            "Advanced Ority Settings",
+                            "Effect and animation switches in their own section",
+                            SettingControl::SectionHeader("0.0.2", Icon::Info),
+                        ),
+                        (
                             "OpenGL phones",
                             "Fix for blocks turning black after a second",
                             SettingControl::SectionHeader("0.0.2", Icon::Info),

@@ -3274,6 +3274,7 @@ pub mod i18n {
             "Thanks to" => "Ucapan terima kasih",
             "Components and fonts" => "Komponen dan font",
             "Licences" => "Lisensi",
+            "Effect and animation switches in their own section" => "Sakelar efek dan animasi di bagian sendiri",
             "Built-in mod by Natzxdev" => "Mod bawaan buatan Natzxdev",
             "Adjust" => "Atur",
             "On" => "Hidup",

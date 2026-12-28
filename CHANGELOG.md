@@ -4,14 +4,16 @@
 
 ## 0.0.2-beta
 
-- OrityPunchy: the arm shows under held items, swords, tools, placing and fists each move their own way, one hand when empty, and its own page in the game's Video settings.
-- OrityPunchy is listed on the Files page, with an on/off button and adjustments for hand size, arm length, spread, height, distance and punch strength.
-- The settings' side list scrolls, with every page on it.
+### New
+- OrityPunchy, a built-in first-person animation, off by default: the arm shows under held items, each kind of swing moves its own way, and hands follow walking and hits. Hand and item size and position are adjustable, on the Files page and on the game's Mods page.
+- Advanced Ority Settings has its own section with the Ority ring: Animations, Effects, Details, Rendering and Extras, with a switch for each particle effect and animation, All switches, and Biome Colors.
+
+### Improved
 - Catalog results and their pictures load faster.
-- OrityPunchy, a built-in first-person punching animation, off by default (Settings > Experimental).
-- Advanced Ority Settings is split into Animations, Effects, Details, Rendering and Extras pages, under its own heading with the Ority ring.
-- Each particle effect and animation has its own switch, with an All switch; Biome Colors can be turned off.
-- Phones that draw through OpenGL ES: occlusion culling is off, for a world whose blocks went black after a second.
-- Performance mode no longer cancels FPS Max, and it turns rain splashes off.
-- Diagnostic ZIPs are named orityrust-diagnostics.
-- The in-game credits line names OrityRust Launcher; the Starling attribution is under About > Libraries.
+- Phones on OpenGL ES update moving textures at 5 Hz, to spare the frame rate.
+- Diagnostic ZIPs and the in-game credits use the OrityRust name; the Starling attribution is under About > Libraries.
+
+### Fixed
+- Phones on OpenGL ES: blocks turning black after a second (occlusion culling is off there).
+- Performance mode no longer cancels FPS Max.
+- In-game animations switched off stay off after visiting the settings.

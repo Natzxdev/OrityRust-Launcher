@@ -44,7 +44,10 @@ pub fn motion(item: Option<&str>, using: bool) -> Motion {
 ///
 /// `tune` is the player's adjustment, -5 to 5 each, 0 as made: hand size, arm length, spread,
 /// height, distance and animation strength.
+#[allow(clippy::too_many_arguments)]
 pub fn hand_offset(
+    walk: (f32, f32),
+    hurt: f32,
     motion: Motion,
     left: bool,
     attack: f32,
@@ -65,6 +68,17 @@ pub fn hand_offset(
         Motion::Place => (vec3(-side * hit * 0.08, -hit * 0.07, -snap * 0.24), -hit * 0.20, 0.0, 0.0),
         Motion::Item => (vec3(-side * hit * 0.08, hit * 0.03, -snap * 0.12), -hit * 0.15, 0.0, side * hit * 0.18),
     };
+    // Walking swings the hands from side to side and dips them at each step; a blow jolts them
+    // back.
+    let (walked, bob) = walk;
+    let phase = walked * std::f32::consts::PI;
+    let shift = shift
+        + vec3(
+            phase.sin() * bob * 0.6,
+            -phase.cos().abs() * bob * 0.5 - hurt * 0.04,
+            hurt * 0.10,
+        );
+    let roll = roll + side * hurt * 0.25;
     // Turned about the hand, not the eye, so it swings where it is.
     let hand = vec3(side * 0.56, -0.52, -0.72);
     let place = vec3(
@@ -84,4 +98,20 @@ pub fn arm_scale(tune: [i8; 6]) -> Mat4 {
     let size = 1.0 + f32::from(tune[0]) * 0.1;
     let length = 1.0 + f32::from(tune[1]) * 0.1;
     Mat4::from_scale(vec3(size, size * length, size))
+}
+
+/// The held item's size and place about its hand: the hand's size times the item's own, so 0
+/// follows the hand, then the item's own x, y and z.
+pub fn item_offset(left: bool, tune: [i8; 6], item: [i8; 4]) -> Mat4 {
+    let side = if left { -1.0 } else { 1.0 };
+    let size = (1.0 + f32::from(tune[0]) * 0.1) * (1.0 + f32::from(item[0]) * 0.1);
+    let hand = vec3(side * 0.56, -0.52, -0.72);
+    let shift = vec3(
+        side * f32::from(item[1]) * 0.05,
+        f32::from(item[2]) * 0.05,
+        -f32::from(item[3]) * 0.06,
+    );
+    Mat4::from_translation(hand + shift)
+        * Mat4::from_scale(vec3(size, size, size))
+        * Mat4::from_translation(-hand)
 }

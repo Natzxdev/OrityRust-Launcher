@@ -2071,6 +2071,8 @@ pub enum Page {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Act {
     DiagnosticsExport,
+    /// OrityPunchy's row on the Mods page: which setting, and which way.
+    Punchy(u8, i8),
     DiagnosticsOpen,
     DiagnosticsRecord,
     DiagnosticsGpu,
@@ -2822,6 +2824,7 @@ fn native_game_rows(s: &Settings) -> Vec<Row> {
 /// has Settings there. Details opens upstream's Mods screen (`Page::Mods`).
 fn native_game_page_rows(s: &Settings) -> Vec<Row> {
     let mut rows = native_game_rows(s);
+    rows.extend(punchy_rows(s));
     if s.mods.installed.is_empty() {
         rows.push(Row::Header("horizon.mods.empty"));
         return rows;
@@ -2971,6 +2974,66 @@ enum Row {
     /// A line of red text: what was refused.
     Warning(String),
 }
+/// OrityPunchy, the built-in mod, on the Mods page: its switches, then each adjustment with a
+/// button down and one up.
+fn punchy_rows(s: &Settings) -> Vec<Row> {
+    let g = &s.horizon;
+    let key = |label: String, code: u8, step: i8| {
+        button(0.0, 0.0, 150.0, Text::literal(label), Act::Punchy(code, step))
+    };
+    let on = |v: bool| if v { "ON" } else { "OFF" };
+    let mut rows = vec![
+        Row::Header("OrityPunchy"),
+        Row::Buttons(
+            key(format!("OrityPunchy: {}", on(g.ority_punchy)), 0, 1),
+            Some(key(format!("Hands With Items: {}", on(g.punchy_items)), 1, 1)),
+        ),
+    ];
+    if !g.ority_punchy {
+        return rows;
+    }
+    let names = [
+        "Hand Size",
+        "Arm Length",
+        "Hand Spread",
+        "Hand Height",
+        "Hand Distance",
+        "Animation Strength",
+        "Item Size",
+        "Item Sideways",
+        "Item Height",
+        "Item Distance",
+    ];
+    let values = g.punchy_tune.iter().chain(&g.punchy_item);
+    for ((code, name), value) in (2u8..).zip(names).zip(values) {
+        rows.push(Row::Buttons(
+            key(format!("- {name}: {value}"), code, -1),
+            Some(key(format!("+ {name}: {value}"), code, 1)),
+        ));
+    }
+    rows
+}
+
+/// A press on one of `punchy_rows`' buttons.
+fn punchy_press(s: &mut Settings, code: u8, step: i8) {
+    let g = &mut s.horizon;
+    let index = usize::from(code);
+    let slot = match index {
+        0 => {
+            g.ority_punchy = !g.ority_punchy;
+            return;
+        }
+        1 => {
+            g.punchy_items = !g.punchy_items;
+            return;
+        }
+        2..=7 => &mut g.punchy_tune[index - 2],
+        8..=11 => &mut g.punchy_item[index - 8],
+        _ => return,
+    };
+    *slot = (*slot + step).clamp(-5, 5);
+}
+
 /// The GPU Drivers page (Android arm64, #470): the system driver or one installed driver,
 /// applied at the next start, the notice when a driver was set aside for crashing starts, and
 /// Import... for a package.
@@ -5662,6 +5725,10 @@ impl OptionsUi {
                             }
                             events.push(Event::Changed);
                         }
+                        Act::Punchy(code, step) => {
+                            punchy_press(s, *code, *step);
+                            events.push(Event::Changed);
+                        }
                         Act::ToggleMod(i) => {
                             s.mods.toggle(*i);
                             events.push(Event::Changed);
@@ -7058,6 +7125,10 @@ impl OptionsUi {
                                 s.keys.reset_all();
                                 s.mods.keys.clear();
                             }
+                            events.push(Event::Changed);
+                        }
+                        Act::Punchy(code, step) => {
+                            punchy_press(s, code, step);
                             events.push(Event::Changed);
                         }
                         Act::ToggleMod(i) => {

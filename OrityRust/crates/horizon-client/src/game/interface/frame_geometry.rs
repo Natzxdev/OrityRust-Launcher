@@ -317,6 +317,13 @@ impl Game<'_> {
                 let motion = horizon_client::ority_punchy::motion(name, self.right);
                 to_world
                     * horizon_client::ority_punchy::hand_offset(
+                        (
+                            self.avatar.backwards_interpolated_walk_distance(a),
+                            self.avatar.interpolated_bob(a),
+                        ),
+                        self.player.as_ref().map_or(0.0, |p| {
+                            (p.health.hurt_animation_time as f32 - a).max(0.0) / 10.0
+                        }),
                         motion,
                         left,
                         attack,
@@ -351,6 +358,18 @@ impl Game<'_> {
                 continue;
             };
             let item_id = self.rendered_item_id(&stack.item);
+            // OrityPunchy: the item takes the hand's size and its own adjustments.
+            let arm_world = to_world;
+            let to_world = if punchy && maps::map_id(&stack).is_none() {
+                to_world
+                    * horizon_client::ority_punchy::item_offset(
+                        left,
+                        self.settings.horizon.punchy_tune,
+                        self.settings.horizon.punchy_item,
+                    )
+            } else {
+                to_world
+            };
             // OrityPunchy shows the arm that holds it (maps draw their own arms).
             if punchy
                 && self.settings.horizon.punchy_items
@@ -362,7 +381,7 @@ impl Game<'_> {
                     -0.14,
                     0.04,
                 ));
-                let m = to_world
+                let m = arm_world
                     * under
                     * horizon_client::first_person::player_arm_pose(left, inverse_height, attack)
                     * horizon_client::ority_punchy::arm_scale(self.settings.horizon.punchy_tune);

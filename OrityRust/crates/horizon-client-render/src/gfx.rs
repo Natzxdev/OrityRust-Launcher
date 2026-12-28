@@ -8238,6 +8238,15 @@ impl Renderer {
     }
     fn animate(&mut self, encoder: &mut wgpu::CommandEncoder, tick: u64, cull_inactive: bool) {
         let active = cull_inactive.then_some(&self.active_animated_layers[..]);
+        // A phone drawing through OpenGL ES spends much of its frame uploading moving textures:
+        // there they step at 5 Hz, not 20.
+        let tick = if cfg!(target_os = "android")
+            && self.adapter.get_info().backend == wgpu::Backend::Gl
+        {
+            tick - tick % 4
+        } else {
+            tick
+        };
         self.animations.animate_modes(
             encoder,
             &mut self.uploads,
