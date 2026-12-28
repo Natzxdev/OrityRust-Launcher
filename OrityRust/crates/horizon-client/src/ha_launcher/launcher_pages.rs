@@ -383,11 +383,6 @@ pub(super) enum Action {
     ToggleSuperPerf,
     ToggleBatteryPerf,
     ToggleMaxFpsMode,
-    ToggleOrityPunchy,
-    PunchyOpen,
-    PunchyClose,
-    PunchyReset,
-    PunchyStep(u8, bool),
     PerfMode(u8),
     ToggleZeroLatencyTouch,
     ToggleFastChunkUpload,
@@ -2584,81 +2579,6 @@ impl Launcher {
                 }
             }
         }
-        if self.punchy_open && page != Page::Installed {
-            self.punchy_open = false;
-        }
-        if self.punchy_open {
-            // Over the whole page: nothing behind it takes a tap.
-            self.list_targets.clear();
-            self.targets
-                .push(([0.0, 0.0, w, h], Action::InstallerCard));
-            let width = (w - 32.0).min(440.0);
-            let height = 300.0;
-            let x = (w - width) * 0.5;
-            let y = ((h - height) * 0.5).max(6.0);
-            ui.rounded(0.0, 0.0, w, h, 0.0, color::hex(0x040A16, 150));
-            ui.rounded(x, y, width, height, 16.0, my3_modal());
-            ui.border(x, y, width, height, 16.0, my3_accent());
-            ui.text(Face::SemiBold, 17.0, x + 20.0, y + 14.0, my3_text(), "OrityPunchy");
-            let tune = self.catalog.config.punchy_tune;
-            for (i, name) in [
-                "Hand size",
-                "Arm length",
-                "Hand spread",
-                "Hand height",
-                "Hand distance",
-                "Punch strength",
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let row = y + 46.0 + i as f32 * 33.0;
-                ui.text(Face::Regular, 13.0, x + 20.0, row + 8.0, my3_text(), name);
-                button(
-                    &mut ui,
-                    &mut self.targets,
-                    [x + width - 164.0, row, 44.0, 29.0],
-                    "-",
-                    Action::PunchyStep(i as u8, false),
-                    false,
-                );
-                let value = format!("{:+}", tune[i]);
-                let value = if tune[i] == 0 { "0".to_owned() } else { value };
-                ui.text(
-                    Face::Medium,
-                    13.0,
-                    x + width - 100.0,
-                    row + 8.0,
-                    my3_accent(),
-                    &value,
-                );
-                button(
-                    &mut ui,
-                    &mut self.targets,
-                    [x + width - 64.0, row, 44.0, 29.0],
-                    "+",
-                    Action::PunchyStep(i as u8, true),
-                    false,
-                );
-            }
-            let half = (width - 52.0) * 0.5;
-            button(
-                &mut ui,
-                &mut self.targets,
-                [x + 20.0, y + height - 46.0, half, 36.0],
-                "Reset",
-                Action::PunchyReset,
-                false,
-            );
-            button(
-                &mut ui,
-                &mut self.targets,
-                [x + 32.0 + half, y + height - 46.0, half, 36.0],
-                "Done",
-                Action::PunchyClose,
-                true,
-            );
-        }
         if !self.exit_confirmation
             && let Some(alert) = &self.catalog.alert
         {
@@ -2666,6 +2586,8 @@ impl Launcher {
             let width = (w - 32.0).min(520.0);
             let mut lines: Vec<String> = Vec::new();
             let mut line = String::new();
+            // Translated whole, before it is split into lines.
+            let alert = crate::android_control_theme::i18n::tr(alert);
             for word in alert.split_whitespace() {
                 let next = if line.is_empty() {
                     word.to_owned()
@@ -3067,31 +2989,14 @@ impl Launcher {
                     content_x + 54.0,
                     top + 10.0,
                     my3_text(),
-                    "OrityPunchy (beta)",
+                    "OrityPunchy",
                 );
                 ui.hint_line(
                     content_x + 54.0,
                     top + 32.0,
                     (content_w - 240.0).max(80.0),
-                    "Built-in mod by Natzxdev",
+                    "Coming Soon",
                     my3_muted(),
-                );
-                button(
-                    ui,
-                    &mut self.targets,
-                    [content_x + content_w - 180.0, top + 12.0, 96.0, 34.0],
-                    "Adjust",
-                    Action::PunchyOpen,
-                    false,
-                );
-                let on = self.catalog.config.ority_punchy;
-                button(
-                    ui,
-                    &mut self.targets,
-                    [content_x + content_w - 76.0, top + 12.0, 64.0, 34.0],
-                    if on { "On" } else { "Off" },
-                    Action::ToggleOrityPunchy,
-                    on,
                 );
                 top += 66.0;
             }
@@ -5947,11 +5852,6 @@ impl Launcher {
                             Action::ToggleExperimentalLeaves,
                         ),
                     ),
-                    (
-                        "OrityPunchy (beta)",
-                        "First-person punching with both fists and weighty swings",
-                        SettingControl::Toggle(c.ority_punchy, Action::ToggleOrityPunchy),
-                    ),
                 ];
 
                 ui.set_clip(Some([
@@ -6087,8 +5987,8 @@ impl Launcher {
                 let rows: Vec<(&str, &str, SettingControl<'_>)> = match self.catalog.about_tab {
                     1 => vec![
                         (
-                            "OrityPunchy (beta)",
-                            "Built-in first-person animation, off by default",
+                            "OrityPunchy",
+                            "Coming Soon",
                             SettingControl::SectionHeader("0.0.2", Icon::Info),
                         ),
                         (
@@ -6291,8 +6191,8 @@ impl Launcher {
                             SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),
                         (
-                            "OrityPunchy (beta)",
-                            "Built-in first-person animation, off by default",
+                            "OrityPunchy",
+                            "Coming Soon",
                             SettingControl::SectionHeader("© Natzxdev", Icon::Info),
                         ),
                         (
@@ -6646,25 +6546,6 @@ impl Launcher {
                 }
                 c.save(&self.home)?;
                 c.apply_experimental_to_game(&self.home);
-            }
-            Some(Action::PunchyOpen) => self.punchy_open = true,
-            Some(Action::PunchyClose) => self.punchy_open = false,
-            Some(Action::PunchyReset) => {
-                self.catalog.config.punchy_tune = [0; 6];
-                self.catalog.config.save(&self.home)?;
-                self.catalog.config.apply_experimental_to_game(&self.home);
-            }
-            Some(Action::PunchyStep(index, up)) => {
-                if let Some(value) = self.catalog.config.punchy_tune.get_mut(usize::from(index)) {
-                    *value = (*value + if up { 1 } else { -1 }).clamp(-5, 5);
-                }
-                self.catalog.config.save(&self.home)?;
-                self.catalog.config.apply_experimental_to_game(&self.home);
-            }
-            Some(Action::ToggleOrityPunchy) => {
-                self.catalog.config.ority_punchy = !self.catalog.config.ority_punchy;
-                self.catalog.config.save(&self.home)?;
-                self.catalog.config.apply_experimental_to_game(&self.home);
             }
             Some(Action::ToggleMaxFpsMode) => {
                 self.catalog.config.max_fps_mode = !self.catalog.config.max_fps_mode;

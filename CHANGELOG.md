@@ -5,16 +5,18 @@
 ## 0.0.2-beta
 
 ### New
-- OrityPunchy (beta), a built-in first-person animation, off by default: the arm shows under held items, each kind of swing moves its own way, and hands follow walking, hits, swimming, sneaking, jumping and falling, and drop and roll when the held item changes. Hand and item size and position are adjustable, on the Files page and on the game's Mods page.
+- OrityPunchy, a built-in first-person animation: Coming Soon (switched off for now).
 - Advanced Ority Settings has its own section with the Ority ring: Animations, Effects, Details, Rendering and Extras, with a switch for each particle effect and animation, All switches, and Biome Colors.
 
 ### Improved
 - Catalog results and their pictures load faster.
+- Loading screens show a straight filling bar.
 - Phones on OpenGL ES update moving textures at 5 Hz, to spare the frame rate.
 - Diagnostic ZIPs and the in-game credits use the OrityRust name; the Starling attribution is under About > Libraries.
 
 ### Fixed
-- Fewer "isn't responding" popups while loading: touches are answered during it, with a turning spinner.
+- Fewer "isn't responding" popups while loading: touches are answered during it, and the launcher menu takes taps while its artwork loads.
+- Catalog shaders the game can't draw yet (shader API 0.2) say so instead of failing to install.
 - Phones on OpenGL ES: blocks turning black after a second (occlusion culling is off there).
 - Performance mode no longer cancels FPS Max.
 - In-game animations switched off stay off after visiting the settings.

@@ -781,7 +781,7 @@ fn compile_from_store(
     )?
     else {
         return Ok(FromStore::NotHere(
-            "The mod store has no builds yet. Try again later.".into(),
+            "The mod store has no builds yet. Use GitHub (slower) to compile instead.".into(),
         ));
     };
     // Only this game's build: a library of another one doesn't load here.

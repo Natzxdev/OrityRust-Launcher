@@ -400,7 +400,8 @@ impl Config {
             settings.horizon.upload_budget_kib = settings.horizon.upload_budget_kib.max(4096);
         }
         settings.horizon.cave_culling = true;
-        settings.horizon.ority_punchy = self.ority_punchy;
+        // Locked while unfinished ("Coming Soon").
+        settings.horizon.ority_punchy = false;
         settings.horizon.punchy_tune = self.punchy_tune;
         // Entity culling stays the player's choice in the game's Video Settings (three modes).
         // OrityRust's game reads the rest from its graphics settings (horizon-graphics.txt): the

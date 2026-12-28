@@ -553,7 +553,7 @@ impl Loading {
             let console_due = self
                 .menu
                 .diagnostic_frame
-                .is_none_or(|last| last.elapsed() >= Duration::from_millis(200));
+                .is_none_or(|last| last.elapsed() >= Duration::from_millis(33));
             // Poll the loader without competing for the device while the game renderer builds.
             if self.world_renderer.is_none()
                 && console_due
@@ -866,8 +866,11 @@ impl Loading {
         // hold that lock past wgpu's timeout while the boot renderer is drawing on Android.
         #[cfg(target_os = "android")]
         if boot.info().backend == wgpu::Backend::Gl {
+            // This thread is busy for the whole build: keep Android from calling it unresponsive.
+            crate::android::hold_input(true);
             let built = startup::time("renderer.world", || parts.build(None, Some(lent)))
                 .map(|(renderer, pixels)| (renderer, pixels.into_owned()));
+            crate::android::hold_input(false);
             // As a build on the thread that fails (`poll_world_renderer`): these resources are
             // done with. Android keeps the loop running after a failure, and would build from
             // them again every frame.

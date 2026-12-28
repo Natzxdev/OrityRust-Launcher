@@ -68,8 +68,6 @@ pub(super) struct Launcher {
     pub(super) diagnostics_modal_open: bool,
     /// The mod download popup was hidden; the download goes on.
     pub(super) download_hidden: bool,
-    /// OrityPunchy's adjustment popup is open.
-    pub(super) punchy_open: bool,
     focus: Option<usize>,
     /// When the next frame is due; input pulls it to now.
     next_frame: Instant,
@@ -231,7 +229,6 @@ impl Launcher {
             launch_pending_tick: false,
             diagnostics_modal_open: false,
             download_hidden: false,
-            punchy_open: false,
             pending_focus: None,
             diagnostic_export: None,
         }
@@ -328,9 +325,10 @@ impl Launcher {
     }
 
     fn poll_gui_assets(&mut self) {
-        // Loading and uploading these holds the thread: touches go to the cover meanwhile.
+        // Only the upload below holds this thread (the load has its own): cover touches just for it,
+        // so the menu answers while the assets are still loading.
         #[cfg(target_os = "android")]
-        crate::android::hold_input(self.gui_loader.is_some());
+        crate::android::hold_input(self.gui_loader.as_ref().is_some_and(|w| w.is_finished()));
         let Some(renderer) = &mut self.renderer else {
             return;
         };
@@ -358,6 +356,8 @@ impl Launcher {
             }
             Err(_) => log::warn!("Launcher: GUI asset loading stopped unexpectedly"),
         }
+        #[cfg(target_os = "android")]
+        crate::android::hold_input(false);
     }
 
     fn request_back(&mut self) {
@@ -386,8 +386,6 @@ impl Launcher {
             // Back closes the popup.
         } else if self.catalog.alert.take().is_some() {
             // Back closes the error.
-        } else if self.punchy_open {
-            self.punchy_open = false;
         } else if self.catalog.busy() && self.catalog.downloading.is_some() && !self.download_hidden {
             self.download_hidden = true;
         } else if self.installer.active() && !self.installer.hidden {
@@ -480,15 +478,6 @@ impl Launcher {
         crate::ha_launcher::configure_input_mode(self.catalog.config.input_host);
         crate::ha_launcher::device_runtime::configure(self.catalog.config.device);
         crate::ha_launcher::platform::hide();
-        if installed {
-            // OrityPunchy can also be set in the game: what the game saved wins.
-            let saved = self.catalog.config.game_home(&self.home).join("options.txt");
-            if saved.exists() {
-                let game = crate::ha_launcher::client::settings::Settings::load(&saved);
-                self.catalog.config.ority_punchy = game.horizon.ority_punchy;
-                self.catalog.config.punchy_tune = game.horizon.punchy_tune;
-            }
-        }
         self.catalog.config.save(&self.home)?;
         if installed {
             self.catalog.config.apply_experimental_to_game(&self.home);

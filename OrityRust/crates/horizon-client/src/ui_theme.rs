@@ -791,7 +791,12 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
         tagline,
     );
     let (cx, below) = (ui.w / 2.0, top + block + 36.0);
-    ui.block_loader(cx, below, 40.0, loader_clock(), color::ACCENT);
+    // A straight bar that fills from empty to full, then starts again.
+    let bar_w = (ui.w * 0.34).clamp(160.0, 320.0);
+    let filled = (loader_clock().rem_euclid(2.4) / 2.0).min(1.0);
+    let track = color::with_alpha(BOOT_LOG, 0.28);
+    ui.rounded(cx - bar_w / 2.0, below, bar_w, 6.0, 3.0, track);
+    ui.rounded(cx - bar_w / 2.0, below, (bar_w * filled).max(6.0), 6.0, 3.0, color::ACCENT);
     ui.finish();
 }
 

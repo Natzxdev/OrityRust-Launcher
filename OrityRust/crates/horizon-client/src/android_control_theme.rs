@@ -2139,20 +2139,12 @@ impl<'a> Ui<'a> {
                 "OrityRust Launcher",
             );
         }
-        // Five blocks hopping one after another.
-        let size = 12.0;
-        let step = 20.0;
-        for i in 0..5 {
-            let phase = (elapsed * 6.0 - i as f32 * 0.7).sin().max(0.0);
-            self.rounded(
-                cx - 2.0 * step + i as f32 * step - size * 0.5,
-                title_y + 52.0 - phase * 12.0,
-                size,
-                size,
-                2.0,
-                color::with_alpha(theme.accent, (0.45 + 0.55 * phase) * dissolve),
-            );
-        }
+        // A straight bar, full when the intro ends.
+        let bar_w = (w * 0.3).clamp(140.0, 260.0);
+        let filled = (elapsed / 1.4).clamp(0.0, 1.0);
+        let bar_y = title_y + 48.0;
+        self.rounded(cx - bar_w * 0.5, bar_y, bar_w, 6.0, 3.0, color::with_alpha(theme.text_primary, 0.2 * dissolve));
+        self.rounded(cx - bar_w * 0.5, bar_y, (bar_w * filled).max(6.0), 6.0, 3.0, color::with_alpha(theme.accent, dissolve));
         let _ = status_text;
     }
 }
@@ -3121,6 +3113,8 @@ pub mod i18n {
     fn word(text: &str) -> Option<&'static str> {
         Some(match text {
             "Install failed" => "Gagal memasang",
+            "Coming Soon" => "Segera hadir",
+            "This shader needs shader API 0.2, which the game can't draw yet. Pick another pack." => "Shader ini butuh shader API 0.2 yang belum bisa digambar game. Pilih pack lain.",
             "Downloading Java Edition 26.3 client.jar" => "Mengunduh client.jar Java Edition 26.3",
             "Diagnostics & Runtime Health Summary" => "Ringkasan diagnostik & kesehatan",
             "Singleplayer / Tap to set" => "Singleplayer / ketuk untuk atur",
@@ -3285,9 +3279,6 @@ pub mod i18n {
             "Hand distance" => "Jarak tangan",
             "Punch strength" => "Kekuatan pukulan",
             "Reset" => "Atur ulang",
-            "OrityPunchy (beta)" => "OrityPunchy (beta)",
-            "First-person punching with both fists and weighty swings" => "Pukulan orang pertama dua tangan dengan ayunan berbobot",
-            "Built-in first-person animation, off by default" => "Animasi orang pertama bawaan, bawaannya mati",
             "OpenGL phones" => "HP OpenGL",
             "Fix for blocks turning black after a second" => "Perbaikan blok jadi hitam setelah sedetik",
             "Performance" => "Performa",

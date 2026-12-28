@@ -1411,7 +1411,8 @@ impl Graphics {
                 "fxCelebration" => g.fx_celebration = flag(g.fx_celebration),
                 "fxAmbient" => g.fx_ambient = flag(g.fx_ambient),
                 "biomeColors" => g.biome_colors = flag(g.biome_colors),
-                "orityPunchy" => g.ority_punchy = flag(g.ority_punchy),
+                // Locked while unfinished ("Coming Soon"): a saved "on" is ignored.
+                "orityPunchy" => g.ority_punchy = false,
                 "orityPunchyItems" => g.punchy_items = flag(g.punchy_items),
                 "orityPunchyItem" => {
                     for (slot, part) in g.punchy_item.iter_mut().zip(value.split(',')) {

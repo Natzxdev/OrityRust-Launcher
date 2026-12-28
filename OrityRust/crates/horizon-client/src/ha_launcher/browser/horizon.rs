@@ -340,6 +340,7 @@ fn version_of(
         blocked: index
             .revoked(&p.id, &v.file.sha256)
             .map(|r| format!("taken down: {}", r.reason))
+            .or_else(|| undrawable(p, v).then(|| UNDRAWABLE_SHADER.to_string()))
             .or_else(|| needs_newer(v, level).then(|| NEEDS_NEWER.to_string())),
     }
 }
@@ -576,7 +577,7 @@ fn install_from(
     // one version at a time until one it can load.
     let mut refused = Vec::new();
     for v in p.versions.iter().filter(|v| v.game == GAME) {
-        if index.revoked(&p.id, &v.file.sha256).is_some() || needs_newer(v, level) {
+        if index.revoked(&p.id, &v.file.sha256).is_some() || undrawable(p, v) || needs_newer(v, level) {
             continue;
         }
         match install_version(index, local, p, v, home, progress) {
@@ -607,20 +608,34 @@ fn newest<'a>(
     level: Option<u32>,
 ) -> Result<&'a index::Version, String> {
     let (mut taken_down, mut too_new) = (None, false);
+    let mut undrawn: Option<&str> = None;
     for v in p.versions.iter().filter(|v| v.game == GAME) {
         if let Some(r) = index.revoked(&p.id, &v.file.sha256) {
             taken_down.get_or_insert(r);
+        } else if undrawable(p, v) {
+            undrawn.get_or_insert(UNDRAWABLE_SHADER);
         } else if needs_newer(v, level) {
             too_new = true;
         } else {
             return Ok(v);
         }
     }
+    if let Some(reason) = undrawn {
+        return Err(reason.to_owned());
+    }
     Err(match taken_down {
         _ if too_new => format!("{} {NEEDS_NEWER}: update it first.", p.name),
         Some(r) => format!("{} was taken down: {}", p.name, r.reason),
         None => format!("{} has no version for {GAME} to install.", p.name),
     })
+}
+
+const UNDRAWABLE_SHADER: &str =
+    "This shader needs shader API 0.2, which the game can't draw yet. Pick another pack.";
+
+/// Shader packs of an API the game only draws behind a developer switch.
+fn undrawable(p: &index::Project, v: &index::Version) -> bool {
+    p.kind == index::Kind::Shader && v.api != "0.1"
 }
 
 const NEEDS_NEWER: &str = "needs a newer Horizon than the game you play";

@@ -565,7 +565,7 @@ public class OrityRustActivity extends NativeActivity {
     /**
      * While the native side loads, it can be busy for longer than Android waits for a touch, which
      * brings up "isn't responding". This window, over the game's, takes the touches on the UI
-     * thread instead, and its spinner keeps turning.
+     * thread instead. Nothing is drawn on it.
      */
     private android.app.Dialog loadingCover;
 
@@ -598,15 +598,6 @@ public class OrityRustActivity extends NativeActivity {
                 }
                 android.app.Dialog cover = new android.app.Dialog(OrityRustActivity.this,
                         android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
-                android.widget.FrameLayout page = new android.widget.FrameLayout(OrityRustActivity.this);
-                android.widget.ProgressBar spinner = new android.widget.ProgressBar(OrityRustActivity.this);
-                int size = (int) (32 * getResources().getDisplayMetrics().density);
-                android.widget.FrameLayout.LayoutParams place =
-                        new android.widget.FrameLayout.LayoutParams(size, size,
-                                android.view.Gravity.BOTTOM | android.view.Gravity.END);
-                place.setMargins(size / 2, size / 2, size / 2, size / 2);
-                page.addView(spinner, place);
-                cover.setContentView(page);
                 cover.setCancelable(false);
                 android.view.Window window = cover.getWindow();
                 // Not focusable: the game keeps the focus and its full screen.
