@@ -218,6 +218,10 @@ impl Game<'_> {
         // for every item but spears).
         let swing = self.swing.animation(a);
         let punchy = self.settings.horizon.ority_punchy;
+        // OrityPunchy: running with both hands empty pumps both arms.
+        let running = punchy
+            && self.player.as_ref().is_some_and(|p| p.sprinting)
+            && self.visible_hand_items().iter().all(Option::is_none);
         let attacks = Hand::BOTH.map(|h| {
             if self.swing.attack_hand() == h {
                 swing
@@ -259,7 +263,7 @@ impl Game<'_> {
                 Some(Hand::Main) => false,
             };
         for (i, (hand, item)) in Hand::BOTH.into_iter().zip(items).enumerate() {
-            if !shown[i] {
+            if !shown[i] && !running {
                 continue;
             }
             let scale = item.as_ref().map_or(1.0, |stack| {
@@ -342,14 +346,23 @@ impl Game<'_> {
                 // renderArmWithItem: only the main hand's empty arm shows,
                 // on the main arm (the left one with the main hand set to
                 // left), and not while the player is invisible.
-                if hand == Hand::Off || self.own_invisible() {
+                if (hand == Hand::Off && !running) || self.own_invisible() {
                     continue;
                 }
                 // renderPlayerArm
+                let to_world = if running {
+                    to_world
+                        * horizon_client::ority_punchy::run_pump(
+                            left,
+                            self.avatar.backwards_interpolated_walk_distance(a),
+                        )
+                } else {
+                    to_world
+                };
                 let m = to_world
                     * horizon_client::first_person::player_arm_pose(left, inverse_height, attack);
                 let m = if punchy {
-                    m * horizon_client::ority_punchy::arm_scale(self.settings.horizon.punchy_tune)
+                    m * horizon_client::ority_punchy::arm_scale(left, self.settings.horizon.punchy_tune)
                 } else {
                     m
                 };
@@ -366,6 +379,7 @@ impl Game<'_> {
                         left,
                         self.settings.horizon.punchy_tune,
                         self.settings.horizon.punchy_item,
+                        self.settings.horizon.punchy_tilt,
                     )
             } else {
                 to_world
@@ -376,15 +390,15 @@ impl Game<'_> {
                 && !self.own_invisible()
                 && maps::map_id(&stack).is_none()
             {
-                let under = glam::Mat4::from_translation(glam::vec3(
-                    if left { -0.04 } else { 0.04 },
-                    -0.14,
-                    0.04,
-                ));
+                // The arm's hand goes to the item's grip, whatever the arm's pose.
+                let rest = horizon_client::first_person::player_arm_pose(left, 0.0, 0.0);
                 let m = arm_world
-                    * under
-                    * horizon_client::first_person::player_arm_pose(left, inverse_height, attack)
-                    * horizon_client::ority_punchy::arm_scale(self.settings.horizon.punchy_tune);
+                    * horizon_client::ority_punchy::to_grip(left, rest)
+                    * horizon_client::first_person::player_arm_pose(left, inverse_height, 0.0)
+                    * horizon_client::ority_punchy::arm_scale(
+                        left,
+                        self.settings.horizon.punchy_tune,
+                    );
                 runs.push((out.len() as u32, 0));
                 self.first_person_arm(left, m, packed, a, &mut out);
             }

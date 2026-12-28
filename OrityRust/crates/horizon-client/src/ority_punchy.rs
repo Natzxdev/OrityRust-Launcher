@@ -62,7 +62,7 @@ pub fn hand_offset(
     let snap = (attack.sqrt() * std::f32::consts::PI).sin() * power;
     let breath = (ticks * 0.09).sin() * 0.008;
     let (shift, pitch, yaw, roll) = match motion {
-        Motion::Fist => (vec3(-side * hit * 0.14, hit * 0.08, -snap * 0.30), 0.0, 0.0, side * hit * 0.20),
+        Motion::Fist => (vec3(-side * hit * 0.22, hit * 0.14, -snap * 0.42), 0.0, 0.0, side * hit * 0.20),
         Motion::Sword => (vec3(-side * snap * 0.28, hit * 0.06, -hit * 0.08), 0.0, side * snap * 0.55, side * hit * 0.55),
         Motion::Tool => (vec3(-side * hit * 0.06, -hit * 0.06, -hit * 0.14), -snap * 0.60, 0.0, side * hit * 0.12),
         Motion::Place => (vec3(-side * hit * 0.08, -hit * 0.07, -snap * 0.24), -hit * 0.20, 0.0, 0.0),
@@ -93,16 +93,41 @@ pub fn hand_offset(
         * Mat4::from_translation(-hand)
 }
 
-/// The arm's size and length, for after its pose.
-pub fn arm_scale(tune: [i8; 6]) -> Mat4 {
+/// The end of the arm, the hand, in the arm model's own space (blocks).
+fn hand_end(left: bool) -> glam::Vec3 {
+    vec3(if left { 0.375 } else { -0.375 }, 0.75, 0.0)
+}
+
+/// The arm's size and length, for after its pose: grown about the hand, which so stays on what
+/// it holds.
+pub fn arm_scale(left: bool, tune: [i8; 6]) -> Mat4 {
     let size = 1.0 + f32::from(tune[0]) * 0.1;
     let length = 1.0 + f32::from(tune[1]) * 0.1;
-    Mat4::from_scale(vec3(size, size * length, size))
+    let hand = hand_end(left);
+    Mat4::from_translation(hand)
+        * Mat4::from_scale(vec3(size, size * length, size))
+        * Mat4::from_translation(-hand)
+}
+
+/// What moves an arm posed by `pose` (in view space) so that its hand is at the grip of the
+/// item held in that hand.
+pub fn to_grip(left: bool, pose: Mat4) -> Mat4 {
+    let side = if left { -1.0 } else { 1.0 };
+    let grip = vec3(side * 0.58, -0.45, -0.95);
+    // The resting pose's hand, so a swing still moves the arm with the item.
+    Mat4::from_translation(grip - pose.transform_point3(hand_end(left)))
+}
+
+/// What running with empty hands adds to each arm: the two pump in turn.
+pub fn run_pump(left: bool, walked: f32) -> Mat4 {
+    let side = if left { -1.0 } else { 1.0 };
+    let swing = side * (walked * std::f32::consts::PI).sin();
+    Mat4::from_translation(vec3(0.0, swing * 0.10, -swing * 0.16))
 }
 
 /// The held item's size and place about its hand: the hand's size times the item's own, so 0
 /// follows the hand, then the item's own x, y and z.
-pub fn item_offset(left: bool, tune: [i8; 6], item: [i8; 4]) -> Mat4 {
+pub fn item_offset(left: bool, tune: [i8; 6], item: [i8; 4], tilt: i8) -> Mat4 {
     let side = if left { -1.0 } else { 1.0 };
     let size = (1.0 + f32::from(tune[0]) * 0.1) * (1.0 + f32::from(item[0]) * 0.1);
     let hand = vec3(side * 0.56, -0.52, -0.72);
@@ -113,5 +138,6 @@ pub fn item_offset(left: bool, tune: [i8; 6], item: [i8; 4]) -> Mat4 {
     );
     Mat4::from_translation(hand + shift)
         * Mat4::from_scale(vec3(size, size, size))
+        * Mat4::from_rotation_z(side * f32::from(tilt) * 0.14)
         * Mat4::from_translation(-hand)
 }

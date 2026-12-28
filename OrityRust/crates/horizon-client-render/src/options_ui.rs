@@ -3003,14 +3003,16 @@ fn punchy_rows(s: &Settings) -> Vec<Row> {
         "Item Sideways",
         "Item Height",
         "Item Distance",
+        "Item Tilt",
     ];
-    let values = g.punchy_tune.iter().chain(&g.punchy_item);
+    let values = g.punchy_tune.iter().chain(&g.punchy_item).chain([&g.punchy_tilt]);
     for ((code, name), value) in (2u8..).zip(names).zip(values) {
         rows.push(Row::Buttons(
             key(format!("- {name}: {value}"), code, -1),
             Some(key(format!("+ {name}: {value}"), code, 1)),
         ));
     }
+    rows.push(Row::Buttons(key("Reset Adjustments".to_owned(), 13, 0), None));
     rows
 }
 
@@ -3029,6 +3031,14 @@ fn punchy_press(s: &mut Settings, code: u8, step: i8) {
         }
         2..=7 => &mut g.punchy_tune[index - 2],
         8..=11 => &mut g.punchy_item[index - 8],
+        12 => &mut g.punchy_tilt,
+        // Every adjustment back to as made.
+        13 => {
+            g.punchy_tune = [0; 6];
+            g.punchy_item = [0; 4];
+            g.punchy_tilt = 0;
+            return;
+        }
         _ => return,
     };
     *slot = (*slot + step).clamp(-5, 5);

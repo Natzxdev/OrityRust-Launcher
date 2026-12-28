@@ -1004,6 +1004,8 @@ pub struct Graphics {
     pub punchy_items: bool,
     /// The held item's size and x, y, z on top of the hand's, 0 to follow the hand.
     pub punchy_item: [i8; 4],
+    /// The held item's lean in the hand, -5 to 5.
+    pub punchy_tilt: i8,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
@@ -1189,6 +1191,7 @@ impl Default for Graphics {
             punchy_tune: [0; 6],
             punchy_items: true,
             punchy_item: [0; 4],
+            punchy_tilt: 0,
             dither_cutout_mips: false,
             present_mode: PresentMode::Auto,
             pacing: Pacing::Efficient,
@@ -1415,6 +1418,9 @@ impl Graphics {
                         *slot = part.parse::<i8>().map_or(*slot, |v| v.clamp(-5, 5));
                     }
                 }
+                "orityPunchyTilt" => {
+                    g.punchy_tilt = value.parse::<i8>().map_or(0, |v| v.clamp(-5, 5));
+                }
                 "orityPunchyTune" => {
                     for (slot, part) in g.punchy_tune.iter_mut().zip(value.split(',')) {
                         *slot = part.parse::<i8>().map_or(*slot, |v| v.clamp(-5, 5));
@@ -1590,6 +1596,7 @@ impl Graphics {
             "orityPunchyItem:{}\n",
             self.punchy_item.map(|v| v.to_string()).join(",")
         );
+        text += &format!("orityPunchyTilt:{}\n", self.punchy_tilt);
         text += &format!(
             "orityPunchyTune:{}\n",
             self.punchy_tune.map(|v| v.to_string()).join(",")
@@ -2058,6 +2065,7 @@ mod tests {
             punchy_tune: [0; 6],
             punchy_items: true,
             punchy_item: [0; 4],
+            punchy_tilt: 0,
             dither_cutout_mips: true,
             present_mode: PresentMode::Mailbox,
             pacing: Pacing::Precise,
