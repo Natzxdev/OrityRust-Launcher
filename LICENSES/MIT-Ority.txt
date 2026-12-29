@@ -24,5 +24,5 @@ SOFTWARE.
 
 Name, logo and icon (added by Natzxdev; the MIT terms above are unchanged):
 The "Ority" and "OrityRust" names, logos and app icons are not licensed by the
-text above. Any modified version must use its own name, logo, app icon and
-application id. See TRADEMARK.md.
+text above. A modified version that is shared, distributed or
+published must use its own name, logo, app icon and application id. See TRADEMARK.md.
