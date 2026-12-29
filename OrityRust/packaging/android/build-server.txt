@@ -1,1 +1,1 @@
-https://starling-compile.Natzxdev.workers.dev
+https://orityrust-build.mod-build.workers.dev
