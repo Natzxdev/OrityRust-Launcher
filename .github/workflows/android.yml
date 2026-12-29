@@ -223,7 +223,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The release's text is this version's changelog, then the copyright and unofficial notes.
+          { sed '/^<!--/d; /^# Changelog$/d' ../CHANGELOG.md
+            echo
+            sed '1d; /^See CHANGELOG/d' packaging/android/release-notes.md; } > target/android/notes.md
           gh release create "$GITHUB_REF_NAME" target/android/orityrust-*.apk \
             target/android/OrityRustVisuals.zip \
-            --title "OrityRust $GITHUB_REF_NAME" --notes-file packaging/android/release-notes.md \
+            --title "OrityRust $GITHUB_REF_NAME" --notes-file target/android/notes.md \
             --latest
