@@ -15,8 +15,10 @@ else's application, launcher, mod or server plugin may not.
 
 ## Any modification means a new name and logo
 
-**If you change the code at all, even a single line, and even if the build is only for your own use, you must
-replace the name, logo, app icon and application id with your own.** Only Natzxdev's own products are exempt.
+**If you change the code at all, even a single line, you must change the name and icon (and the logo and
+application id).** This applies to every use: for yourself only, shared with others, distributed, public or any
+other way. It keeps people from mistaking a modified app, or changed features, for the official one.
+Only Natzxdev's own products are exempt.
 
 ## Not allowed without written permission from Natzxdev
 
@@ -39,7 +41,8 @@ Horizon or other projects (see [NOTICE.md](NOTICE.md)).
 ## Bahasa Indonesia
 
 Nama dan logo **Ority** serta **OrityRust** milik Natzxdev. **OrityRust Launcher adalah produk resmi Ority Launcher
-versi Rust.** Kode diubah sedikit pun, walaupun cuma sebaris dan walaupun cuma dipakai sendiri, **wajib ganti nama,
-logo, ikon, dan application id**. Kredit dan baris `Required Notice:` di LICENSE tetap wajib dipertahankan.
+versi Rust.** Kode diubah sedikit pun, walaupun cuma sebaris, baik dipakai sendiri, dibagikan, didistribusikan,
+dipublikasikan, atau cara apa pun, **wajib ganti nama dan ikon** (juga logo dan application id), supaya orang tidak
+bingung dan mengira aplikasi atau fitur yang sudah diubah itu yang resmi. Kredit dan baris `Required Notice:` di LICENSE tetap wajib dipertahankan.
 
 **Hanya aplikasi, launcher, mod, dan plugin server buatan NatzxDev yang boleh memakai nama dan logo ini.**
