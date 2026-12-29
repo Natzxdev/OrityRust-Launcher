@@ -10,8 +10,8 @@ licence of the code (see [LICENSE](LICENSE)) grants no right to use them.
 
 ## Only Natzxdev's own releases
 
-**Only APKs, applications, launchers, mods and server plugins released by NatzxDev may use these names and logos.** Anyone
-else's APK, application, launcher, mod or server plugin may not.
+**Only applications, launchers, mods and server plugins released by NatzxDev may use these names and logos.** Anyone
+else's application, launcher, mod or server plugin may not.
 
 ## Any modification means a new name and logo
 
@@ -42,4 +42,4 @@ Nama dan logo **Ority** serta **OrityRust** milik Natzxdev. **OrityRust Launcher
 versi Rust.** Kode diubah sedikit pun, walaupun cuma sebaris dan walaupun cuma dipakai sendiri, **wajib ganti nama,
 logo, ikon, dan application id**. Kredit dan baris `Required Notice:` di LICENSE tetap wajib dipertahankan.
 
-**Hanya APK, aplikasi, launcher, mod, dan plugin server buatan NatzxDev yang boleh memakai nama dan logo ini.**
+**Hanya aplikasi, launcher, mod, dan plugin server buatan NatzxDev yang boleh memakai nama dan logo ini.**
