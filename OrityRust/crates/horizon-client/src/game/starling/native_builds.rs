@@ -100,11 +100,50 @@ struct Shared {
     status: String,
     /// When the service began compiling: the card counts from it, each frame.
     building_since: Option<Instant>,
+    /// The mods the last Compile went on without.
+    left_out: Vec<LeftOut>,
+}
+
+/// A mod Compile v2 left out of this game.
+struct LeftOut {
+    id: String,
+    why: &'static str,
+    /// It fails for good: it is turned off, so the game and the Mods page agree.
+    turn_off: bool,
+}
+
+/// What a card says of why a mod was left out, from the store's `error`.
+fn why_left_out(error: &str) -> &'static str {
+    if error.contains(WHOLE_GAME) || error.contains("left out") {
+        "needs a whole-game build"
+    } else if error.contains("path or git dependency") {
+        "uses a dependency the store can't fetch"
+    } else {
+        "doesn't compile on this OrityRust"
+    }
+}
+
+/// The mods left out, as a card says them.
+fn left_out_text(left_out: &[LeftOut]) -> String {
+    let mut text = String::new();
+    for (turn_off, head) in [(true, "Turned off"), (false, "Not built this time")] {
+        let rows: Vec<String> = left_out
+            .iter()
+            .filter(|m| m.turn_off == turn_off)
+            .map(|m| format!("{} ({})", m.id, m.why))
+            .collect();
+        if !rows.is_empty() {
+            text.push_str(&format!("{head}: {}. ", rows.join(", ")));
+        }
+    }
+    text.trim_end().to_owned()
 }
 
 #[derive(Default)]
 pub(super) struct NativeBuilds {
     stage: Option<Stage>,
+    /// What the last Compile left out, as its card says it.
+    left_out: String,
     shared: Arc<Mutex<Shared>>,
     /// The buttons as last drawn (UI units), with what each does.
     buttons: std::cell::RefCell<Vec<([f32; 4], Act)>>,
@@ -789,46 +828,74 @@ fn compile_from_store(
         .into_iter()
         .filter(|b| b.build == own)
         .collect();
-    let list: Vec<store::Wanted> = wanted.iter().map(|(_, w)| w.clone()).collect();
-    let plan = store::plan(
-        &builds,
-        |b| {
-            let url = store::download(repo, &store::mods_tag(&b.build), store::INDEX);
-            let text = github_text(agent, &url).ok().flatten()?;
-            store::index(&text, &b.build).ok()
-        },
-        &list,
-        abi,
-        Some(own),
-    );
-    let (build, libraries) = match plan {
-        store::Plan::Ready { build, libraries } => (build, libraries),
-        store::Plan::Ask {
-            build,
-            mut have,
-            missing,
-        } => {
-            have.extend(build_in_store(
-                agent, server, &build, &missing, &wanted, shared, asked,
-            )?);
-            (build, have)
-        }
-        store::Plan::Fails { id, error } if error.contains(WHOLE_GAME) => {
-            log::warn!("Horizon: {id} needs the whole-game Compile: {error}");
-            return Ok(FromStore::NotHere(format!(
-                "{id} can't be compiled on this OrityRust yet (it needs the whole-game Compile). \
-                 Turn it off on the Mods page to compile the others."
-            )));
-        }
-        store::Plan::Fails { id, error } => return Err(format!("{id}: {error}")),
-        store::Plan::NoBuild => {
-            return Ok(FromStore::NotHere(format!(
-                "The mod store has no libraries for this OrityRust ({}, {abi}) yet. Try again in \
-                 a while.",
-                &own[..own.len().min(10)]
-            )));
+    let mut list: Vec<store::Wanted> = wanted.iter().map(|(_, w)| w.clone()).collect();
+    let mut left_out = Vec::new();
+    let (build, libraries) = loop {
+        let plan = store::plan(
+            &builds,
+            |b| {
+                let url = store::download(repo, &store::mods_tag(&b.build), store::INDEX);
+                let text = github_text(agent, &url).ok().flatten()?;
+                store::index(&text, &b.build).ok()
+            },
+            &list,
+            abi,
+            Some(own),
+        );
+        match plan {
+            store::Plan::Ready { build, libraries } => break (build, libraries),
+            store::Plan::Ask {
+                build,
+                mut have,
+                missing,
+            } => {
+                have.extend(build_in_store(
+                    agent,
+                    server,
+                    &build,
+                    &missing,
+                    &wanted,
+                    shared,
+                    asked,
+                    &mut left_out,
+                )?);
+                break (build, have);
+            }
+            // One that fails for good: the others go on without it.
+            store::Plan::Fails { id, error } => {
+                log::warn!("Horizon: {id} left out: {error}");
+                let before = list.len();
+                list.retain(|w| w.id != id);
+                if list.len() == before {
+                    return Err(format!("{id}: {error}"));
+                }
+                left_out.push(LeftOut {
+                    id,
+                    why: why_left_out(&error),
+                    turn_off: true,
+                });
+                if list.is_empty() {
+                    return Ok(FromStore::NotHere(format!(
+                        "No native mod could be compiled. {}",
+                        left_out_text(&left_out)
+                    )));
+                }
+            }
+            store::Plan::NoBuild => {
+                return Ok(FromStore::NotHere(format!(
+                    "The mod store has no libraries for this OrityRust ({}, {abi}) yet. Try again \
+                     in a while.",
+                    &own[..own.len().min(10)]
+                )));
+            }
         }
     };
+    if libraries.is_empty() {
+        return Ok(FromStore::NotHere(format!(
+            "No native mod could be compiled. {}",
+            left_out_text(&left_out)
+        )));
+    }
     let cache = dir().join(STORE_LIBS);
     std::fs::create_dir_all(&cache).map_err(|e| format!("{}: {e}", cache.display()))?;
     let tag = store::mods_tag(&build.build);
@@ -848,7 +915,24 @@ fn compile_from_store(
         std::fs::write(cache.join(format!("{}.json", library.job)), row)
             .map_err(|e| e.to_string())?;
     }
+    // Before the libraries are recorded: what they were made from is the mods left on.
+    if left_out.iter().any(|m| m.turn_off) {
+        let mut list = horizon_client::mod_list::ModList::load(&Game::game_dir());
+        for m in left_out.iter().filter(|m| m.turn_off) {
+            list.enabled.remove(&m.id);
+            list.disabled.insert(m.id.clone());
+        }
+        list.save(&Game::game_dir());
+    }
+    let wanted: Vec<(PathBuf, store::Wanted)> = wanted
+        .into_iter()
+        .filter(|(_, w)| !left_out.iter().any(|m| m.turn_off && m.id == w.id))
+        .collect();
     put_native_libs(&libraries, &wanted)?;
+    shared
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .left_out = left_out;
     let _ = std::fs::remove_file(dir().join("current"));
     let _ = std::fs::remove_file(dir().join("starts"));
     log::info!(
@@ -1035,12 +1119,23 @@ fn build_in_store(
     wanted: &[(PathBuf, store::Wanted)],
     shared: &Mutex<Shared>,
     asked: &mut u32,
+    left_out: &mut Vec<LeftOut>,
 ) -> Result<Vec<store::Library>, String> {
     let abi = releases::process_abi();
     let repo = store::STORE_REPO;
     let tag = store::mods_tag(&build.build);
     let mut pending = Vec::new();
+    // The store's builds for today are used up: what it has goes on.
+    let mut used_up = false;
     for w in missing {
+        if used_up {
+            left_out.push(LeftOut {
+                id: w.id.clone(),
+                why: "the store's builds for today are used up",
+                turn_off: false,
+            });
+            continue;
+        }
         let path = wanted
             .iter()
             .find(|(_, x)| x == w)
@@ -1048,7 +1143,12 @@ fn build_in_store(
             .ok_or("A mod went from the folder.")?;
         let body = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         if body.len() > LARGEST_REQUEST {
-            return Err(format!("{} is too big to compile.", w.id));
+            left_out.push(LeftOut {
+                id: w.id.clone(),
+                why: "too big to compile",
+                turn_off: true,
+            });
+            continue;
         }
         {
             let mut s = shared.lock().unwrap_or_else(PoisonError::into_inner);
@@ -1056,10 +1156,20 @@ fn build_in_store(
             s.building_since = None;
         }
         *asked += 1;
-        let answer: serde_json::Value = agent
+        let response = agent
             .post(&format!("{server}/v2/mod?build={}&abi={abi}", build.build))
             .set("Content-Type", "application/octet-stream")
-            .send_bytes(&body)
+            .send_bytes(&body);
+        if matches!(response, Err(ureq::Error::Status(429, _))) {
+            used_up = true;
+            left_out.push(LeftOut {
+                id: w.id.clone(),
+                why: "the store's builds for today are used up",
+                turn_off: false,
+            });
+            continue;
+        }
+        let answer: serde_json::Value = response
             .map_err(service_error)?
             .into_json()
             .map_err(|e| e.to_string())?;
@@ -1101,7 +1211,13 @@ fn build_in_store(
                     if looks == 0 && !settled {
                         stale.insert(job.clone(), at);
                     } else if settled || stale.get(&job) != Some(&at) {
-                        return Err(format!("{}: {error}", mods_label(&[w.id.clone()])));
+                        log::warn!("Horizon: {} left out: {error}", w.id);
+                        left_out.push(LeftOut {
+                            id: w.id.clone(),
+                            why: why_left_out(&error),
+                            turn_off: settled,
+                        });
+                        continue;
                     }
                 }
                 Ok(None) => quiet = 0,
@@ -1121,17 +1237,26 @@ fn build_in_store(
         let mut wait = store::wait(looks);
         if service_asked.elapsed() >= store::ASK_SERVICE_EVERY {
             service_asked = Instant::now();
+            let mut failed = Vec::new();
             for (w, job) in &pending {
                 *asked += 1;
                 let url = format!("{server}/v2/mod/{}/{job}", build.build);
                 match agent.get(&url).call() {
                     Ok(response) => {
-                        if let Ok(status) = response.into_json::<serde_json::Value>()
-                            && told(status, true, shared)
-                                .map_err(|e| format!("{}: {e}", w.id))?
-                                .is_some()
-                        {
-                            wait = Duration::ZERO;
+                        if let Ok(status) = response.into_json::<serde_json::Value>() {
+                            match told(status, true, shared) {
+                                Ok(Some(_)) => wait = Duration::ZERO,
+                                Ok(None) => {}
+                                Err(error) => {
+                                    log::warn!("Horizon: {} left out: {error}", w.id);
+                                    left_out.push(LeftOut {
+                                        id: w.id.clone(),
+                                        why: why_left_out(&error),
+                                        turn_off: false,
+                                    });
+                                    failed.push(job.clone());
+                                }
+                            }
                         }
                     }
                     Err(ureq::Error::Status(404, _)) => {
@@ -1140,6 +1265,7 @@ fn build_in_store(
                     Err(_) => {}
                 }
             }
+            pending.retain(|(_, job)| !failed.contains(job));
         }
         std::thread::sleep(wait);
         looks += 1;
@@ -1759,11 +1885,18 @@ impl Game<'_> {
             });
         }
         let mut ended = false;
+        let mut turned_off = Vec::new();
         if (matches!(card.stage, Some(Stage::Downloading(_))) || shared.compiling)
             && let Some(result) = shared.downloaded.take()
         {
             card.compile_failed = shared.compiling && result.is_err();
             shared.compiling = false;
+            card.left_out = left_out_text(&shared.left_out);
+            turned_off = std::mem::take(&mut shared.left_out)
+                .into_iter()
+                .filter(|m| m.turn_off && result.is_ok())
+                .map(|m| m.id)
+                .collect();
             card.stage = Some(match result {
                 Ok(name) => Stage::Chosen(name),
                 Err(e) => Stage::Failed(e),
@@ -1771,6 +1904,11 @@ impl Game<'_> {
             ended = true;
         }
         drop(shared);
+        // The list in memory too, or its next save turns them on again.
+        for id in turned_off {
+            self.settings.mods.enabled.remove(&id);
+            self.settings.mods.disabled.insert(id);
+        }
         // The Mods page says the new build.
         if ended {
             self.refresh_native_game();
@@ -1876,9 +2014,11 @@ impl Game<'_> {
                     } else {
                         format!("{} is ready", label(name))
                     },
-                    "It plays from the next start. If it closes before it shows, OrityRust starts \
-                     without it the time after."
-                        .into(),
+                    format!(
+                        "It plays from the next start. If it closes before it shows, OrityRust \
+                         starts without it the time after. {}",
+                        self.native_builds.left_out
+                    ),
                 )
             }
             Stage::Failed(e) => {
@@ -2219,6 +2359,7 @@ impl Game<'_> {
                     s.compiling = true;
                     s.downloaded = None;
                     s.status = String::new();
+                    s.left_out.clear();
                 }
                 let _ = std::thread::Builder::new()
                     .name("native mod compile".into())
