@@ -156,11 +156,25 @@ jobs:
           for apk in "$RUNNER_TEMP"/native/orityrust-*.apk; do
             cp "$apk" "target/android/$(basename "${apk%.apk}")-$(echo $MODS | tr ' ' '-').apk"
           done
+      # A public repository's artifacts can be downloaded by any signed-in user, so the APK is locked with
+      # the APK_PASSWORD secret. Without the secret nothing is locked and no APK is uploaded.
+      - name: Lock APK with password
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          if [ -z "$APK_PASSWORD" ]; then
+            echo "::warning::APK_PASSWORD is not set: the APK is not uploaded."
+            exit 0
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/locked"
+          7z a -p"$APK_PASSWORD" -mhe=on "$GITHUB_WORKSPACE/locked/orityrust-${{ matrix.abi }}.7z" target/android/orityrust-*.apk > /dev/null
+
       - uses: actions/upload-artifact@v4
         with:
           name: orityrust-apk-${{ matrix.abi }}
-          path: OrityRust/target/android/orityrust-*.apk
-          if-no-files-found: error
+          path: ${{ startsWith(github.ref, 'refs/tags/v') && 'OrityRust/target/android/orityrust-*.apk' || 'locked/*.7z' }}
+          if-no-files-found: ${{ startsWith(github.ref, 'refs/tags/v') && 'error' || 'warn' }}
           # A test build with the release key installs over a release: anyone may download a public
           # repository's artifacts, so it goes after a day.
           retention-days: ${{ inputs.release_key && 1 || 90 }}

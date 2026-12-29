@@ -178,11 +178,26 @@ jobs:
           done
           ls -la target/android "$RUNNER_TEMP/native-libs"
           cat "$RUNNER_TEMP/native-libs/native-mods.json"
+      # A public repository's artifacts can be downloaded by any signed-in user, so the APK is locked with
+      # the APK_PASSWORD secret. Without the secret nothing is locked and no APK is uploaded.
+      - name: Lock APK with password
+        if: always()
+        env:
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          if [ -z "$APK_PASSWORD" ]; then
+            echo "::warning::APK_PASSWORD is not set: the APK is not uploaded."
+            exit 0
+          fi
+          ls target/android/orityrust-*.apk > /dev/null 2>&1 || exit 0
+          mkdir -p "$GITHUB_WORKSPACE/locked"
+          7z a -p"$APK_PASSWORD" -mhe=on "$GITHUB_WORKSPACE/locked/orityrust-preview-dylib-arm64-v8a.7z" target/android/orityrust-*.apk > /dev/null
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: orityrust-preview-dylib-arm64-v8a
-          path: OrityRust/target/android/orityrust-*.apk
+          path: locked/*.7z
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
