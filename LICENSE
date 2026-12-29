@@ -11,12 +11,6 @@ Author and maintainer: Natzxdev
 - GitHub: https://github.com/Natzxdev
 - Repository: https://github.com/Natzxdev/OrityRust-Launcher
 
-## OrityRust and Ority Names and Logos
-
-This section is added by Natzxdev and changes none of the other terms in this file.
-
-The names "OrityRust", "OrityRust Launcher", "Ority" and "Ority Launcher" and their logos and app icons belong to Natzxdev and are not licensed with the software. Any modified version, even by a single line, that is shared, distributed or published must use its own name, logo, app icon and application id, so that nobody mistakes it for the official one. Only Natzxdev's own products are exempt. Only applications, launchers, mods and server plugins released by Natzxdev may use these names and logos. The `Required Notice:` lines and the credit asked for above must still be kept. See TRADEMARK.md (https://github.com/Natzxdev/OrityRust-Launcher/blob/main/TRADEMARK.md).
-
 ## What you must do
 
 If you fork, modify, port, mirror, package, redistribute or build on OrityRust Launcher (source or binary, including APKs, containers, bundles and installers), you must:
