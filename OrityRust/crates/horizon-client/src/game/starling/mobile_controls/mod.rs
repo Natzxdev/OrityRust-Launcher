@@ -1735,6 +1735,8 @@ impl Game<'_> {
                         next,
                     );
                     let _ = self.mobile.controls.settings.save();
+                    #[cfg(target_os = "android")]
+                    crate::ha_launcher::save_game_animations(next);
                     if let Some(r) = self.renderer.as_mut() {
                         r.animated_textures = self.settings.horizon.animated_textures && !next;
                     }

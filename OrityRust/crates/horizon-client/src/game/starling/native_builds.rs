@@ -693,7 +693,10 @@ fn store_wanted() -> Result<StoreWanted, String> {
         let Ok(bundle) = horizon_mod_package::index::native::Any::read(&path) else {
             continue;
         };
-        if off.contains(bundle.id()) || !seen.insert(bundle.id().to_owned()) {
+        if off.contains(bundle.id())
+            || bundle.id() == horizon_client::mod_list::LOCKED_MOD
+            || !seen.insert(bundle.id().to_owned())
+        {
             continue;
         }
         if !matches!(bundle, horizon_mod_package::index::native::Any::Flat(_)) {

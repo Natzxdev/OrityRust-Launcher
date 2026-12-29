@@ -1848,26 +1848,19 @@ impl Launcher {
                 true,
             );
             fy += 40.0;
-            if matches!(page, Page::Shaders | Page::Mods) {
+            // Mods come from Horizon's registry alone: Modrinth's are Java mods, which this game can't run.
+            if page == Page::Shaders {
                 use crate::ha_launcher::shader_catalog::Origin;
                 let seg_w = (filter_w - 6.0) * 0.5;
                 for (i, origin) in [Origin::Horizon, Origin::Modrinth].into_iter().enumerate() {
                     let rect = [fx + i as f32 * (seg_w + 6.0), fy, seg_w, 30.0];
-                    let active = (if page == Page::Mods {
-                        self.catalog.config.mod_source
-                    } else {
-                        self.catalog.config.shader_source
-                    }) == origin;
+                    let active = self.catalog.config.shader_source == origin;
                     button(
                         &mut ui,
                         &mut self.targets,
                         rect,
                         origin.source().label(),
-                        if page == Page::Mods {
-                            Action::ModSource(origin)
-                        } else {
-                            Action::ShaderSource(origin)
-                        },
+                        Action::ShaderSource(origin),
                         active,
                     );
                 }

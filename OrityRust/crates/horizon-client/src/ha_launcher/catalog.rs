@@ -270,6 +270,8 @@ impl Config {
         config.device.migrate_missing(&value, &legacy);
         config.name = truncate_player_name(&config.name);
         config.theme.sanitize();
+        // A Modrinth choice saved by an earlier version: the Mods page no longer offers it.
+        config.mod_source = crate::ha_launcher::shader_catalog::Origin::Horizon;
         crate::ha_launcher::client::ui_theme::set_active_theme(config.theme.resolve());
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
             config.disable_launcher_animations,
@@ -2151,6 +2153,10 @@ impl Catalog {
                     return;
                 }
                 let mut on = crate::ha_launcher::client::mod_list::ModList::load(&game);
+                if item.mod_id == horizon_client::mod_list::LOCKED_MOD {
+                    self.status = "OrityPunchy is coming soon: it can't be turned on yet.".into();
+                    return;
+                }
                 if let Some(bid) = item.file.strip_prefix("builtin:") {
                     if item.enabled {
                         on.enabled.remove(bid);

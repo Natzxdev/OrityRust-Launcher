@@ -2,21 +2,16 @@
 
 # Changelog
 
-## 0.0.2-beta
+## 0.0.2-beta.2
 
 ### New
-- OrityPunchy, a built-in first-person animation: Coming Soon (switched off for now).
-- Advanced Ority Settings has its own section with the Ority ring: Animations, Effects, Details, Rendering and Extras, with a switch for each particle effect and animation, All switches, and Biome Colors.
+- OrityRust's own mod store compiles native mods, one by one (arm64).
+- OrityPunchy is listed among the mods as a bundled package (All Rights Reserved). It can be removed like any mod, and can't be turned on yet.
 
 ### Improved
-- Catalog results and their pictures load faster.
-- Loading screens show a straight filling bar.
-- Phones on OpenGL ES update moving textures at 5 Hz, to spare the frame rate.
-- Diagnostic ZIPs and the in-game credits use the OrityRust name; the Starling attribution is under About > Libraries.
+- A mod that fails to compile is left out and turned off, and the card says why; the others still play.
+- Mod builds reuse the game already built for your version.
+- The Mods page no longer offers Modrinth (its mods are Java mods). Shaders and resource packs keep it.
 
 ### Fixed
-- Fewer "isn't responding" popups while loading: touches are answered during it, and the launcher menu takes taps while its artwork loads.
-- Catalog shaders the game can't draw yet (shader API 0.2) say so instead of failing to install.
-- Phones on OpenGL ES: blocks turning black after a second (occlusion culling is off there).
-- Performance mode no longer cancels FPS Max.
-- In-game animations switched off stay off after visiting the settings.
+- In-game animations switched off in the Control Hub stay off.

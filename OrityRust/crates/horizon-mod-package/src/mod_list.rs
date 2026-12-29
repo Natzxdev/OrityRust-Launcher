@@ -36,6 +36,8 @@ pub fn native_build_current(
         _ => built == wanted,
     }
 }
+/// OrityPunchy's bundled package: listed and removable like any mod, not to be turned on yet.
+pub const LOCKED_MOD: &str = "orityrust_punchy";
 /// Why a native mod installed in [`NATIVE_DIR`] doesn't run in this game.
 #[cfg(not(target_os = "android"))]
 pub const NOT_BUILT: &str = "Installed, not built into this game: build the game with it in the launcher (Settings > Native mods), then play the instance that build is in.";
@@ -501,6 +503,9 @@ impl ModList {
     }
     /// Turn the installed mod `id` on (nothing when it isn't installed).
     pub fn turn_on(&mut self, id: &str) {
+        if id == LOCKED_MOD {
+            return;
+        }
         let Some(m) = self.installed.iter().find(|m| m.id == id && !m.dev) else {
             return;
         };
@@ -511,7 +516,7 @@ impl ModList {
     /// line says `false` when off, so that the launcher's next build leaves
     /// it out, and `true` when on again.
     pub fn toggle(&mut self, i: usize) {
-        let Some(m) = self.installed.get(i).filter(|m| !m.dev) else {
+        let Some(m) = self.installed.get(i).filter(|m| !m.dev && m.id != LOCKED_MOD) else {
             return;
         };
         if m.native.is_some() {
