@@ -112,7 +112,7 @@ pub fn newest(updates: impl IntoIterator<Item = Update>) -> Option<Update> {
 
 /// Where OrityRust's own build service is: a file on the organisation's protected branch, so the
 /// service can move without an update.
-pub const BUILD_SERVER_URL: &str = "https://raw.githubusercontent.com/Natzxdev/OrityRust-Launcher/starling/packaging/android/build-server.txt";
+pub const BUILD_SERVER_URL: &str = "https://raw.githubusercontent.com/Natzxdev/OrityRust-Launcher/main/OrityRust/packaging/android/build-server.txt";
 
 /// `text` as a build server's address, when it is one: HTTPS to a host, maybe with a port, and
 /// nothing else (no account, path or query to hide where it really goes).

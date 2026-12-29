@@ -35,7 +35,7 @@ use winit::event::{Touch, TouchPhase};
 
 /// The mod build service (packaging/android/mod_build_server.py), while the file that says where it
 /// is now (`releases::BUILD_SERVER_URL`) has never been read.
-const BUILD_SERVER: &str = "https://191-234-193-205.sslip.io";
+const BUILD_SERVER: &str = "https://orityrust-build.invalid";
 /// Beside the builds: the player's own build server (OrityRustActivity.askBuildServer), and the last
 /// address the project published.
 const CUSTOM_SERVER: &str = "build-server";
@@ -781,7 +781,7 @@ fn compile_from_store(
     )?
     else {
         return Ok(FromStore::NotHere(
-            "The mod store has no builds yet. Use GitHub (slower) to compile instead.".into(),
+            "The mod store has no builds yet. Try again later.".into(),
         ));
     };
     // Only this game's build: a library of another one doesn't load here.
