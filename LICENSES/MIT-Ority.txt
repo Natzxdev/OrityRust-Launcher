@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Name, logo and icon (added by Natzxdev; the MIT terms above are unchanged):
+The "Ority" and "OrityRust" names, logos and app icons are not licensed by the
+text above. Any modified version must use its own name, logo, app icon and
+application id. See TRADEMARK.md.
