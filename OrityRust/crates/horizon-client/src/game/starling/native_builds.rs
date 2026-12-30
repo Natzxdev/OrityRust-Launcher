@@ -2101,7 +2101,7 @@ impl Game<'_> {
                     ),
                 )
             }
-            Stage::Compiling => unreachable!("drawn by draw_compiling"),
+            Stage::Compiling | Stage::Floating => unreachable!("drawn before this"),
         };
         acts.push(("Close".into(), Act::Close));
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
