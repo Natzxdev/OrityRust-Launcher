@@ -613,7 +613,11 @@ fn newest<'a>(
 ) -> Result<&'a index::Version, String> {
     let (mut taken_down, mut too_new) = (None, false);
     let mut undrawn: Option<&str> = None;
-    for v in p.versions.iter().filter(|v| v.game == GAME && !held_back(p, v)) {
+    for v in p
+        .versions
+        .iter()
+        .filter(|v| v.game == GAME && !held_back(p, v))
+    {
         if let Some(r) = index.revoked(&p.id, &v.file.sha256) {
             taken_down.get_or_insert(r);
         } else if undrawable(p, v) {
