@@ -118,12 +118,14 @@ impl Game<'_> {
         {
             return;
         }
-        let Some(p) = self.player.as_ref() else {
+        if self.player.is_none() {
+            return;
+        }
+        let Some((eye, yaw, pitch)) = self.camera_view(1.0) else {
             return;
         };
-        let eye = p.position + glam::DVec3::Y * f64::from(p.dimensions.eye_height);
-        let fov = self.settings.fov as f32;
-        self.studio.freecam.activate(eye, self.yaw, self.pitch, fov);
+        let fov = self.settings.fov.clamp(1.0, 179.0);
+        self.studio.freecam.activate(eye, yaw, pitch, fov);
         for key in FLY_KEYS {
             self.keys.remove(&key);
         }
