@@ -1,3 +1,5 @@
+// Copyright © 2026 Modification by Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) from Starling (https://github.com/starling-client/starling).
+// Licensed under the PolyForm Shield License 1.0.0 with the Starling Additional Terms (see LICENSE); code that predates that licence stays MIT (see LICENSES/).
 //! Horizon's own shader packs in the game (docs/shaders.md): the pick in `shaderpacks/` (a
 //! folder with `horizon-shaders.toml`, or a `.hshader`; `game/interface/shader_packs.rs`) runs once it
 //! passes `horizon_shader_api::check`. The pack is looked at twice a second: a saved file (or
