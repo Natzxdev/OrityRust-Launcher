@@ -4,94 +4,98 @@
 
 # OrityRust Launcher
 
+<p align="center"><b>Bahasa Indonesia</b> · <a href="README_EN.md">English</a></p>
+
 <!-- Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher) -->
-> Forked from [Starling](https://github.com/starling-client/starling).
+> Fork dari [Starling](https://github.com/starling-client/starling).
 
-**OrityRust Launcher is the Rust edition of [Ority Launcher](https://github.com/Natzxdev/Ority-Launcher) (the Java one), by Natzxdev.** It is a lightweight, native port of Minecraft: Java Edition 26.3 to Android, with no JVM running the game: the game, its renderer and its launcher are written in Rust, with Vulkan graphics and touch controls you can edit.
+**OrityRust Launcher adalah edisi Rust dari [Ority Launcher](https://github.com/Natzxdev/Ority-Launcher) (edisi Java), buatan Natzxdev.** Ini port native dan ringan Minecraft: Java Edition 26.3 untuk Android, tanpa JVM saat game berjalan: game, renderer, dan launcher-nya ditulis dengan Rust, memakai grafis Vulkan dan kontrol sentuh yang bisa diatur sendiri.
 
-> Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. OrityRust Launcher contains no Minecraft code, assets or data: you need your own legally obtained copy of Minecraft: Java Edition 26.3.
+> Bukan produk resmi Minecraft. Tidak disetujui oleh atau berafiliasi dengan Mojang atau Microsoft. OrityRust Launcher tidak berisi kode, aset, atau data Minecraft: kamu harus punya salinan Minecraft: Java Edition 26.3 yang sah.
 
-## Features
+## Fitur
 
-- **A launcher before the game.** Profiles, each with its own worlds, mods and settings; a catalog of mods, resource packs and shader packs with category buttons and sorting; and your installed content, to turn on and off. Indonesian is chosen automatically.
-- **Setup on the phone.** Sign in with your Microsoft account; the game's files come straight from Mojang and are prepared on the phone (a Java runtime is fetched just for that step and removed afterwards).
-- **The game.** Singleplayer with vanilla world generation, mobs, villagers, raids, redstone, every command, the HUD and the recipe book, on saves in vanilla's format.
-- **Touch controls.** Every action on screen with a layout you can move, resize and fade; Sneak as Hold or Toggle; MCPE and GoyControl presets, undo/redo and per-button sizes. Physical gamepads work too.
-- **Bedrock inventory.** Items and your inventory side by side in creative, with a 2x2 crafting grid. On by default, switchable in Options.
-- **Your name and skin.** Pick a name and a classic or slim skin from your files.
-- **The phone's own keyboard** in chat, signs and books, with suggestions, swipe typing and clipboard.
-- **Your files within reach.** Worlds, resource packs, shader packs, mods and screenshots live in an `OrityRust` folder on shared storage that any file manager opens.
-- **Made for phones.** Settings picked per device on first start, resolution scale down to 25%, FPS limit, and a stats overlay for FPS, memory and temperature.
-- **Resource packs and data packs**, including server resource packs.
-- **Servers.** Offline-mode servers (behind a proxy such as Velocity too), chat, boss bars, signs and workstation menus.
-- **Shader packs.** Iris and OptiFine packs such as Complementary, MakeUp, BSL, Photon and Bliss, translated on load, with an Auto profile and Shader Options.
-- **Mods.** Content and WebAssembly mods (`.hmod`). See [docs/mods.md](OrityRust/docs/mods.md).
-- **Diagnostics.** Local crash reports, Android exit history, optional CPU/GPU recordings and a diagnostic ZIP you can review before sharing.
-- **Ority look.** An underwater default wallpaper or your own, frosted panels, and the *Ority Blue* theme by default, plus the other themes and a custom one.
-- **Advanced Ority Settings.** Switches for water, lava, fire and portal animations, sun and moon, stars, beacon beams, name tags, paintings, item frames, armor stands and rain splashes.
-- **About page.** Settings > About: author, project link, releases, libraries, licences, donation and WhatsApp channel. The changes of this version are in [CHANGELOG.md](CHANGELOG.md) ([Indonesia](CHANGELOG_ID.md)).
-- **Free and open.** No ads, no payments, no telemetry. Donations are a plain link.
+- **Launcher sebelum game.** Profil dengan dunia, mod, dan pengaturan masing-masing; katalog mod, resource pack, dan shader pack dengan tombol kategori dan pengurutan; serta daftar konten terpasang yang bisa diaktifkan dan dimatikan. Bahasa Indonesia dipilih otomatis.
+- **Persiapan di HP.** Masuk dengan akun Microsoft; file game diunduh langsung dari Mojang dan disiapkan di HP (runtime Java diunduh hanya untuk langkah ini, lalu dihapus).
+- **Game.** Singleplayer dengan pembuatan dunia vanilla, mob, villager, raid, redstone, semua perintah, HUD, dan buku resep, dengan save berformat vanilla.
+- **Kontrol sentuh.** Semua aksi ada di layar dengan tata letak yang bisa digeser, diubah ukurannya, dan dibuat transparan; Sneak mode Tahan atau Toggle; preset MCPE dan GoyControl, undo/redo, dan ukuran per tombol. Gamepad fisik juga didukung.
+- **Inventaris Bedrock.** Daftar item dan inventaris berdampingan di mode kreatif, dengan grid crafting 2x2. Aktif secara bawaan, bisa diubah di Opsi.
+- **Nama dan skin sendiri.** Pilih nama dan skin klasik atau ramping dari file kamu.
+- **Keyboard bawaan HP** untuk chat, papan tanda, dan buku, lengkap dengan saran kata, ketik geser, dan clipboard.
+- **File mudah dijangkau.** Dunia, resource pack, shader pack, mod, dan screenshot ada di folder `OrityRust` pada penyimpanan bersama yang bisa dibuka file manager apa pun.
+- **Dibuat untuk HP.** Pengaturan dipilih sesuai perangkat saat pertama dibuka, skala resolusi sampai 25%, batas FPS, serta overlay FPS, memori, dan suhu.
+- **Resource pack dan data pack**, termasuk resource pack dari server.
+- **Server.** Server mode offline (juga di belakang proxy seperti Velocity), chat, boss bar, papan tanda, dan menu workstation.
+- **Shader pack.** Pack Iris dan OptiFine seperti Complementary, MakeUp, BSL, Photon, dan Bliss, diterjemahkan saat dimuat, dengan profil Auto dan Shader Options.
+- **Mod.** Mod konten dan WebAssembly (`.hmod`). Lihat [docs/mods.md](OrityRust/docs/mods.md).
+- **Diagnostik.** Laporan crash lokal, riwayat keluar aplikasi Android, rekaman CPU/GPU opsional, dan ZIP diagnostik yang bisa kamu periksa sebelum dibagikan.
+- **Tampilan Ority.** Wallpaper bawah air atau wallpaper sendiri, panel buram, tema bawaan *Ority Blue*, plus tema lain dan tema kustom.
+- **Advanced Ority Settings.** Sakelar untuk animasi air, lava, api, dan portal, matahari dan bulan, bintang, sinar beacon, name tag, lukisan, item frame, armor stand, dan percikan hujan.
+- **Halaman Tentang.** Pengaturan > Tentang: pembuat, tautan proyek, rilis, library, lisensi, donasi, dan saluran WhatsApp. Perubahan versi ini ada di [CHANGELOG_ID.md](CHANGELOG_ID.md) ([English](CHANGELOG.md)).
+- **Gratis dan terbuka.** Tanpa iklan, pembayaran, atau telemetri. Donasi hanya berupa tautan biasa.
 
-## Requirements
+## Persyaratan
 
-Android 8 or newer, a compatible graphics driver and about 2 GB of free space. See [Android architectures](OrityRust/docs/android-armv7.md) for ABI and GPU limits. Releases are built for ARM64, ARMv7, x86 and x86_64: install the one matching your device.
+Android 8 ke atas, driver grafis yang kompatibel, dan ruang kosong sekitar 2 GB. Lihat [arsitektur Android](OrityRust/docs/android-armv7.md) untuk batasan ABI dan GPU. Rilis tersedia untuk ARM64, ARMv7, x86, dan x86_64: pasang yang sesuai dengan perangkatmu.
 
-## Download
+## Unduh
 
-Get the APK from the [releases page](https://github.com/Natzxdev/OrityRust-Launcher/releases). Already installed? Tap **Update** inside the app.
+Ambil APK dari [halaman rilis](https://github.com/Natzxdev/OrityRust-Launcher/releases). Sudah terpasang? Tekan **Update** di dalam aplikasi.
 
-## Microsoft sign-in (Microsoft Entra)
+## Masuk dengan Microsoft (Microsoft Entra)
 
-OrityRust Launcher signs you in with its own Microsoft Entra application (device-code flow), then checks that the account owns Minecraft: Java Edition. To build your own copy with sign-in:
+OrityRust Launcher memakai aplikasi Microsoft Entra sendiri (alur device code), lalu memeriksa bahwa akun tersebut memiliki Minecraft: Java Edition. Untuk build sendiri yang bisa login:
 
-1. In Microsoft Entra, register an application: supported accounts *Personal Microsoft accounts* (or personal plus organisational), **Authentication > Allow public client flows = Yes**, delegated permissions `XboxLive.signin` and `offline_access`.
-2. Set its Application (client) ID as `ORITY_ENTRA_CLIENT_ID` when building (or in the environment when running).
-3. For GitHub Actions builds, add it as a repository secret or variable named `ORITY_ENTRA_CLIENT_ID`. It is the application ID, not a client secret.
-4. Minecraft's services only accept applications Mojang has approved; request that through Mojang's official form.
+1. Di Microsoft Entra, daftarkan aplikasi: akun yang didukung *Personal Microsoft accounts* (atau personal dan organisasi), **Authentication > Allow public client flows = Yes**, izin delegated `XboxLive.signin` dan `offline_access`.
+2. Isi Application (client) ID-nya sebagai `ORITY_ENTRA_CLIENT_ID` saat build (atau di environment saat dijalankan).
+3. Untuk build GitHub Actions, tambahkan sebagai secret atau variable repositori bernama `ORITY_ENTRA_CLIENT_ID`. Isinya application ID, bukan client secret.
+4. Layanan Minecraft hanya menerima aplikasi yang sudah disetujui Mojang; ajukan lewat formulir resmi Mojang.
 
-Saved Microsoft, Ely.by and offline profiles are managed from the account button, see [Android accounts](OrityRust/docs/android-accounts.md).
+Profil Microsoft, Ely.by, dan offline yang tersimpan diatur dari tombol akun, lihat [akun Android](OrityRust/docs/android-accounts.md).
 
-## Build from source
+## Build dari source
 
-Requirements: Rust 1.95 or newer with the `aarch64-linux-android` target, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), the Android SDK (build-tools 35.0.0, platform 36, NDK r28c), JDK 25 and Python 3.
+Kebutuhan: Rust 1.95 atau lebih baru dengan target `aarch64-linux-android`, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), Android SDK (build-tools 35.0.0, platform 36, NDK r28c), JDK 25, dan Python 3.
 
 ```sh
 git clone https://github.com/Natzxdev/OrityRust-Launcher.git
-cd OrityRust-Launcher
-ORITY_ENTRA_CLIENT_ID=<your-client-id> python packaging/android/build_apk.py   # the APK lands in target/android/
+cd OrityRust-Launcher/OrityRust
+ORITY_ENTRA_CLIENT_ID=<client-id-kamu> python packaging/android/build_apk.py   # APK ada di target/android/
 ```
 
-The APK contains no game files; they are downloaded from Mojang's servers on the phone. Releases must be signed with your own release key.
+APK tidak berisi file game; file diunduh dari server Mojang di HP. Rilis harus ditandatangani dengan release key milikmu sendiri.
 
-## Contributing
+## Kontribusi
 
-OrityRust Launcher is built and maintained by Natzxdev only. Thank you for your interest and your kind offers of help, but **we are not accepting outside contributors, and pull requests will not be merged**, so please don't spend your time on one. You are welcome to use the code under the licence below, and to open an issue to report a bug or share feedback; we read what we can, though we can't promise a fix. See [CONTRIBUTING.md](CONTRIBUTING.md).
+OrityRust Launcher dibuat dan dirawat oleh Natzxdev saja. Terima kasih atas minat dan tawaran bantuannya, tetapi **kami tidak menerima kontributor luar, dan pull request tidak akan di-merge**, jadi jangan habiskan waktumu untuk itu. Kamu boleh memakai kodenya sesuai lisensi di bawah, dan membuka issue untuk melaporkan bug atau memberi masukan; kami baca sebisanya, tetapi tidak menjanjikan perbaikan. Lihat [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Credits
+## Kredit
 
-- **Natzxdev**: OrityRust Launcher, its look and its launcher.
-- **[Starling](https://github.com/starling-client/starling)** by JuanLuci and Vasysik: the project this was forked from.
-- **[Horizon](https://github.com/ludovic111/horizon)** by Ludovic Marie: the Rust game engine underneath (MIT).
-- [Modrinth](https://modrinth.com) for the resource pack and shader catalog.
-- Third-party credits and licences: [Third-party notices](THIRD_PARTY_NOTICES.md).
+- **Natzxdev**: OrityRust Launcher, tampilannya, dan launcher-nya.
+- **[Starling](https://github.com/starling-client/starling)** oleh JuanLuci dan Vasysik: proyek asal fork ini.
+- **[Horizon](https://github.com/ludovic111/horizon)** oleh Ludovic Marie: game engine Rust di dalamnya (MIT).
+- [Modrinth](https://modrinth.com) untuk katalog resource pack dan shader.
+- Kredit dan lisensi pihak ketiga: [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Support
+## Dukungan
 
-OrityRust Launcher is free. If you like it, [a donation](https://sociabuzz.com/natzxdev/tribe) helps keep it updated.
+OrityRust Launcher gratis. Kalau kamu suka, [donasi](https://sociabuzz.com/natzxdev/tribe) membantu pembaruannya terus berjalan.
 
-## Licence
+## Lisensi
 
 > Required Notice: Copyright (c) 2026 Natzxdev (https://github.com/Natzxdev) - OrityRust Launcher (https://github.com/Natzxdev/OrityRust-Launcher)  
 > Required Notice: Copyright The Starling contributors (https://github.com/starling-client/starling)
 
-Copyright © 2026 Natzxdev (https://github.com/Natzxdev). A fork of Starling, under the [PolyForm Shield licence with the Starling Additional Terms](LICENSE). Code published before that change, Horizon's included, stays under its MIT licence. Files we changed carry a modification notice in their header; files we wrote ourselves are Copyright © Natzxdev. This fork is open and free, has its own identity, icon, sign-in and update service, and is not an official Starling product.
+Copyright © 2026 Natzxdev (https://github.com/Natzxdev). Fork dari Starling, di bawah [lisensi PolyForm Shield dengan Starling Additional Terms](LICENSE). Kode yang terbit sebelum perubahan lisensi tersebut, termasuk kode Horizon, tetap berlisensi MIT. File yang kami ubah memuat pemberitahuan modifikasi di header-nya; file yang kami tulis sendiri berhak cipta © Natzxdev. Fork ini terbuka dan gratis, punya identitas, ikon, login, dan layanan pembaruan sendiri, dan bukan produk resmi Starling.
 
-### Forks and redistributions
+### Fork dan distribusi ulang
 
-Any fork, redistribution, or derivative work based on OrityRust Launcher must:
+Setiap fork, distribusi ulang, atau karya turunan dari OrityRust Launcher wajib:
 
-- Keep the two `Required Notice:` lines above intact, including the name **Natzxdev**, https://github.com/Natzxdev, and https://github.com/Natzxdev/OrityRust-Launcher.
-- State that it is based on OrityRust Launcher and Starling, with links to both repositories.
-- Include a copy of or link to the [LICENSE](LICENSE) file and follow the Starling Additional Terms.
+- Mempertahankan dua baris `Required Notice:` di atas secara utuh, termasuk nama **Natzxdev**, https://github.com/Natzxdev, dan https://github.com/Natzxdev/OrityRust-Launcher.
+- Menyatakan bahwa karyanya berbasis OrityRust Launcher dan Starling, dengan tautan ke kedua repositori.
+- Menyertakan salinan atau tautan ke file [LICENSE](LICENSE) dan mengikuti Starling Additional Terms.
 
-Removing or altering the `Required Notice:` lines is a violation of the PolyForm Shield License 1.0.0 and terminates the violator's licence.
+Menghapus atau mengubah baris `Required Notice:` melanggar PolyForm Shield License 1.0.0 dan mengakhiri lisensi pelanggar.
+
+Teks lisensi asli berbahasa Inggris adalah yang berlaku.
