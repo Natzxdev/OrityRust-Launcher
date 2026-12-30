@@ -146,7 +146,10 @@ pub(super) fn picked_pack_shape(settings: &horizon_client::settings::Settings) -
     PickedPack {
         draws_flat: active && pack_draws_flat(&path),
         linear,
-        hdr_float: (!active || linear.is_some()) && super::native_shaders::linear_frame_switch(),
+        // On Android the switch is on for 0.2 packs only: HDR without a pack keeps its frame.
+        hdr_float: (!active || linear.is_some())
+            && super::native_shaders::linear_frame_switch()
+            && (!cfg!(target_os = "android") || linear.is_some()),
     }
 }
 

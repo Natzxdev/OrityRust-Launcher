@@ -633,9 +633,11 @@ fn newest<'a>(
 const UNDRAWABLE_SHADER: &str =
     "This shader needs shader API 0.2, which the game can't draw yet. Pick another pack.";
 
-/// Shader packs of an API the game only draws behind a developer switch.
+/// Shader packs of an API this game doesn't draw: 0.2 is drawn on Android.
 fn undrawable(p: &index::Project, v: &index::Version) -> bool {
-    p.kind == index::Kind::Shader && v.api != "0.1"
+    p.kind == index::Kind::Shader
+        && v.api != "0.1"
+        && !(cfg!(target_os = "android") && v.api == "0.2")
 }
 
 const NEEDS_NEWER: &str = "needs a newer Horizon than the game you play";
