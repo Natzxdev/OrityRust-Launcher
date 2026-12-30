@@ -577,7 +577,11 @@ fn install_from(
     // one version at a time until one it can load.
     let mut refused = Vec::new();
     for v in p.versions.iter().filter(|v| v.game == GAME) {
-        if index.revoked(&p.id, &v.file.sha256).is_some() || undrawable(p, v) || needs_newer(v, level) {
+        if index.revoked(&p.id, &v.file.sha256).is_some()
+            || undrawable(p, v)
+            || needs_newer(v, level)
+            || held_back(p, v)
+        {
             continue;
         }
         match install_version(index, local, p, v, home, progress) {
@@ -609,7 +613,7 @@ fn newest<'a>(
 ) -> Result<&'a index::Version, String> {
     let (mut taken_down, mut too_new) = (None, false);
     let mut undrawn: Option<&str> = None;
-    for v in p.versions.iter().filter(|v| v.game == GAME) {
+    for v in p.versions.iter().filter(|v| v.game == GAME && !held_back(p, v)) {
         if let Some(r) = index.revoked(&p.id, &v.file.sha256) {
             taken_down.get_or_insert(r);
         } else if undrawable(p, v) {
@@ -638,6 +642,17 @@ fn undrawable(p: &index::Project, v: &index::Version) -> bool {
     p.kind == index::Kind::Shader
         && v.api != "0.1"
         && !(cfg!(target_os = "android") && v.api == "0.2")
+}
+
+/// Native mods whose newer versions don't compile against this game's mod API: on Android the
+/// version that does is the one installed (Mod-Builds' compat.yml found them).
+const PINNED: [(&str, &str); 2] = [("bridgingmod", "0.2.4"), ("dynamictrees", "0.1.17")];
+
+fn held_back(p: &index::Project, v: &index::Version) -> bool {
+    cfg!(target_os = "android")
+        && PINNED
+            .iter()
+            .any(|(id, only)| p.id == *id && v.version != *only)
 }
 
 const NEEDS_NEWER: &str = "needs a newer Horizon than the game you play";
