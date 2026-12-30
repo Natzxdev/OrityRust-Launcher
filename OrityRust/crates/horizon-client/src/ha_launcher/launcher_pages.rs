@@ -6259,6 +6259,8 @@ impl Launcher {
                 Some(
                     Action::PauseCatalogDownload
                         | Action::CancelCatalogDownload
+                        | Action::DownloadHide
+                        | Action::DownloadShow
                         | Action::Page(_)
                         | Action::Account
                 )
