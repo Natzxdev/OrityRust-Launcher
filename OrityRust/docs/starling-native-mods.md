@@ -9,8 +9,8 @@ service does it and the phone swaps in the result:
 2. **Compile.** The top of the Mods page says which game runs (the APK's own, or a build with which mods, compiled
    when), what the next start runs, and whether the native mods turned on are the ones in it; when they are not, it has
    Compile and Use GitHub (slower) (`game/native_builds.rs`). After a warning, the game sends the folder's mods that
-   are on, without the assets and data only the game reads, to the service, and the player can fish or mine while it
-   waits (`game/setup/fishing.rs`, `game/build_mining.rs`). Turning every native mod off makes the next start play the
+   are on, without the assets and data only the game reads, to the service, and a small window at the top shows the
+   wait; closing it leaves the compile running. Turning every native mod off makes the next start play the
    APK's own game; turning on the set of a build still on the phone chooses it again.
 3. **The download.** The game's library comes back, is checked against its SHA-256, and is chosen for the next start
    (`files/native/current`). A dropped download goes on from where it stopped.

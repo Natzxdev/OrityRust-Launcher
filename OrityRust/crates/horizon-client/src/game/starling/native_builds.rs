@@ -85,9 +85,7 @@ enum Stage {
     Failed(String),
     /// What compiling mod `.0` means, before it starts.
     Warn(String),
-    /// On the build service: the water to fish in while it takes.
-    Compiling,
-    /// The same compile as a small window over whatever is on screen.
+    /// On the build service: a small window over whatever is on screen while it takes.
     Floating,
 }
 
@@ -151,10 +149,6 @@ pub(super) struct NativeBuilds {
     buttons: std::cell::RefCell<Vec<([f32; 4], Act)>>,
     /// The activity's notice was shown this run.
     noticed: Cell<bool>,
-    fishing: super::setup::fishing::Fishing,
-    mining: super::build_mining::BuildMining,
-    /// Under a build: digging, not fishing.
-    digging: bool,
     /// What failed last was a compile: Try again compiles, and doesn't show the published builds.
     compile_failed: bool,
     /// The last compile asked for GitHub's machines: Try again asks for them too.
@@ -174,11 +168,6 @@ enum Act {
     Compile,
     /// The same on GitHub's machines, through OrityRust's service: slower, with limits of its own.
     CompileOnGithub,
-    /// Under a build: from the water to the rock and back.
-    Switch,
-    /// Under a build: the water over the whole screen, and back to the small window.
-    Water,
-    Float,
     /// The activity's dialog that chooses another build server.
     Server,
 }
@@ -1863,20 +1852,6 @@ impl Game<'_> {
 
     /// The activity's notice, once: a build it set aside (NativeMods.java), on the title screen.
     pub(super) fn poll_native_builds(&mut self) {
-        if self.native_builds.stage == Some(Stage::Compiling) {
-            self.native_builds.fishing.update(Instant::now());
-            let [w, h] = self.touch_size();
-            let d = density(w as f32, h as f32);
-            self.native_builds
-                .mining
-                .prepare(w as f32 / d, h as f32 / d);
-            let mut sounds = self.native_builds.fishing.take_sounds();
-            sounds.extend(self.native_builds.mining.take_sounds());
-            for sound in sounds {
-                self.audio
-                    .play_samples(sound.samples(), super::setup::fishing::RATE, 0.3);
-            }
-        }
         let card = &mut self.native_builds;
         if !card.noticed.get() && self.title.is_some() && card.stage.is_none() {
             card.noticed.set(true);
@@ -1935,10 +1910,6 @@ impl Game<'_> {
         let Some(stage) = self.native_builds.stage.clone() else {
             return;
         };
-        if stage == Stage::Compiling {
-            self.draw_compiling(batch);
-            return;
-        }
         if stage == Stage::Floating {
             self.draw_floating(batch);
             return;
@@ -2101,7 +2072,7 @@ impl Game<'_> {
                     ),
                 )
             }
-            Stage::Compiling | Stage::Floating => unreachable!("drawn before this"),
+            Stage::Floating => unreachable!("drawn before this"),
         };
         acts.push(("Close".into(), Act::Close));
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
@@ -2222,8 +2193,7 @@ impl Game<'_> {
         ui.rounded(x, y, card_w, card_h, 12.0, color::bg());
         ui.border(x, y, card_w, card_h, 12.0, color::border());
         let close = [x + card_w - 38.0, y + 6.0, 32.0, card_h - 12.0];
-        let water = [close[0] - 62.0, close[1], 56.0, close[3]];
-        let room = water[0] - x - 20.0;
+        let room = close[0] - x - 20.0;
         let line = wrapped(&ui, Face::Regular, 13.0, room, &status)
             .into_iter()
             .next()
@@ -2236,71 +2206,22 @@ impl Game<'_> {
             color::text(),
             &line,
         );
-        for (rect, label) in [(water, "Fish"), (close, "X")] {
-            ui.rounded(rect[0], rect[1], rect[2], rect[3], 8.0, color::raised());
-            ui.text_centered(
-                Face::Semibold,
-                13.0,
-                rect[0] + rect[2] / 2.0,
-                rect[1] + (rect[3] - 13.0) / 2.0 - 2.0,
-                color::text(),
-                label,
-            );
-        }
+        ui.rounded(close[0], close[1], close[2], close[3], 8.0, color::raised());
+        ui.text_centered(
+            Face::Semibold,
+            13.0,
+            close[0] + close[2] / 2.0,
+            close[1] + (close[3] - 13.0) / 2.0 - 2.0,
+            color::text(),
+            "X",
+        );
         ui.finish();
         self.native_builds.window.set([x, y, card_w, card_h]);
-        *self.native_builds.buttons.borrow_mut() = vec![(water, Act::Water), (close, Act::Close)];
+        *self.native_builds.buttons.borrow_mut() = vec![(close, Act::Close)];
     }
 
-    /// The water over the screen while the build goes on: what it says, and a way out of it.
-    fn draw_compiling(&self, batch: &mut HudBatch) {
-        let status = self.compile_status();
-        let now = Instant::now();
-        let card = &self.native_builds;
-        let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
-        let (w, h) = (ui.w, ui.h);
-        if card.digging {
-            card.mining.draw(&mut ui, w, h, now);
-        } else {
-            card.fishing.draw_water(&mut ui, w, h, now);
-            card.fishing.draw(&mut ui, w, h, h - 58.0, now);
-        }
-        let (pad, bar_h, hide_w) = (16.0, 44.0, 84.0);
-        ui.rounded(pad, pad, w - 2.0 * pad, bar_h, 12.0, color::bg());
-        ui.text(
-            Face::Regular,
-            14.0,
-            pad + 14.0,
-            pad + 13.0,
-            color::text(),
-            &status,
-        );
-        let rect = [w - pad - hide_w - 6.0, pad + 6.0, hide_w, bar_h - 12.0];
-        ui.rounded(rect[0], rect[1], rect[2], rect[3], 8.0, color::raised());
-        ui.text_centered(
-            Face::Semibold,
-            13.0,
-            rect[0] + rect[2] / 2.0,
-            rect[1] + (rect[3] - 13.0) / 2.0 - 2.0,
-            color::text(),
-            "Hide",
-        );
-        let other = [rect[0] - hide_w - 8.0, rect[1], hide_w, rect[3]];
-        ui.rounded(other[0], other[1], other[2], other[3], 8.0, color::raised());
-        ui.text_centered(
-            Face::Semibold,
-            13.0,
-            other[0] + other[2] / 2.0,
-            other[1] + (other[3] - 13.0) / 2.0 - 2.0,
-            color::text(),
-            if card.digging { "Fish" } else { "Mine" },
-        );
-        ui.finish();
-        *self.native_builds.buttons.borrow_mut() = vec![(rect, Act::Float), (other, Act::Switch)];
-    }
-
-    /// While the card shows it takes every touch; a lifted finger on a button acts. Under a build
-    /// a finger anywhere else fishes.
+    /// While the card shows it takes every touch, the small compile window only those on it; a
+    /// lifted finger on a button acts.
     pub(super) fn native_builds_touch(&mut self, touch: &Touch) -> bool {
         if !self.native_builds_shown() {
             return false;
@@ -2327,31 +2248,6 @@ impl Game<'_> {
                 if touch.phase == TouchPhase::Ended {
                     self.native_builds_press(at);
                 }
-            }
-            return true;
-        }
-        if self.native_builds.stage == Some(Stage::Compiling) {
-            let on_button = self.native_builds.buttons.borrow().iter().any(|(r, _)| {
-                at[0] >= r[0] && at[0] <= r[0] + r[2] && at[1] >= r[1] && at[1] <= r[1] + r[3]
-            });
-            let now = Instant::now();
-            let digging = self.native_builds.digging;
-            match touch.phase {
-                TouchPhase::Started if !on_button && digging => {
-                    self.native_builds
-                        .mining
-                        .press(at, w as f32 / d, h as f32 / d);
-                }
-                TouchPhase::Started if !on_button => self.native_builds.fishing.press(now, at),
-                TouchPhase::Ended | TouchPhase::Cancelled => {
-                    if !digging {
-                        self.native_builds.fishing.release(now);
-                    }
-                    if on_button {
-                        self.native_builds_press(at);
-                    }
-                }
-                _ => {}
             }
             return true;
         }
@@ -2421,9 +2317,6 @@ impl Game<'_> {
             Act::Restart => restart_with_built_mods(),
             Act::Retry => self.open_native_builds(),
             Act::Close => self.native_builds.stage = None,
-            Act::Switch => self.native_builds.digging = !self.native_builds.digging,
-            Act::Water => self.native_builds.stage = Some(Stage::Compiling),
-            Act::Float => self.native_builds.stage = Some(Stage::Floating),
             Act::Server => {
                 crate::android::ask_build_server(custom_server().as_deref().unwrap_or(""));
             }
