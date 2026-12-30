@@ -178,6 +178,9 @@ public final class LauncherActivity extends Activity {
         private final int[] look;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rect = new RectF();
+        // Reused for the logo: onDraw runs every frame of the restart screen.
+        private final Paint logoPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final RectF logoRect = new RectF();
         private final long start = SystemClock.uptimeMillis();
 
         RestartView(Context context, String message, int[] look) {
@@ -263,10 +266,8 @@ public final class LauncherActivity extends Activity {
             if (logoImage != null) {
                 float lh = size * 1.9f * u;
                 float lw = lh * logoImage.getWidth() / logoImage.getHeight();
-                android.graphics.Paint logoPaint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
-                canvas.drawBitmap(logoImage, null,
-                        new android.graphics.RectF(cx * u - lw / 2f, cy * u - lh / 2f, cx * u + lw / 2f, cy * u + lh / 2f),
-                        logoPaint);
+                logoRect.set(cx * u - lw / 2f, cy * u - lh / 2f, cx * u + lw / 2f, cy * u + lh / 2f);
+                canvas.drawBitmap(logoImage, null, logoRect, logoPaint);
             }
 
             float titleY = cy + size * 0.68f;
