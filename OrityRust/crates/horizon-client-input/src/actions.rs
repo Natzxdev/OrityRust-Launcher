@@ -96,6 +96,8 @@ actions! {
     DebugLightmapTexture, "key.debug.lightmapTexture", None;
     DebugImprovedTransparency, "key.debug.improvedTransparency", None;
     Emote, "key.emote", Some(KeyCode::KeyB);
+    Zoom, "key.orityrust.zoom", Some(KeyCode::KeyC);
+    Freecam, "key.orityrust.freecam", Some(KeyCode::F4);
     HotbarPrevious, "pad.hotbarPrevious", None;
     HotbarNext, "pad.hotbarNext", None;
     Radial, "pad.radial", None;

@@ -126,7 +126,10 @@ impl Game<'_> {
             .is_some_and(|t| t.elapsed() > Duration::from_millis(500))
             && self.control.is_none()
             && self.screen == Screen::Playing
-            && !studio_suppresses_focus_pause(self.replay.playing(), self.studio.flying())
+            && !studio_suppresses_focus_pause(
+                self.replay.playing(),
+                self.studio.flying() && !self.bundled.cam,
+            )
             && self.player.is_some()
             && !self.options.no_pause
             && self.settings.file.bool("pauseOnLostFocus")

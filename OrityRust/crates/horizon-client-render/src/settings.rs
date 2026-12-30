@@ -465,6 +465,10 @@ impl Settings {
         // Horizon's own key bindings live in horizon-extras.txt, not in options.txt.
         let emote = settings.extras.emote_key.clone();
         settings.keys.set("key.emote", &emote);
+        let zoom = settings.extras.ority_zoom_key.clone();
+        settings.keys.set("key.orityrust.zoom", &zoom);
+        let freecam = settings.extras.ority_freecam_key.clone();
+        settings.keys.set("key.orityrust.freecam", &freecam);
         // The loaded set is the active one: `keybind` text components show its keys.
         settings.keys.sync_action_bindings();
         // `Options.load`: `sharePresence` decides what the friends service posts.
@@ -758,7 +762,9 @@ impl Settings {
             ..Self::from_file(file)
         };
         // Horizon's own bindings aren't in options.txt.
-        next.keys.set("key.emote", self.keys.get("key.emote"));
+        for name in ["key.emote", "key.orityrust.zoom", "key.orityrust.freecam"] {
+            next.keys.set(name, self.keys.get(name));
+        }
         Ok(next)
     }
     /// The `options.txt` text (Options.save).
@@ -776,6 +782,8 @@ impl Settings {
             let _ = self.keypad.save(&dir.join("horizon-keypad.json"));
             let mut extras = self.extras.clone();
             extras.emote_key = self.keys.get("key.emote").to_owned();
+            extras.ority_zoom_key = self.keys.get("key.orityrust.zoom").to_owned();
+            extras.ority_freecam_key = self.keys.get("key.orityrust.freecam").to_owned();
             extras.save(dir);
             horizon_hooks::settings::engine::save_own(dir, &[crate::extras::FILE]);
             self.mods.save(&crate::logging::shared_dir(dir));

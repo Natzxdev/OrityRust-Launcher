@@ -36,10 +36,7 @@ impl Game<'_> {
         &self,
         alpha: f64,
     ) -> impl Iterator<Item = (Source, Option<&str>)> {
-        let lum = self
-            .settings
-            .extras
-            .dynamic_lights
+        let lum = (self.settings.extras.dynamic_lights || self.bundled.lights)
             .then(|| self.luminance());
         lum.into_iter().flat_map(move |lum| {
             let player = self.player.as_ref().filter(|p| !p.spectator).map(move |p| {

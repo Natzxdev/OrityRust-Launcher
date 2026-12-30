@@ -323,7 +323,7 @@ impl Game<'_> {
         let perspective = std::mem::take(&mut tc.perspective_requested);
         let debug = std::mem::take(&mut tc.debug_requested);
         let settings = std::mem::take(&mut tc.settings_requested);
-        if let Some(held_use) = tap {
+        if let Some(held_use) = tap.filter(|_| !self.bundled.cam) {
             if self.pick_entity_hit().is_some()
                 && self.using.is_none()
                 && self.screen == Screen::Playing
@@ -332,6 +332,17 @@ impl Game<'_> {
             } else if !held_use && !rocket_boost {
                 state.triggers[0] = 1.;
             }
+        }
+        // The built-in free camera takes the stick, jump and sneak; the player stands still.
+        if self.bundled.cam {
+            use horizon_client::gamepad::Button;
+            let down = state.held(Button::RightStick) || self.mobile.controls.sneaking;
+            self.bundled.stick = [
+                state.left[0],
+                state.left[1],
+                f32::from(u8::from(state.held(Button::South))) - f32::from(u8::from(down)),
+            ];
+            state = Default::default();
         }
         self.pad.set_touch_state(state);
         // The chat and camera buttons act as their mappings, not as the D-pad buttons that held
@@ -916,6 +927,10 @@ impl Game<'_> {
                 let _ = self.pad_back();
                 return;
             }
+            if mapping.starts_with("key.orityrust.") {
+                self.bundled_action(mapping, down);
+                return;
+            }
             let default = horizon_client::keybinds::KeyBinds::default_of(mapping);
             let result = if let Some(key) = horizon_client::keybinds::key_code(default) {
                 self.mapped_key(
@@ -1005,6 +1020,9 @@ impl Game<'_> {
             KeyAction::Release
         };
         if self.debug_key(key, action) {
+            return;
+        }
+        if self.bundled_bound_key(key, down, false) {
             return;
         }
         self.native_panel_key_event(key, down, false);

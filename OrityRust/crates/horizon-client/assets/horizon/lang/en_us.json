@@ -837,6 +837,8 @@
   "horizon.extras.header.cosmetics": "Cosmetics",
   "horizon.extras.cosmetics_mine": "My cosmetics",
   "horizon.extras.cosmetics_mine.tooltip": "Hidden: every Horizon player sees you without your cosmetics, you included. The same switch as the launcher's Wardrobe.",
+  "key.orityrust.zoom": "Zoom",
+  "key.orityrust.freecam": "Freecam",
   "key.emote": "Emote Wheel",
   "horizon.emote_wheel.title": "Emotes",
   "horizon.emote_wheel.empty": "No emotes yet",

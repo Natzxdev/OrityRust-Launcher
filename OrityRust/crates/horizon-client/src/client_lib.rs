@@ -97,6 +97,7 @@ pub mod falling_block;
 pub mod fire_render;
 pub mod first_person;
 pub mod ority_punchy;
+pub mod bundled_mods;
 pub mod flatgen;
 pub mod fluid_tooltip;
 pub mod furnace;

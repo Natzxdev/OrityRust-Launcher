@@ -70,7 +70,7 @@ pub(super) fn studio_screen_opens(screen: Screen, blocked: bool) -> Option<bool>
 impl Game<'_> {
     /// Studio is up (its bars, its camera path, its mouse): a replay plays or the free camera flies.
     pub(super) fn studio_up(&self) -> bool {
-        self.replay.playing() || self.studio.flying()
+        self.replay.playing() || (self.studio.flying() && !self.bundled.cam)
     }
 
     /// Opens the Studio script screen (`Screen::Studio`) over the world.
@@ -665,6 +665,10 @@ impl Game<'_> {
 
     /// The free camera flies by the movement keys, once per frame.
     pub(super) fn studio_fly(&mut self, elapsed: Duration) {
+        if self.bundled.cam {
+            self.bundled_fly(elapsed);
+            return;
+        }
         if !self.studio.flying() || self.screen != Screen::Playing || self.dialog_open() {
             return;
         }

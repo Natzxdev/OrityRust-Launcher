@@ -1857,6 +1857,8 @@ struct Game<'a> {
     /// Replay playback (game/replay.rs), and Horizon Studio's editor on it (game/studio.rs).
     pub(super) replay: replay::Replay,
     pub(super) studio: studio::Studio,
+    /// The built-in mods (starling/bundled_play.rs).
+    bundled: bundled_play::Bundled,
     /// This world is open to the network (game/lan.rs).
     lan: Option<lan::LanHost>,
     /// Single player's server thread, which `remote` is connected to.
@@ -11317,6 +11319,7 @@ impl<'a> Game<'a> {
             realm_session: false,
             replay: Default::default(),
             studio: Default::default(),
+            bundled: bundled_play::Bundled::load(),
             lan: None,
             integrated: None,
             level_shapes: Default::default(),

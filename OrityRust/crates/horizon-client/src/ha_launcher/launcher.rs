@@ -165,6 +165,7 @@ impl Launcher {
             catalog.config.disable_game_animations,
         );
         crate::ha_launcher::seed_punchy(&catalog.config.game_home(&home));
+        horizon_client::bundled_mods::seed(&catalog.config.game_home(&home));
         // First run: ensure independent MCPE and GoyControl storage directories exist,
         // and initialize MCPE Controls as the default active control system on fresh installs.
         let game_home = catalog.config.game_home(&home);

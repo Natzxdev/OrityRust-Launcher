@@ -1184,6 +1184,22 @@ impl Catalog {
                 }
             }
         }
+        // OrityRust's built-in mods, while their files are there.
+        for (id, title, about) in horizon_client::bundled_mods::BUNDLED {
+            let Ok(meta) = std::fs::metadata(horizon_client::bundled_mods::file(&game, id)) else {
+                continue;
+            };
+            self.local.push(LocalItem {
+                kind: crate::ha_launcher::client::content_files::Kind::Mods,
+                file: format!("builtin:{id}"),
+                title: title.to_owned(),
+                enabled: on.enabled.contains(id) && !on.disabled.contains(id),
+                size_bytes: meta.len(),
+                badge: "MOD",
+                subtitle: format!("{about}  •  {id}.omod"),
+                mod_id: id.to_owned(),
+            });
+        }
         self.sort_local_items();
         self.refresh_fm(home);
     }
@@ -2213,6 +2229,10 @@ impl Catalog {
                 on.enabled.remove(bid);
                 on.disabled.insert(bid.to_owned());
                 on.save(&game);
+                let own = horizon_client::bundled_mods::file(&game, bid);
+                if own.is_file() {
+                    std::fs::remove_file(own).map_err(|e| e.to_string())?;
+                }
                 return Ok(());
             }
             if item.file.starts_with("horizon-mods/")

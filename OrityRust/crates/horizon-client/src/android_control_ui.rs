@@ -1308,6 +1308,8 @@ const MOUSE_AND_ACTION_ITEMS: &[(&str, &str)] = &[
     ("Action: Debug Info (F3)", "action:key.debug.overlay"),
     ("Action: Perspective (F5)", "action:key.togglePerspective"),
     ("Action: Advancements (L)", "action:key.advancements"),
+    ("Action: Zoom (C)", "action:key.orityrust.zoom"),
+    ("Action: Freecam (F4)", "action:key.orityrust.freecam"),
 ];
 
 fn draw_input_picker_modal(

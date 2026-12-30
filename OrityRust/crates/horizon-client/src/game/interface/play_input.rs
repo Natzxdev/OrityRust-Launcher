@@ -167,6 +167,9 @@ impl Game<'_> {
         pressed: bool,
         repeat: bool,
     ) -> Result<()> {
+        if self.bundled_bound_key(key, pressed, repeat) {
+            return Ok(());
+        }
         for mapped in self.settings.keys.translate_all(key) {
             match mapped {
                 Ok(k) => {
@@ -214,6 +217,9 @@ impl Game<'_> {
         source: Source,
     ) -> Result<()> {
         if self.mobile_holds_key(key, pressed) {
+            return Ok(());
+        }
+        if self.bundled_fly_key(key, pressed) {
             return Ok(());
         }
         if self.screen == Screen::Playing && self.replay.playing() {

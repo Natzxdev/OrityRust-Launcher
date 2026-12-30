@@ -1046,5 +1046,7 @@
   "horizon.tempban.success": "%1$s %2$s, hingga %3$s",
   "horizon.tempban.usage": "/tempban <player> <duration> [reason]",
   "horizon.title.not_affiliated": "Tidak berafiliasi dengan Mojang atau Microsoft",
+  "key.orityrust.zoom": "Zoom",
+  "key.orityrust.freecam": "Kamera Bebas",
   "key.emote": "Roda Emote"
 }
