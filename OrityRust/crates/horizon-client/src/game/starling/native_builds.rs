@@ -87,6 +87,8 @@ enum Stage {
     Warn(String),
     /// On the build service: the water to fish in while it takes.
     Compiling,
+    /// The same compile as a small window over whatever is on screen.
+    Floating,
 }
 
 #[derive(Default)]
@@ -157,6 +159,9 @@ pub(super) struct NativeBuilds {
     compile_failed: bool,
     /// The last compile asked for GitHub's machines: Try again asks for them too.
     on_github: bool,
+    /// The floating window's rectangle as last drawn, and the finger that landed on it.
+    window: Cell<[f32; 4]>,
+    held: Option<u64>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -171,6 +176,9 @@ enum Act {
     CompileOnGithub,
     /// Under a build: from the water to the rock and back.
     Switch,
+    /// Under a build: the water over the whole screen, and back to the small window.
+    Water,
+    Float,
     /// The activity's dialog that chooses another build server.
     Server,
 }
@@ -1811,12 +1819,12 @@ impl Game<'_> {
                 // The warning first: the button pressed is its first.
                 card.on_github = act == NativeGameAct::CompileOnGithub;
                 card.stage = Some(if compiling {
-                    Stage::Compiling
+                    Stage::Floating
                 } else {
                     Stage::Warn(mods_label(&wanted))
                 });
             }
-            NativeGameAct::ShowCompile => self.native_builds.stage = Some(Stage::Compiling),
+            NativeGameAct::ShowCompile => self.native_builds.stage = Some(Stage::Floating),
             NativeGameAct::Restart => restart_with_built_mods(),
             NativeGameAct::PlayWithout => {
                 let _ = std::fs::remove_file(dir().join("current"));
@@ -1929,6 +1937,10 @@ impl Game<'_> {
         };
         if stage == Stage::Compiling {
             self.draw_compiling(batch);
+            return;
+        }
+        if stage == Stage::Floating {
+            self.draw_floating(batch);
             return;
         }
         let (builds, done, total) = {
@@ -2184,22 +2196,65 @@ impl Game<'_> {
         *self.native_builds.buttons.borrow_mut() = drawn;
     }
 
+    /// What the compile under way says now.
+    fn compile_status(&self) -> String {
+        let s = self
+            .native_builds
+            .shared
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        match s.building_since {
+            Some(since) => {
+                let seconds = since.elapsed().as_secs();
+                format!("Compiling: {}:{:02}", seconds / 60, seconds % 60)
+            }
+            None if s.status.is_empty() => "Compiling…".to_owned(),
+            None => s.status.clone(),
+        }
+    }
+
+    /// The compile as a small window at the top: the rest of the screen stays in use.
+    fn draw_floating(&self, batch: &mut HudBatch) {
+        let status = self.compile_status();
+        let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
+        let (card_w, card_h) = ((ui.w - 32.0).min(330.0), 44.0);
+        let (x, y) = ((ui.w - card_w) / 2.0, 8.0);
+        ui.rounded(x, y, card_w, card_h, 12.0, color::bg());
+        ui.border(x, y, card_w, card_h, 12.0, color::border());
+        let close = [x + card_w - 38.0, y + 6.0, 32.0, card_h - 12.0];
+        let water = [close[0] - 62.0, close[1], 56.0, close[3]];
+        let room = water[0] - x - 20.0;
+        let line = wrapped(&ui, Face::Regular, 13.0, room, &status)
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        ui.text(
+            Face::Regular,
+            13.0,
+            x + 12.0,
+            y + 13.0,
+            color::text(),
+            &line,
+        );
+        for (rect, label) in [(water, "Fish"), (close, "X")] {
+            ui.rounded(rect[0], rect[1], rect[2], rect[3], 8.0, color::raised());
+            ui.text_centered(
+                Face::Semibold,
+                13.0,
+                rect[0] + rect[2] / 2.0,
+                rect[1] + (rect[3] - 13.0) / 2.0 - 2.0,
+                color::text(),
+                label,
+            );
+        }
+        ui.finish();
+        self.native_builds.window.set([x, y, card_w, card_h]);
+        *self.native_builds.buttons.borrow_mut() = vec![(water, Act::Water), (close, Act::Close)];
+    }
+
     /// The water over the screen while the build goes on: what it says, and a way out of it.
     fn draw_compiling(&self, batch: &mut HudBatch) {
-        let status = {
-            let s = self
-                .native_builds
-                .shared
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            match s.building_since {
-                Some(since) => {
-                    let seconds = since.elapsed().as_secs();
-                    format!("Compiling: {}:{:02}", seconds / 60, seconds % 60)
-                }
-                None => s.status.clone(),
-            }
-        };
+        let status = self.compile_status();
         let now = Instant::now();
         let card = &self.native_builds;
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
@@ -2241,7 +2296,7 @@ impl Game<'_> {
             if card.digging { "Fish" } else { "Mine" },
         );
         ui.finish();
-        *self.native_builds.buttons.borrow_mut() = vec![(rect, Act::Close), (other, Act::Switch)];
+        *self.native_builds.buttons.borrow_mut() = vec![(rect, Act::Float), (other, Act::Switch)];
     }
 
     /// While the card shows it takes every touch; a lifted finger on a button acts. Under a build
@@ -2253,6 +2308,28 @@ impl Game<'_> {
         let [w, h] = self.touch_size();
         let d = density(w as f32, h as f32);
         let at = [touch.location.x as f32 / d, touch.location.y as f32 / d];
+        // The small window takes only the fingers that land on it.
+        if self.native_builds.stage == Some(Stage::Floating) {
+            let [x, y, cw, ch] = self.native_builds.window.get();
+            let on_window = at[0] >= x && at[0] <= x + cw && at[1] >= y && at[1] <= y + ch;
+            if touch.phase == TouchPhase::Started {
+                if !on_window {
+                    return false;
+                }
+                self.native_builds.held = Some(touch.id);
+                return true;
+            }
+            if self.native_builds.held != Some(touch.id) {
+                return false;
+            }
+            if matches!(touch.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
+                self.native_builds.held = None;
+                if touch.phase == TouchPhase::Ended {
+                    self.native_builds_press(at);
+                }
+            }
+            return true;
+        }
         if self.native_builds.stage == Some(Stage::Compiling) {
             let on_button = self.native_builds.buttons.borrow().iter().any(|(r, _)| {
                 at[0] >= r[0] && at[0] <= r[0] + r[2] && at[1] >= r[1] && at[1] <= r[1] + r[3]
@@ -2345,6 +2422,8 @@ impl Game<'_> {
             Act::Retry => self.open_native_builds(),
             Act::Close => self.native_builds.stage = None,
             Act::Switch => self.native_builds.digging = !self.native_builds.digging,
+            Act::Water => self.native_builds.stage = Some(Stage::Compiling),
+            Act::Float => self.native_builds.stage = Some(Stage::Floating),
             Act::Server => {
                 crate::android::ask_build_server(custom_server().as_deref().unwrap_or(""));
             }
@@ -2352,7 +2431,7 @@ impl Game<'_> {
                 let github = act == Act::CompileOnGithub;
                 let card = &mut self.native_builds;
                 card.on_github = github;
-                card.stage = Some(Stage::Compiling);
+                card.stage = Some(Stage::Floating);
                 let shared = card.shared.clone();
                 {
                     let mut s = shared.lock().unwrap_or_else(PoisonError::into_inner);
