@@ -299,6 +299,7 @@ pub(super) enum Action {
     ModOptions(usize),
     NextModOption(usize),
     CloseModOptions,
+    RestoreBuiltins,
     ConfirmExit,
     Next,
     Previous,
@@ -2860,6 +2861,18 @@ impl Launcher {
                 ui.icon(icon, r[0] + 16.0, r[1] + 11.0, 18.0, fg);
                 ui.text(Face::Medium, 13.0, r[0] + 44.0, r[1] + 10.0, fg, name);
                 self.targets.push((r, Action::SetInstalledSubTab(tab)));
+            }
+            // Under them, only while a built-in mod is missing.
+            let game = self.catalog.config.game_home(&self.home);
+            if horizon_client::bundled_mods::any_removed(&game) {
+                button(
+                    ui,
+                    &mut self.targets,
+                    [content_x + content_w - side + 12.0, top + 100.0, side - 12.0, 40.0],
+                    "Restore mods",
+                    Action::RestoreBuiltins,
+                    true,
+                );
             }
         }
         let content_w = content_w - side;
@@ -7043,6 +7056,7 @@ impl Launcher {
             Some(Action::ModOptions(i)) => self.catalog.open_mod_options(&self.home, i),
             Some(Action::NextModOption(i)) => self.catalog.next_mod_option(&self.home, i),
             Some(Action::CloseModOptions) => self.catalog.mod_options = None,
+            Some(Action::RestoreBuiltins) => self.catalog.restore_builtins(&self.home),
             Some(Action::ConfirmDeleteLocal) => {
                 self.catalog.remove_local(&self.home);
                 self.chooser = None;

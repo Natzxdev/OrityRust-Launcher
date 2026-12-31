@@ -10,6 +10,8 @@
 - Tujuh mod bawaan, mati sampai diaktifkan dan bisa dihapus seperti mod lain: Zoom (C), Freecam (F4), Fullbright, Dynamic Lights, Coordinates, No Break Particles, dan Inventory Sort.
 - Tombol **Set** untuk Zoom (perbesaran, tahan atau toggle, halus), Freecam (kecepatan terbang), dan Coordinates (posisi pojok, arah hadap).
 - Halaman Mods di dalam game juga menampilkan mod bawaan, lengkap dengan ON/OFF dan Settings.
+- Tombol urut lebih besar: peti punya urut, kolom, baris, dan ambil semua; inventory punya taruh semua; inventory kreatif juga kebagian.
+- Tombol di Pustaka Konten untuk memulihkan mod bawaan yang dihapus.
 
 ### Ditingkatkan
 - Mod yang gagal di-compile dilewati dan dimatikan, dengan alasannya di kartu; mod lain tetap jalan.

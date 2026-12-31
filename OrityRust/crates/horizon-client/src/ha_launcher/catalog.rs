@@ -2230,6 +2230,12 @@ impl Catalog {
         self.status = "Selection saved for the next game launch".into();
         self.refresh(home);
     }
+    /// Puts back the built-in mods that were removed.
+    pub fn restore_builtins(&mut self, home: &Path) {
+        let count = horizon_client::bundled_mods::restore(&self.config.game_home(home));
+        self.refresh(home);
+        self.status = format!("Restored {count} built-in mods");
+    }
     /// Opens the settings of the built-in mod at `index` of the installed list.
     pub fn open_mod_options(&mut self, home: &Path, index: usize) {
         let Some(id) = self.local.get(index).and_then(builtin_with_settings) else {

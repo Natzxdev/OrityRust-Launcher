@@ -396,6 +396,9 @@ impl Game<'_> {
             self.creative_effect_tip = self.draw_inventory_effects(batch, (ox, oy), width as i32);
             self.draw_creative_pages(batch, ox, oy);
         }
+        if tab.inventory {
+            self.draw_sort_buttons(batch, ox, oy);
+        }
         self.creative_hovered = hovered;
     }
     /// What the cursor is over in the window worked with, over everything else.
@@ -653,6 +656,9 @@ impl Game<'_> {
             }
         }
         if self.creative_inventory_open() {
+            if !right && self.sort_press() {
+                return;
+            }
             if Self::creative_trash_hovered(&batch, self.cursor) {
                 if self.has_shift_down() {
                     let before = self.player_equipment();

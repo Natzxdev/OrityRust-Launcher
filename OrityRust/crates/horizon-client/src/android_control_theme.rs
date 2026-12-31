@@ -3461,6 +3461,7 @@ pub mod i18n {
             "Shaders" => "Shader",
             "Library" => "Pustaka",
             "Game folder" => "Folder Game",
+            "Restore mods" => "Pulihkan mod",
             "ACTIVE INSTANCE" => "INSTANCE AKTIF",
             "Launch" => "Luncurkan",
             "Set up" => "Siapkan",

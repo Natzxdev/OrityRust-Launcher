@@ -160,6 +160,39 @@ pub fn rows(game: &Path) -> Vec<crate::mod_list::Builtin> {
         .collect()
 }
 
+/// Whether any built-in mod has been removed from the game folder `game`.
+pub fn any_removed(game: &Path) -> bool {
+    BUNDLED.iter().any(|&(id, ..)| !file(game, id).is_file())
+}
+
+/// Puts the removed built-in mods back, switched off; how many came back.
+pub fn restore(game: &Path) -> usize {
+    let mut on = crate::mod_list::ModList::load(game);
+    let gone: Vec<&str> = BUNDLED
+        .iter()
+        .map(|&(id, ..)| id)
+        .filter(|id| !file(game, id).is_file())
+        .collect();
+    for &id in &gone {
+        // Without its marker, `seed` writes the mod again.
+        let marker = game
+            .join(crate::mod_list::NATIVE_DIR)
+            .join(format!(".{id}-seeded"));
+        if let Err(e) = std::fs::remove_file(marker) {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                log::warn!("Restoring {id}: {e}");
+            }
+        }
+        on.enabled.remove(id);
+        on.disabled.insert(id.to_owned());
+    }
+    if !gone.is_empty() {
+        on.save(game);
+    }
+    seed(game);
+    gone.iter().filter(|id| file(game, id).is_file()).count()
+}
+
 /// The file of the built-in mod `id` in the game folder `game`.
 pub fn file(game: &Path, id: &str) -> PathBuf {
     game.join(crate::mod_list::NATIVE_DIR)

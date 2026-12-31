@@ -52,6 +52,17 @@ pub fn plan(
     rank: &dyn Fn(&ItemStack) -> Rank,
     max: &dyn Fn(&ItemStack) -> u32,
 ) -> Vec<usize> {
+    plan_lines(slots, rank, max, None)
+}
+
+/// `plan`, with each item starting a new line of `line` slots when they all
+/// fit that way (else packed as `plan` does).
+pub fn plan_lines(
+    slots: &[Option<ItemStack>],
+    rank: &dyn Fn(&ItemStack) -> Rank,
+    max: &dyn Fn(&ItemStack) -> u32,
+    line: Option<usize>,
+) -> Vec<usize> {
     let n = slots.len();
     let mut sim = Sim {
         slots: slots.to_vec(),
@@ -87,12 +98,20 @@ pub fn plan(
             .cmp(&ranks[b])
             .then(stacks[b].count.cmp(&stacks[a].count))
     });
-    let target: Vec<Option<ItemStack>> = order
-        .iter()
-        .map(|&i| Some(stacks[i].clone()))
-        .chain(std::iter::repeat(None))
-        .take(n)
-        .collect();
+    let ordered: Vec<ItemStack> = order.iter().map(|&i| stacks[i].clone()).collect();
+    let mut target: Vec<Option<ItemStack>> = Vec::with_capacity(n);
+    if let Some(line) = line.filter(|&line| line > 0) {
+        for (i, s) in ordered.iter().enumerate() {
+            if i > 0 && !s.same_item_same_components(&ordered[i - 1]) {
+                target.resize(target.len().div_ceil(line) * line, None);
+            }
+            target.push(Some(s.clone()));
+        }
+    }
+    if target.is_empty() || target.len() > n {
+        target = ordered.into_iter().map(Some).collect();
+    }
+    target.resize(n, None);
     // Order: each slot takes its stack from further on; what it held goes
     // where that stack was. A full stack clicked on the item's partial one
     // fills it and takes the rest, which comes to the same.
@@ -103,6 +122,12 @@ pub fn plan(
         let Some(j) = (i + 1..n).find(|&j| sim.slots[j] == target[i]) else {
             return Vec::new();
         };
+        // A slot to be left empty: its stack moves to the empty one.
+        if target[i].is_none() {
+            sim.click(i);
+            sim.click(j);
+            continue;
+        }
         sim.click(j);
         sim.click(i);
         if sim.hand.is_some() {
