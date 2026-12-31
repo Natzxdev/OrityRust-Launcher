@@ -1,0 +1,23 @@
+# Copyright © 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher). All Rights Reserved.
+# Publishes a draft release that android.yml left waiting, once the mod store (OrityRust-Mod-Builds) has
+# tried every mod for its commit. Run by hand to look at once instead of at the next half hour.
+name: publish-release
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-release
+jobs:
+  publish:
+    if: github.repository == 'Natzxdev/OrityRust-Launcher'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - run: bash .github/scripts/publish-release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
