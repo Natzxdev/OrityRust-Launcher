@@ -154,6 +154,11 @@ impl AnimState {
             // Counted frame by frame: the first one loads the wallpaper and can take seconds.
             self.intro_elapsed +=
                 now.duration_since(self.last_tick).as_secs_f32().min(0.034) * 1.35;
+            // And by the clock: with slow frames the count alone kept the logo up for long.
+            let started = *self.intro_start.get_or_insert(now);
+            if now.duration_since(started) >= std::time::Duration::from_secs(3) {
+                self.intro_done = true;
+            }
         }
         let raw_dt = now
             .duration_since(self.last_tick)

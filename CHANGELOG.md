@@ -20,6 +20,7 @@
 - The Mods page no longer offers Modrinth (its mods are Java mods). Shaders and resource packs keep it.
 
 ### Fixed
+- The launcher's opening logo no longer lingers when the phone is busy.
 - Opening the app or pressing Play no longer gets stuck on phones that are slow to end the old process.
 - Closing the game while it loads no longer switches graphics to OpenGL ES (much lower FPS). If yours already switched, set the graphics API back to Vulkan in Video Settings.
 - In-game animations switched off in the Control Hub stay off.

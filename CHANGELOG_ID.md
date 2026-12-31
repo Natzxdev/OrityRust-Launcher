@@ -20,6 +20,7 @@
 - Halaman Mod tidak lagi menawarkan Modrinth (isinya mod Java). Shader dan resource pack tetap ada.
 
 ### Diperbaiki
+- Logo pembuka launcher tidak lagi nyangkut lama saat HP sedang berat.
 - Buka aplikasi atau tekan Play tidak lagi macet di HP yang lambat menutup proses lama.
 - Menutup game saat loading tidak lagi memindahkan grafis ke OpenGL ES (FPS jauh lebih rendah). Kalau sudah terlanjur pindah, kembalikan Graphics API ke Vulkan di Video Settings.
 - Animasi dalam game yang dimatikan lewat Pusat Kontrol tetap mati.

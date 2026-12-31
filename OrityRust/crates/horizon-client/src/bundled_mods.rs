@@ -175,10 +175,7 @@ pub fn restore(game: &Path) -> usize {
         .collect();
     for &id in &gone {
         // Without its marker, `seed` writes the mod again.
-        let marker = game
-            .join(crate::mod_list::NATIVE_DIR)
-            .join(format!(".{id}-seeded"));
-        if let Err(e) = std::fs::remove_file(marker) {
+        if let Err(e) = std::fs::remove_file(marker(game, id)) {
             if e.kind() != std::io::ErrorKind::NotFound {
                 log::warn!("Restoring {id}: {e}");
             }
@@ -206,10 +203,15 @@ pub fn on(game: &Path) -> impl Fn(&str) -> bool {
     move |id| list.enabled.contains(id) && !list.disabled.contains(id) && file(&game, id).is_file()
 }
 
+/// The file that says `id` was already put in the game folder `game`.
+fn marker(game: &Path, id: &str) -> PathBuf {
+    game.join(format!(".{id}-seeded"))
+}
+
 /// Puts each mod's file in the game folder once: a player who removes one doesn't get it back.
 pub fn seed(game: &Path) {
     for (id, name, about) in BUNDLED {
-        let marker = game.join(format!(".{id}-seeded"));
+        let marker = marker(game, id);
         if marker.exists() {
             continue;
         }
