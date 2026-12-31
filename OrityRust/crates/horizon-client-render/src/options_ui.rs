@@ -5709,7 +5709,7 @@ impl OptionsUi {
                             events.push(Event::Changed);
                         }
                         Act::ToggleBuiltin(i) => {
-                            if let Some(id) = s.mods.builtins.get(i).map(|m| m.id.clone()) {
+                            if let Some(id) = s.mods.builtins.get(*i).map(|m| m.id.clone()) {
                                 if s.mods.enabled.contains(&id) && !s.mods.disabled.contains(&id) {
                                     s.mods.enabled.remove(&id);
                                     s.mods.disabled.insert(id);
@@ -5721,8 +5721,8 @@ impl OptionsUi {
                                 events.push(Event::BuiltinToggled);
                             }
                         }
-                        Act::BuiltinSettings(i) => self.push(Page::Builtin(i)),
-                        Act::BuiltinSetting(i, j) => events.push(Event::BuiltinSetting(i, j)),
+                        Act::BuiltinSettings(i) => self.push(Page::Builtin(*i)),
+                        Act::BuiltinSetting(i, j) => events.push(Event::BuiltinSetting(*i, *j)),
                         Act::ToggleMod(i) => {
                             s.mods.toggle(*i);
                             events.push(Event::Changed);
