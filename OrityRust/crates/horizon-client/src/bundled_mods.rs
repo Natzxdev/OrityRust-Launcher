@@ -9,13 +9,16 @@ pub const ZOOM: &str = "ority_zoom";
 pub const FREECAM: &str = "ority_freecam";
 pub const FULLBRIGHT: &str = "ority_fullbright";
 pub const DYNAMIC_LIGHTS: &str = "ority_dynamic_lights";
+pub const COORDINATES: &str = "ority_coordinates";
+pub const NO_BREAK_PARTICLES: &str = "ority_no_break_particles";
+pub const INVENTORY_SORT: &str = "ority_inventory_sort";
 
 /// Zoom's and Freecam's key mappings, rebound in Options > Controls.
 pub const ZOOM_BINDING: &str = "key.orityrust.zoom";
 pub const FREECAM_BINDING: &str = "key.orityrust.freecam";
 
 /// Id, name and what it does.
-pub const BUNDLED: [(&str, &str, &str); 4] = [
+pub const BUNDLED: [(&str, &str, &str); 7] = [
     (ZOOM, "Ority Zoom", "Hold its key (C), set in Controls"),
     (
         FREECAM,
@@ -31,6 +34,21 @@ pub const BUNDLED: [(&str, &str, &str); 4] = [
         DYNAMIC_LIGHTS,
         "Ority Dynamic Lights",
         "Held and dropped lights shine",
+    ),
+    (
+        COORDINATES,
+        "Ority Coordinates",
+        "Position and facing on screen",
+    ),
+    (
+        NO_BREAK_PARTICLES,
+        "Ority No Break Particles",
+        "No block debris; lighter on the phone",
+    ),
+    (
+        INVENTORY_SORT,
+        "Ority Inventory Sort",
+        "Sort buttons in the inventory",
     ),
 ];
 

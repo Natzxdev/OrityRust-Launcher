@@ -462,6 +462,28 @@ pub(super) enum Action {
     FmCloseModal,
 }
 
+/// OrityPunchy's row among the installed mods.
+fn punchy_row(ui: &mut Ui, x: f32, y: f32, w: f32) {
+    ui.rounded(x, y, w, 58.0, 14.0, my3_card_bg());
+    ui.border(x, y, w, 58.0, 14.0, my3_border());
+    ui.icon(Icon::Play, x + 18.0, y + 17.0, 24.0, my3_accent());
+    ui.text(
+        Face::SemiBold,
+        16.0,
+        x + 54.0,
+        y + 10.0,
+        my3_text(),
+        "OrityPunchy",
+    );
+    ui.hint_line(
+        x + 54.0,
+        y + 32.0,
+        (w - 240.0).max(80.0),
+        "Coming Soon",
+        my3_muted(),
+    );
+}
+
 pub(super) fn button(
     ui: &mut Ui,
     targets: &mut Vec<([f32; 4], Action)>,
@@ -2969,28 +2991,11 @@ impl Launcher {
 
             let mut top = 172.0 + slide_y;
             let bottom = h - 42.0;
-            // OrityPunchy, built in: always listed with the mods, above what was installed.
-            if self.catalog.installed_filter.matches(Kind::Mods)
-                && (q.is_empty() || "oritypunchy".contains(&q))
-            {
-                ui.rounded(content_x, top, content_w, 58.0, 14.0, my3_card_bg());
-                ui.border(content_x, top, content_w, 58.0, 14.0, my3_border());
-                ui.icon(Icon::Play, content_x + 18.0, top + 17.0, 24.0, my3_accent());
-                ui.text(
-                    Face::SemiBold,
-                    16.0,
-                    content_x + 54.0,
-                    top + 10.0,
-                    my3_text(),
-                    "OrityPunchy",
-                );
-                ui.hint_line(
-                    content_x + 54.0,
-                    top + 32.0,
-                    (content_w - 240.0).max(80.0),
-                    "Coming Soon",
-                    my3_muted(),
-                );
+            // OrityPunchy, built in: always listed with the mods, after what was installed.
+            let punchy = self.catalog.installed_filter.matches(Kind::Mods)
+                && (q.is_empty() || "oritypunchy".contains(&q));
+            if punchy && filtered.is_empty() {
+                punchy_row(ui, content_x, top, content_w);
                 top += 66.0;
             }
             if filtered.is_empty() {
@@ -3062,7 +3067,9 @@ impl Launcher {
             }
 
             let row_h = 68.0;
-            let total_h = filtered.len() as f32 * row_h;
+            // Its row scrolls with the others.
+            let punchy_at = filtered.len();
+            let total_h = (punchy_at + usize::from(punchy)) as f32 * row_h;
             let max_scroll = (total_h - (bottom - top)).max(0.0);
             self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
             self.list_view = Some([top, bottom, max_scroll]);
@@ -3214,6 +3221,12 @@ impl Launcher {
                     Action::DeleteLocal(orig_idx),
                     false,
                 );
+            }
+            if punchy {
+                let y = top + punchy_at as f32 * row_h - self.catalog.scroll;
+                if y + 58.0 >= top && y <= bottom {
+                    punchy_row(ui, content_x, y, content_w);
+                }
             }
             ui.set_clip(None);
             return;

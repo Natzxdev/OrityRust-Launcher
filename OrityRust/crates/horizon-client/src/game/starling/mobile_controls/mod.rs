@@ -292,7 +292,7 @@ impl Game<'_> {
         tc.set_vertical_movement(flying);
         tc.swimming = self.player.as_ref().is_some_and(|p| p.swimming);
         tc.mounted = self.riding.is_some();
-        tc.sneaking = self.keys.raw(&KeyCode::ShiftLeft);
+        tc.sneaking = self.keys.pressed(&KeyCode::ShiftLeft);
         tc.toggle_crouch = self.settings.toggle_crouch;
         tc.update_visibility(shown, dt);
         let editing = tc.editor.is_some() || self.mobile.ui.floating_menu;
@@ -336,7 +336,7 @@ impl Game<'_> {
         // The built-in free camera takes the stick, jump and sneak; the player stands still.
         if self.bundled.cam {
             use horizon_client::gamepad::Button;
-            let down = state.held(Button::RightStick) || self.mobile.controls.sneaking;
+            let down = state.held(Button::RightStick);
             self.bundled.stick = [
                 state.left[0],
                 state.left[1],
@@ -1226,6 +1226,10 @@ impl Game<'_> {
                 let id = self.window.as_ref().map_or(WindowId::dummy(), |w| w.id());
                 return self.android_menu_mouse(&SyntheticLoop, id, right, down);
             }
+            return Ok(());
+        }
+        // Under the free camera the player neither hits nor uses.
+        if down && self.bundled.cam && self.screen == Screen::Playing {
             return Ok(());
         }
         if !matches!(self.screen, Screen::Inventory | Screen::Creative) {

@@ -226,6 +226,7 @@ impl Game<'_> {
             extras_hud::draw_minimap(batch, atlas, &mut corners, &look);
         }
         self.draw_pvp_hud(batch, &mut corners);
+        self.bundled_hud(batch, &mut corners);
         self.native_render_gui_post(batch, &mut corners);
         // OrityRust: the old hook, for the mods made for it (native_compat.rs).
         self.native_hud(batch, &mut corners);

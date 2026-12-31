@@ -9989,6 +9989,10 @@ impl Game<'_> {
                                 self.physical_buttons.remove(&button);
                                 return Ok(());
                             }
+                            // Under the free camera the player neither hits nor uses.
+                            if pressed && self.bundled.cam && self.screen == Screen::Playing {
+                                return Ok(());
+                            }
                             self.extras_mouse(button, pressed);
                             if pressed
                                 && self.settings.keys.get("key.smoothCamera")

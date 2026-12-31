@@ -219,9 +219,6 @@ impl Game<'_> {
         if self.mobile_holds_key(key, pressed) {
             return Ok(());
         }
-        if self.bundled_fly_key(key, pressed) {
-            return Ok(());
-        }
         if self.screen == Screen::Playing && self.replay.playing() {
             if !pressed {
                 self.keys.release(&key, source);
@@ -265,7 +262,7 @@ impl Game<'_> {
             if !pressed {
                 return Ok(());
             }
-            if self.keys.raw(&key) {
+            if self.keys.pressed(&key) {
                 self.keys.press(key, source);
             }
         } else if !pressed {
@@ -277,6 +274,10 @@ impl Game<'_> {
         // KeyboardHandler.keyPress: a repeat (InputConstants.REPEAT) reaches
         // Screen.keyPressed and KeyMapping.click like a press, so holding
         // key.drop keeps throwing, in game and over a menu slot.
+        // The player is frozen under the free camera: no flying toggle, drop or swap.
+        if self.keys.frozen_key(&key) {
+            return Ok(());
+        }
         if repeat && key != KeyCode::KeyQ {
             return Ok(());
         }

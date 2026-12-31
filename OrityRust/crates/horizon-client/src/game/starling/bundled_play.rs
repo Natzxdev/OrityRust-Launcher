@@ -3,22 +3,17 @@
 //! player standing still while it flies.
 
 use super::{Dim, Game, Screen};
-use horizon_client::{bundled_mods as mods, keybinds};
+use horizon_client::{
+    bundled_mods as mods,
+    extras::Corner,
+    extras_hud::{self, Corners},
+    hud::HudBatch,
+    keybinds,
+};
 use std::time::Duration;
 use winit::keyboard::KeyCode;
 
 const ZOOM_FACTOR: f32 = 4.0;
-/// The keys that fly the free camera, in the order of `Bundled::held`.
-const FLY_KEYS: [KeyCode; 7] = [
-    KeyCode::KeyW,
-    KeyCode::KeyS,
-    KeyCode::KeyD,
-    KeyCode::KeyA,
-    KeyCode::Space,
-    KeyCode::ShiftLeft,
-    KeyCode::ControlLeft,
-];
-
 #[derive(Default)]
 pub(in crate::game) struct Bundled {
     zoom: bool,
@@ -29,7 +24,9 @@ pub(in crate::game) struct Bundled {
     /// The free camera is this mod's (Studio's own bars stay away).
     pub(in crate::game) cam: bool,
     cam_dim: Option<Dim>,
-    held: [bool; 7],
+    coords: bool,
+    pub(in crate::game) no_break_particles: bool,
+    pub(in crate::game) sort: bool,
     /// The touch stick while the camera flies: right, forward, up.
     pub(in crate::game) stick: [f32; 3],
 }
@@ -45,6 +42,9 @@ impl Bundled {
             freecam: on(mods::FREECAM),
             fullbright: on(mods::FULLBRIGHT),
             lights: on(mods::DYNAMIC_LIGHTS),
+            coords: on(mods::COORDINATES),
+            no_break_particles: on(mods::NO_BREAK_PARTICLES),
+            sort: on(mods::INVENTORY_SORT),
             ..Self::default()
         }
     }
@@ -96,15 +96,6 @@ impl Game<'_> {
         }
     }
 
-    /// A movement key while the camera flies; true when it is the camera's alone.
-    pub(in crate::game) fn bundled_fly_key(&mut self, key: KeyCode, pressed: bool) -> bool {
-        let Some(slot) = FLY_KEYS.iter().position(|k| *k == key) else {
-            return false;
-        };
-        self.bundled.held[slot] = pressed && self.bundled.cam;
-        pressed && self.bundled.cam && self.screen == Screen::Playing && self.title.is_none()
-    }
-
     pub(in crate::game) fn bundled_freecam_toggle(&mut self) {
         if self.bundled.cam {
             self.bundled_freecam_stop();
@@ -126,10 +117,10 @@ impl Game<'_> {
         };
         let fov = self.settings.fov.clamp(1.0, 179.0);
         self.studio.freecam.activate(eye, yaw, pitch, fov);
-        for key in FLY_KEYS {
-            self.keys.remove(&key);
-        }
-        self.bundled.held = [false; 7];
+        // Whatever the player was doing stops here.
+        self.keys.freeze(true);
+        self.left = false;
+        self.right = false;
         self.bundled.stick = [0.0; 3];
         self.bundled.cam = true;
         self.bundled.cam_dim = Some(self.dim);
@@ -138,7 +129,7 @@ impl Game<'_> {
     fn bundled_freecam_stop(&mut self) {
         self.studio.freecam.deactivate();
         self.bundled.cam = false;
-        self.bundled.held = [false; 7];
+        self.keys.freeze(false);
         self.bundled.stick = [0.0; 3];
     }
 
@@ -154,11 +145,23 @@ impl Game<'_> {
             self.bundled_freecam_stop();
             return;
         }
-        if self.screen != Screen::Playing || self.dialog_open() {
-            self.bundled.held = [false; 7];
+        // A screen over the game gets the keys back, such as Shift-click in the inventory.
+        let flying = self.screen == Screen::Playing && !self.dialog_open();
+        self.keys.freeze(flying);
+        if !flying {
             return;
         }
-        let [w, s, d, a, up, down, fast] = self.bundled.held.map(|h| f64::from(u8::from(h)));
+        // Keys and touch buttons alike, held for the camera while the player is frozen.
+        let [w, s, d, a, up, down, fast] = [
+            KeyCode::KeyW,
+            KeyCode::KeyS,
+            KeyCode::KeyD,
+            KeyCode::KeyA,
+            KeyCode::Space,
+            KeyCode::ShiftLeft,
+            KeyCode::ControlLeft,
+        ]
+        .map(|key| f64::from(u8::from(self.keys.pressed(&key))));
         let [right, forward, rise] = self.bundled.stick.map(f64::from);
         self.studio.freecam.update_flight_motion(
             (w - s + forward).clamp(-1.0, 1.0),
@@ -166,6 +169,32 @@ impl Game<'_> {
             (up - down + rise).clamp(-1.0, 1.0),
             fast > 0.0,
             elapsed.as_secs_f64().min(0.1),
+        );
+    }
+
+    /// The Coordinates mod: where the player is and faces, in the top left corner.
+    pub(in crate::game) fn bundled_hud(&self, b: &mut HudBatch, corners: &mut Corners) {
+        let Some(p) = self.player.as_ref() else {
+            return;
+        };
+        if !self.bundled.coords || self.debug || self.title.is_some() {
+            return;
+        }
+        let facing = ["South", "West", "North", "East"]
+            [((self.yaw.rem_euclid(360.0) / 90.0).round() as usize) % 4];
+        let at = format!(
+            "XYZ {} {} {}",
+            p.position.x.floor(),
+            p.position.y.floor(),
+            p.position.z.floor()
+        );
+        let facing = format!("Facing {facing}");
+        extras_hud::draw_lines(
+            b,
+            &self.gui.atlas,
+            corners,
+            Corner::TopLeft,
+            &[(&at, 0x00ff_ffff), (&facing, 0x00ff_ffff)],
         );
     }
 }

@@ -23,7 +23,7 @@ impl Game<'_> {
     /// (chest-like ones only) sits by its title, the main inventory's by
     /// the "Inventory" label's line.
     fn sort_buttons(&self) -> Vec<((f32, f32), Vec<usize>)> {
-        if !self.settings.extras.sort
+        if !(self.settings.extras.sort || self.bundled.sort)
             || self.screen != Screen::Inventory
             || self.station.is_some()
             || self.mount_active()

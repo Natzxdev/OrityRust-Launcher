@@ -35,7 +35,22 @@ impl Source {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HeldKeys {
     held: HashMap<KeyCode, u8>,
+    /// OrityRust: the player stands still while a free camera flies on these keys.
+    frozen: bool,
 }
+
+/// What a frozen player doesn't hear: moving, dropping and swapping.
+const FROZEN: [KeyCode; 9] = [
+    KeyCode::KeyW,
+    KeyCode::KeyA,
+    KeyCode::KeyS,
+    KeyCode::KeyD,
+    KeyCode::Space,
+    KeyCode::ShiftLeft,
+    KeyCode::ControlLeft,
+    KeyCode::KeyQ,
+    KeyCode::KeyF,
+];
 
 impl HeldKeys {
     /// Whether anything holds this mapping: every device, whatever the mapping is bound to.
@@ -45,7 +60,18 @@ impl HeldKeys {
     /// Whether a key that is no mapping's default is held (Right Shift, the arrows, Alt, the system
     /// key), or the key a caller already holds as a key: most code wants [`HeldKeys::held`].
     pub fn raw(&self, key: &KeyCode) -> bool {
+        !self.frozen_key(key) && self.pressed(key)
+    }
+    /// Whether a device holds `key`, frozen or not.
+    pub fn pressed(&self, key: &KeyCode) -> bool {
         self.held.contains_key(key)
+    }
+    pub fn freeze(&mut self, frozen: bool) {
+        self.frozen = frozen;
+    }
+    /// Whether the player doesn't hear `key` now.
+    pub fn frozen_key(&self, key: &KeyCode) -> bool {
+        self.frozen && FROZEN.contains(key)
     }
     /// OrityRust: [`HeldKeys::raw`] under the name native mods made for Horizon use, from when the
     /// held keys were a `HashSet<KeyCode>` (`game.keys.contains(&KeyCode::ShiftLeft)`).
@@ -92,7 +118,7 @@ impl HeldKeys {
     /// Held, by the keyboard unless a device already holds it: for callers
     /// that don't say where the press came from.
     pub fn insert(&mut self, key: KeyCode) -> bool {
-        if self.raw(&key) {
+        if self.pressed(&key) {
             return false;
         }
         self.press(key, Source::Keyboard)
