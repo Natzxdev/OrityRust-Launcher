@@ -2078,11 +2078,11 @@ impl Game<'_> {
         let mut ui = Ui::new(&self.gui.atlas, batch, (-1.0, -1.0));
         let (w, h) = (ui.w, ui.h);
         ui.fill(0.0, 0.0, w, h, color::with_alpha(color::bg(), 0.72));
-        let card_w = (w - 48.0).min(470.0);
-        let pad = 20.0;
-        let lines = wrapped(&ui, Face::Regular, 13.0, card_w - 2.0 * pad, &body);
+        let card_w = (w - 48.0).min(580.0);
+        let pad = 22.0;
+        let lines = wrapped(&ui, Face::Regular, 14.0, card_w - 2.0 * pad, &body);
         let danger_lines = danger.as_deref().map_or_else(Vec::new, |text| {
-            wrapped(&ui, Face::Semibold, 14.0, card_w - 2.0 * pad, text)
+            wrapped(&ui, Face::Semibold, 15.0, card_w - 2.0 * pad, text)
         });
         let danger_h = if danger_lines.is_empty() {
             0.0
@@ -2090,39 +2090,43 @@ impl Game<'_> {
             danger_lines.len() as f32 * 20.0 + 8.0
         };
         let bar = matches!(stage, Stage::Downloading(_));
-        let (button_h, gap) = (34.0, 8.0);
-        let card_h = pad
-            + 24.0
-            + 10.0
-            + danger_h
-            + lines.len() as f32 * 19.0
-            + if bar { 20.0 } else { 0.0 }
-            + 14.0
-            + acts.len() as f32 * (button_h + gap)
-            - gap
-            + pad;
-        let (x, y) = (w - card_w - 16.0, (h - card_h - 16.0).max(4.0));
+        let gap = 8.0;
+        let height = |button_h: f32| {
+            pad + 26.0
+                + 10.0
+                + danger_h
+                + lines.len() as f32 * 20.0
+                + if bar { 20.0 } else { 0.0 }
+                + 14.0
+                + acts.len() as f32 * (button_h + gap)
+                - gap
+                + pad
+        };
+        // Smaller buttons where the big ones would leave the screen.
+        let button_h = if height(42.0) <= h - 8.0 { 42.0 } else { 34.0 };
+        let card_h = height(button_h);
+        let (x, y) = ((w - card_w) / 2.0, ((h - card_h) / 2.0).max(4.0));
         ui.rounded(x, y, card_w, card_h, 14.0, color::bg());
         ui.border(x, y, card_w, card_h, 14.0, color::border());
         ui.text(
             Face::Semibold,
-            17.0,
+            19.0,
             x + pad,
             y + pad,
             color::text(),
             &title,
         );
-        let mut ty = y + pad + 24.0 + 10.0;
+        let mut ty = y + pad + 26.0 + 10.0;
         for line in &danger_lines {
-            ui.text(Face::Semibold, 14.0, x + pad, ty, color::DANGER, line);
+            ui.text(Face::Semibold, 15.0, x + pad, ty, color::DANGER, line);
             ty += 20.0;
         }
         if !danger_lines.is_empty() {
             ty += 8.0;
         }
         for line in &lines {
-            ui.text(Face::Regular, 13.0, x + pad, ty, color::MUTED, line);
-            ty += 19.0;
+            ui.text(Face::Regular, 14.0, x + pad, ty, color::MUTED, line);
+            ty += 20.0;
         }
         if bar {
             let bw = card_w - 2.0 * pad;
@@ -2154,9 +2158,9 @@ impl Game<'_> {
             ui.rounded(rect[0], rect[1], rect[2], rect[3], 10.0, fill);
             ui.text_centered(
                 Face::Semibold,
-                14.0,
+                15.0,
                 rect[0] + rect[2] / 2.0,
-                rect[1] + (rect[3] - 14.0) / 2.0 - 2.0,
+                rect[1] + (rect[3] - 15.0) / 2.0 - 2.0,
                 ink,
                 &text,
             );

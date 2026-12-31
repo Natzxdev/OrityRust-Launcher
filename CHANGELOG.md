@@ -12,6 +12,7 @@
 - The in-game Mods page lists the built-in mods too, with their switch and Settings.
 - Bigger sort buttons: chests get sort, columns, rows and take all, the inventory puts all back; the creative inventory has them too.
 - A button in the content library restores removed built-in mods.
+- The compile card is bigger and in the middle of the screen.
 
 ### Improved
 - A mod that fails to compile is left out and turned off, and the card says why; the others still play.

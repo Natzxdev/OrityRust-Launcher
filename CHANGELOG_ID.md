@@ -12,6 +12,7 @@
 - Halaman Mods di dalam game juga menampilkan mod bawaan, lengkap dengan ON/OFF dan Settings.
 - Tombol urut lebih besar: peti punya urut, kolom, baris, dan ambil semua; inventory punya taruh semua; inventory kreatif juga kebagian.
 - Tombol di Pustaka Konten untuk memulihkan mod bawaan yang dihapus.
+- Jendela compile lebih besar dan ada di tengah layar.
 
 ### Ditingkatkan
 - Mod yang gagal di-compile dilewati dan dimatikan, dengan alasannya di kartu; mod lain tetap jalan.
