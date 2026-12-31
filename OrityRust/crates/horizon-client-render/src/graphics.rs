@@ -30,6 +30,21 @@ fn marker_driver(text: &str) -> &str {
 /// like the PowerVR GE8320's in `vkQueueSubmit`), so Auto and Vulkan become OpenGL ES.
 pub const RENDERER_MARKER: &str = "horizon-renderer-pending";
 
+/// How Android says the process that left a start marker written at a time ended: `Some(true)` a
+/// crash or an ANR, `Some(false)` anything else (closed, swiped away, killed in the background),
+/// `None` when it can't say. The platform sets it at the start (`android::exit_after`).
+pub static EXIT_AFTER: std::sync::OnceLock<fn(std::time::SystemTime) -> Option<bool>> =
+    std::sync::OnceLock::new();
+
+/// Whether the process that left a start marker written at `written` ended otherwise than in a
+/// crash or an ANR, as far as Android says: a start the player closed before its first frame is
+/// not the driver's doing, and keeps the graphics API. Unknown counts as a crash.
+fn ended_without_crash(written: Option<std::time::SystemTime>) -> bool {
+    written
+        .and_then(|at| EXIT_AFTER.get().and_then(|exit_after| exit_after(at)))
+        .is_some_and(|crashed| !crashed)
+}
+
 /// The `RENDERER_MARKER`s this process wrote ([`note_start_marker`]).
 static START_MARKERS: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
 /// A `RENDERER_MARKER` written for a renderer that is starting, for the panic hook to find.
@@ -1261,7 +1276,18 @@ impl Graphics {
                 "the last start ended before HDR output showed a frame; HDR output stays off with that graphics driver until the HDR mode is changed (graphics option hdrFailedStart, in {FILE})"
             );
         }
-        let driver_died = fs::remove_file(dir.join(RENDERER_MARKER)).is_ok();
+        // Only when the process that left it crashed or hung (`ended_without_crash`).
+        let marker = dir.join(RENDERER_MARKER);
+        let written = fs::metadata(&marker).and_then(|m| m.modified()).ok();
+        let mut driver_died = fs::remove_file(&marker).is_ok();
+        if driver_died && ended_without_crash(written) {
+            driver_died = false;
+            log::info!(
+                "the last start was closed or killed before its first frame, not a crash: the \
+                 graphics API stays {}",
+                g.api.name()
+            );
+        }
         // The pipelines the driver compiled before (`gfx::vulkan_pipeline_cache`) go too: data a
         // driver dies reading would otherwise end every start that goes back to Vulkan.
         #[cfg(target_os = "android")]

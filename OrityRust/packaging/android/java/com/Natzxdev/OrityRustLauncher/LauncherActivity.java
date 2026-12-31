@@ -3,6 +3,7 @@
 package com.Natzxdev.OrityRustLauncher;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -51,7 +52,7 @@ public final class LauncherActivity extends Activity {
                 @Override
                 public void run() {
                     // A few seconds at most: the game saves and ends as its activity finishes.
-                    for (int i = 0; i < 100 && new File("/proc/" + after).exists(); i++) {
+                    for (int i = 0; i < 100 && alive(after); i++) {
                         try {
                             Thread.sleep(50);
                         } catch (InterruptedException e) {
@@ -86,6 +87,31 @@ public final class LauncherActivity extends Activity {
         } else {
             play();
         }
+    }
+
+    /**
+     * Whether this app's process `pid` still runs, as Android lists it. On some phones /proc stops
+     * showing it while it is still ending; GameActivity asked for then goes to that process and
+     * nothing starts (Starling 27733daefe).
+     */
+    private boolean alive(int pid) {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager != null) {
+            try {
+                java.util.List<ActivityManager.RunningAppProcessInfo> running =
+                        manager.getRunningAppProcesses();
+                if (running != null) {
+                    for (ActivityManager.RunningAppProcessInfo process : running) {
+                        if (process.pid == pid) {
+                            return true;
+                        }
+                    }
+                }
+            } catch (RuntimeException e) {
+                // /proc, then.
+            }
+        }
+        return new File("/proc/" + pid).exists();
     }
 
     private void play() {

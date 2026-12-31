@@ -93,6 +93,60 @@ pub unsafe fn on_create(
     unsafe { own(activity, saved, saved_size) }
 }
 
+/// For a start marker written at `written` (`graphics::RENDERER_MARKER`), whether the first exit
+/// Android keeps after it, the process that left it, was a crash (Java 4, native 5) or an ANR (6).
+/// `None` before Android 11 or with no exit kept after it (Starling dedda3ba39).
+pub(crate) fn exit_after(written: std::time::SystemTime) -> Option<bool> {
+    use jni::objects::{JObject, JValue};
+    let since = written
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_millis();
+    let since = i64::try_from(since).ok()?;
+    with_activity(|env, activity| {
+        let sdk = env
+            .get_static_field("android/os/Build$VERSION", "SDK_INT", "I")?
+            .i()?;
+        if sdk < 30 {
+            return Ok(None);
+        }
+        let name = JObject::from(env.new_string("activity")?);
+        let manager = env
+            .call_method(
+                activity,
+                "getSystemService",
+                "(Ljava/lang/String;)Ljava/lang/Object;",
+                &[JValue::Object(&name)],
+            )?
+            .l()?;
+        let null = JObject::null();
+        let exits = env
+            .call_method(
+                &manager,
+                "getHistoricalProcessExitReasons",
+                "(Ljava/lang/String;II)Ljava/util/List;",
+                &[JValue::Object(&null), JValue::Int(0), JValue::Int(16)],
+            )?
+            .l()?;
+        let count = env.call_method(&exits, "size", "()I", &[])?.i()?;
+        // Newest first: the last one at or after `since` is the first exit after the marker.
+        let mut first = None;
+        for i in 0..count {
+            let item = env
+                .call_method(&exits, "get", "(I)Ljava/lang/Object;", &[JValue::Int(i)])?
+                .l()?;
+            let stamp = env.call_method(&item, "getTimestamp", "()J", &[])?.j()?;
+            if stamp < since {
+                break;
+            }
+            first = Some(env.call_method(&item, "getReason", "()I", &[])?.i()?);
+            env.delete_local_ref(item)?;
+        }
+        Ok(first.map(|reason| matches!(reason, 4..=6)))
+    })
+    .flatten()
+}
+
 /// Run `f` with the activity, on the calling thread (attached to the VM for the call). None
 /// before the game starts, or when the call threw (the exception is logged and cleared).
 pub(crate) fn with_activity<R>(
@@ -1628,6 +1682,8 @@ pub fn main(
     horizon_protocol::set_name_servers(dns_servers);
     let _ = ARGS.set(args.clone());
     let _ = APP.set(app);
+    // Before the settings read their start marker.
+    let _ = horizon_client::graphics::EXIT_AFTER.set(exit_after);
     if !in_game {
         // The launcher's log is its own, so the game's last one stays for the diagnostics.
         logging::init(&private.join("launcher"), "Launcher");
