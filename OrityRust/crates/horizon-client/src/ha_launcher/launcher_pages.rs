@@ -296,6 +296,9 @@ pub(super) enum Action {
     ToggleLocal(usize),
     DeleteLocal(usize),
     ConfirmDeleteLocal,
+    ModOptions(usize),
+    NextModOption(usize),
+    CloseModOptions,
     ConfirmExit,
     Next,
     Previous,
@@ -1375,6 +1378,7 @@ impl Launcher {
         let target_nav_x = dock_x + 4.0 + active_index as f32 * step;
         let has_any_modal = self.catalog.project_modal.is_some()
             || self.catalog.fm_modal.is_some()
+            || self.catalog.mod_options.is_some()
             || self.chooser.is_some()
             || self.login.visible
             || self.setup_destination_open
@@ -2349,6 +2353,12 @@ impl Launcher {
             ui.rounded(w - 10.0, top, 4.0, height, 2.0, my3_border());
             ui.rounded(w - 10.0, y, 4.0, thumb, 2.0, my3_muted());
         }
+        if self.catalog.page != Page::Installed {
+            self.catalog.mod_options = None;
+        }
+        if self.catalog.mod_options.is_some() {
+            self.draw_mod_options(&mut ui, w, h);
+        }
         if self.catalog.fm_modal.is_some() {
             self.draw_fm_modal(&mut ui, w, h, ime_top_dp);
         }
@@ -3155,7 +3165,10 @@ impl Launcher {
                 let status_str = if item.enabled { "ACTIVE" } else { "OFF" };
                 let status_w = if item.enabled { 48.0 } else { 34.0 };
                 let text_x = content_x + 64.0;
-                let max_title_w = (content_w - 280.0 - status_w).max(60.0);
+                let has_settings =
+                    crate::ha_launcher::catalog::builtin_with_settings(&item).is_some();
+                let set_w = if has_settings { 64.0 } else { 0.0 };
+                let max_title_w = (content_w - 280.0 - set_w - status_w).max(60.0);
                 let fitted_title = ui.fit_text(Face::SemiBold, 14.5, &item.title, max_title_w);
                 let title_w = ui.text(
                     Face::SemiBold,
@@ -3195,11 +3208,21 @@ impl Launcher {
                     11.5,
                     text_x,
                     y + 34.0,
-                    (content_w - 270.0).max(70.0),
+                    (content_w - 270.0 - set_w).max(70.0),
                     my3_muted(),
                     &item.subtitle,
                 );
 
+                if has_settings {
+                    button(
+                        ui,
+                        &mut self.targets,
+                        [toggle_r[0] - 64.0, y + 14.0, 58.0, 34.0],
+                        "Set",
+                        Action::ModOptions(orig_idx),
+                        false,
+                    );
+                }
                 // Enable/Disable M3 switch + Export & Delete buttons
                 ui.m3_switch(toggle_r[0] + 2.0, y + 17.0, item.enabled);
                 if let Some(c) = ui.clip_rect(toggle_r) {
@@ -3622,6 +3645,71 @@ impl Launcher {
     /// - Rename with `Ui::text_field` & path-traversal validation (`FmModal::Rename`)
     /// - Create New Folder with `Ui::text_field` (`FmModal::NewFolder`)
     /// - View File Details with metadata & read-only text preview (`FmModal::Details`)
+    /// A built-in mod's settings: tapping one moves it on to its next choice.
+    fn draw_mod_options(&mut self, ui: &mut Ui, w: f32, h: f32) {
+        let Some((id, chosen)) = self.catalog.mod_options.clone() else {
+            return;
+        };
+        self.targets.clear();
+        self.list_targets.clear();
+        self.list_view = None;
+        let modal_t = self.anim.modal_anim.clamp(0.2, 1.0);
+        ui.rounded(
+            0.0,
+            0.0,
+            w,
+            h,
+            0.0,
+            crate::ha_launcher::client::hud::rgba(6, 5, 12, (185.0 * modal_t) as u8),
+        );
+        let settings = horizon_client::bundled_mods::settings(id);
+        let title = horizon_client::bundled_mods::BUNDLED
+            .iter()
+            .find(|(own, ..)| *own == id)
+            .map_or(id, |&(_, title, _)| title);
+        let mw = (w - 32.0).min(420.0);
+        let mh = 100.0 + 42.0 * settings.len() as f32;
+        let mx = (w - mw) * 0.5;
+        let my = (h - mh - 10.0).max(0.0);
+        ui.rounded(mx, my, mw, mh, 20.0, my3_modal());
+        ui.border(mx, my, mw, mh, 20.0, my3_border());
+        ui.text(
+            Face::SemiBold,
+            18.0,
+            mx + 20.0,
+            my + 16.0,
+            my3_text(),
+            title,
+        );
+        for (i, (setting, &choice)) in settings.iter().zip(&chosen).enumerate() {
+            let y = my + 48.0 + 42.0 * i as f32;
+            ui.text(
+                Face::Regular,
+                14.0,
+                mx + 20.0,
+                y + 8.0,
+                my3_muted(),
+                setting.label,
+            );
+            button(
+                ui,
+                &mut self.targets,
+                [mx + mw - 160.0, y, 140.0, 34.0],
+                setting.choices[choice],
+                Action::NextModOption(i),
+                false,
+            );
+        }
+        button(
+            ui,
+            &mut self.targets,
+            [mx + 20.0, my + mh - 46.0, mw - 40.0, 34.0],
+            "Done",
+            Action::CloseModOptions,
+            true,
+        );
+    }
+
     fn draw_fm_modal(&mut self, ui: &mut Ui, w: f32, h: f32, ime_top_dp: Option<f32>) {
         let Some(modal) = self.catalog.fm_modal.clone() else {
             return;
@@ -6952,6 +7040,9 @@ impl Launcher {
                     self.chooser = Some(super::chooser::Chooser::confirm_delete(item.file.clone()));
                 }
             }
+            Some(Action::ModOptions(i)) => self.catalog.open_mod_options(&self.home, i),
+            Some(Action::NextModOption(i)) => self.catalog.next_mod_option(&self.home, i),
+            Some(Action::CloseModOptions) => self.catalog.mod_options = None,
             Some(Action::ConfirmDeleteLocal) => {
                 self.catalog.remove_local(&self.home);
                 self.chooser = None;

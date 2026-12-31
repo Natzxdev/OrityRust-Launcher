@@ -52,6 +52,96 @@ pub const BUNDLED: [(&str, &str, &str); 7] = [
     ),
 ];
 
+/// One setting of a built-in mod, kept as a `key = "choice"` line in the mod's file.
+pub struct Setting {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub choices: &'static [&'static str],
+    default: usize,
+}
+
+const fn setting(
+    key: &'static str,
+    label: &'static str,
+    choices: &'static [&'static str],
+    default: usize,
+) -> Setting {
+    Setting {
+        key,
+        label,
+        choices,
+        default,
+    }
+}
+
+const ON_OFF: &[&str] = &["On", "Off"];
+const ZOOM_SETTINGS: &[Setting] = &[
+    setting(
+        "power",
+        "Zoom power",
+        &["2x", "3x", "4x", "6x", "8x", "10x"],
+        2,
+    ),
+    setting("mode", "Zoom key", &["Hold", "Toggle"], 0),
+    setting("smooth", "Smooth zoom", ON_OFF, 0),
+];
+const FREECAM_SETTINGS: &[Setting] = &[setting(
+    "speed",
+    "Fly speed",
+    &["0.25x", "0.5x", "1x", "2x", "3x", "5x"],
+    2,
+)];
+const COORDINATE_SETTINGS: &[Setting] = &[
+    setting(
+        "corner",
+        "Corner",
+        &["Top left", "Top right", "Bottom left", "Bottom right"],
+        0,
+    ),
+    setting("facing", "Show facing", ON_OFF, 0),
+];
+
+/// The settings of the built-in mod `id`; none for one that is only on or off.
+pub fn settings(id: &str) -> &'static [Setting] {
+    match id {
+        ZOOM => ZOOM_SETTINGS,
+        FREECAM => FREECAM_SETTINGS,
+        COORDINATES => COORDINATE_SETTINGS,
+        _ => &[],
+    }
+}
+
+/// The choice (its index) of each of `id`'s settings.
+pub fn choices(game: &Path, id: &str) -> Vec<usize> {
+    let text = std::fs::read_to_string(file(game, id)).unwrap_or_default();
+    settings(id)
+        .iter()
+        .map(|s| {
+            let prefix = format!("{} = ", s.key);
+            text.lines()
+                .find_map(|line| line.strip_prefix(&prefix))
+                .and_then(|value| s.choices.iter().position(|c| *c == value.trim_matches('"')))
+                .unwrap_or(s.default)
+        })
+        .collect()
+}
+
+/// Moves setting `index` of `id` on to its next choice, in the mod's file.
+pub fn next_choice(game: &Path, id: &str, index: usize) -> std::io::Result<()> {
+    let (Some(s), Some(&now)) = (settings(id).get(index), choices(game, id).get(index)) else {
+        return Ok(());
+    };
+    let path = file(game, id);
+    let text = std::fs::read_to_string(&path)?;
+    let prefix = format!("{} = ", s.key);
+    let mut out = format!("{prefix}\"{}\"\n", s.choices[(now + 1) % s.choices.len()]);
+    for line in text.lines().filter(|line| !line.starts_with(&prefix)) {
+        out.push_str(line);
+        out.push('\n');
+    }
+    std::fs::write(path, out)
+}
+
 /// The file of the built-in mod `id` in the game folder `game`.
 pub fn file(game: &Path, id: &str) -> PathBuf {
     game.join(crate::mod_list::NATIVE_DIR)

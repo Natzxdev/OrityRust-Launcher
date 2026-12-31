@@ -697,6 +697,15 @@ pub enum FmModal {
     Details(crate::ha_launcher::document_store::FmFileDetails),
 }
 
+/// The id of an installed item that is a built-in mod with settings.
+pub fn builtin_with_settings(item: &LocalItem) -> Option<&'static str> {
+    let own = item.file.strip_prefix("builtin:")?;
+    horizon_client::bundled_mods::BUNDLED
+        .iter()
+        .map(|&(id, ..)| id)
+        .find(|id| *id == own && !horizon_client::bundled_mods::settings(id).is_empty())
+}
+
 pub fn format_file_size(bytes: u64) -> String {
     if bytes >= 1024 * 1024 {
         format!("{:.1} MiB", bytes as f64 / (1024.0 * 1024.0))
@@ -712,6 +721,8 @@ pub struct Catalog {
     pub bundled_enabled: std::collections::BTreeSet<String>,
     pub sections: [bool; 3],
     pub pending_delete: Option<LocalItem>,
+    /// The built-in mod whose settings are open, and each one's choice.
+    pub mod_options: Option<(&'static str, Vec<usize>)>,
     pub installed_sub_tab: InstalledSubTab,
     pub installed_filter: InstalledFilter,
     pub installed_sort: InstalledSort,
@@ -918,6 +929,7 @@ impl Catalog {
             bundled_enabled: Default::default(),
             sections: [true, true, true],
             pending_delete: None,
+            mod_options: None,
             installed_sub_tab: InstalledSubTab::Library,
             installed_filter: InstalledFilter::All,
             installed_sort: InstalledSort::Name,
@@ -2217,6 +2229,26 @@ impl Catalog {
         }
         self.status = "Selection saved for the next game launch".into();
         self.refresh(home);
+    }
+    /// Opens the settings of the built-in mod at `index` of the installed list.
+    pub fn open_mod_options(&mut self, home: &Path, index: usize) {
+        let Some(id) = self.local.get(index).and_then(builtin_with_settings) else {
+            return;
+        };
+        let game = self.config.game_home(home);
+        self.mod_options = Some((id, horizon_client::bundled_mods::choices(&game, id)));
+    }
+    /// The next choice of the open mod's setting `index`.
+    pub fn next_mod_option(&mut self, home: &Path, index: usize) {
+        let Some((id, _)) = self.mod_options else {
+            return;
+        };
+        let game = self.config.game_home(home);
+        match horizon_client::bundled_mods::next_choice(&game, id, index) {
+            Ok(()) => self.status = "Selection saved for the next game launch".into(),
+            Err(e) => self.status = format!("Saving the setting: {e}"),
+        }
+        self.mod_options = Some((id, horizon_client::bundled_mods::choices(&game, id)));
     }
     pub fn remove_local(&mut self, home: &Path) {
         let Some(item) = self.pending_delete.take() else {

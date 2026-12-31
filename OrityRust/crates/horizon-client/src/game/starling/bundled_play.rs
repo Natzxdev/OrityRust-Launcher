@@ -13,7 +13,6 @@ use horizon_client::{
 use std::time::Duration;
 use winit::keyboard::KeyCode;
 
-const ZOOM_FACTOR: f32 = 4.0;
 #[derive(Default)]
 pub(in crate::game) struct Bundled {
     zoom: bool,
@@ -21,6 +20,14 @@ pub(in crate::game) struct Bundled {
     pub(in crate::game) fullbright: bool,
     pub(in crate::game) lights: bool,
     zoom_held: bool,
+    zoom_factor: f32,
+    zoom_toggles: bool,
+    pub(in crate::game) zoom_smooth: bool,
+    cam_speed: f64,
+    /// The free camera's speed before this mod's was put on it, for Studio.
+    studio_speed: f64,
+    coords_corner: usize,
+    coords_facing: bool,
     /// The free camera is this mod's (Studio's own bars stay away).
     pub(in crate::game) cam: bool,
     cam_dim: Option<Dim>,
@@ -37,7 +44,23 @@ impl Bundled {
             return Self::default();
         };
         let on = mods::on(&game);
+        // Each in `mods::settings`' order.
+        let zoom = mods::choices(&game, mods::ZOOM);
+        let freecam = mods::choices(&game, mods::FREECAM);
+        let coords = mods::choices(&game, mods::COORDINATES);
+        let number = |id: &str, chosen: &[usize]| -> f64 {
+            mods::settings(id)[0].choices[chosen[0]]
+                .trim_end_matches('x')
+                .parse()
+                .unwrap_or(1.0)
+        };
         Self {
+            zoom_factor: number(mods::ZOOM, &zoom) as f32,
+            zoom_toggles: zoom[1] == 1,
+            zoom_smooth: zoom[2] == 0,
+            cam_speed: number(mods::FREECAM, &freecam),
+            coords_corner: coords[0],
+            coords_facing: coords[1] == 0,
             zoom: on(mods::ZOOM),
             freecam: on(mods::FREECAM),
             fullbright: on(mods::FULLBRIGHT),
@@ -54,7 +77,7 @@ impl Game<'_> {
     /// The zoom factor while zooming.
     pub(in crate::game) fn bundled_zoom(&self) -> Option<f32> {
         (self.bundled.zoom && self.bundled.zoom_held && self.screen == Screen::Playing)
-            .then_some(ZOOM_FACTOR)
+            .then_some(self.bundled.zoom_factor)
     }
 
     /// A physical key (or a custom button's) going down or up: the mods' own bindings, set in
@@ -68,7 +91,7 @@ impl Game<'_> {
         let name = keybinds::key_name(physical);
         let zoom = name == Some(self.settings.keys.get(mods::ZOOM_BINDING));
         let freecam = name == Some(self.settings.keys.get(mods::FREECAM_BINDING));
-        if zoom {
+        if zoom && !repeat {
             self.bundled_action(mods::ZOOM_BINDING, pressed);
         }
         // F3+F4 stays the game mode switcher.
@@ -90,7 +113,11 @@ impl Game<'_> {
     pub(in crate::game) fn bundled_action(&mut self, mapping: &str, down: bool) {
         let playing = self.screen == Screen::Playing && self.title.is_none();
         if mapping == mods::ZOOM_BINDING {
-            self.bundled.zoom_held = down && playing;
+            if !self.bundled.zoom_toggles {
+                self.bundled.zoom_held = down && playing;
+            } else if down && playing {
+                self.bundled.zoom_held = !self.bundled.zoom_held;
+            }
         } else if mapping == mods::FREECAM_BINDING && down && playing {
             self.bundled_freecam_toggle();
         }
@@ -117,6 +144,9 @@ impl Game<'_> {
         };
         let fov = self.settings.fov.clamp(1.0, 179.0);
         self.studio.freecam.activate(eye, yaw, pitch, fov);
+        let studio = &mut self.studio.freecam;
+        self.bundled.studio_speed = studio.base_speed;
+        studio.base_speed *= self.bundled.cam_speed;
         // Whatever the player was doing stops here.
         self.keys.freeze(true);
         self.left = false;
@@ -128,6 +158,7 @@ impl Game<'_> {
 
     fn bundled_freecam_stop(&mut self) {
         self.studio.freecam.deactivate();
+        self.studio.freecam.base_speed = self.bundled.studio_speed;
         self.bundled.cam = false;
         self.keys.freeze(false);
         self.bundled.stick = [0.0; 3];
@@ -172,12 +203,15 @@ impl Game<'_> {
         );
     }
 
-    /// The Coordinates mod: where the player is and faces, in the top left corner.
+    /// The Coordinates mod: where the player is and faces, in the corner chosen.
     pub(in crate::game) fn bundled_hud(&self, b: &mut HudBatch, corners: &mut Corners) {
         let Some(p) = self.player.as_ref() else {
             return;
         };
-        if !self.bundled.coords || self.debug || self.title.is_some() {
+        let corner = Corner::ALL[self.bundled.coords_corner % Corner::ALL.len()];
+        // The debug screen has the top left.
+        if !self.bundled.coords || (self.debug && corner == Corner::TopLeft) || self.title.is_some()
+        {
             return;
         }
         let facing = ["South", "West", "North", "East"]
@@ -189,12 +223,8 @@ impl Game<'_> {
             p.position.z.floor()
         );
         let facing = format!("Facing {facing}");
-        extras_hud::draw_lines(
-            b,
-            &self.gui.atlas,
-            corners,
-            Corner::TopLeft,
-            &[(&at, 0x00ff_ffff), (&facing, 0x00ff_ffff)],
-        );
+        let lines = [(at.as_str(), 0x00ff_ffff), (facing.as_str(), 0x00ff_ffff)];
+        let shown = if self.bundled.coords_facing { 2 } else { 1 };
+        extras_hud::draw_lines(b, &self.gui.atlas, corners, corner, &lines[..shown]);
     }
 }

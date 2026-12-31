@@ -394,6 +394,8 @@ impl Launcher {
             self.installer.hidden = true;
         } else if self.exit_confirmation {
             self.exit_confirmation = false;
+        } else if self.catalog.mod_options.take().is_some() {
+            // Back closes a mod's settings.
         } else if self.catalog.fm_modal.take().is_some() {
             self.catalog.editing = None;
         } else if self.catalog.project_modal.take().is_some() {

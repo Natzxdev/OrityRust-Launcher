@@ -11,6 +11,10 @@ These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
   the All switches.
 - **OrityPunchy**: the built-in first-person animation (`ority_punchy.rs`), All Rights Reserved. Its
   code and animation are written for OrityRust; it shares no code or assets with other mods.
+- **Built-in mods**: Zoom, Freecam, Fullbright, Dynamic Lights, Coordinates, No Break Particles and
+  Inventory Sort (`bundled_mods.rs`, `bundled_play.rs`), All Rights Reserved. They contain no code or
+  assets from other mods. Freecam, Fullbright, Dynamic Lights, No Break Particles and Inventory Sort
+  drive features of the game that come from Starling, which stay under [LICENSE](LICENSE).
 - **Game setup popup**: the game downloads and is prepared while the launcher stays usable
   (`ha_launcher/installer.rs`).
 - **Ority launcher look**: the wallpaper backdrop, frosted panels and default wallpaper
