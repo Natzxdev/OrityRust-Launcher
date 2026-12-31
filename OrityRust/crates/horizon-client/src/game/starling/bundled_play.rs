@@ -156,6 +156,25 @@ impl Game<'_> {
         self.bundled.cam_dim = Some(self.dim);
     }
 
+    /// The built-in mods read again, for the Mods page and for play.
+    pub(in crate::game) fn refresh_builtins(&mut self) {
+        self.settings.mods.builtins = mods::rows(&Self::game_dir());
+        if self.bundled.cam {
+            self.bundled_freecam_stop();
+        }
+        self.bundled = Bundled::load();
+    }
+
+    /// Built-in mod `i`'s setting `j`, pressed on the Mods page.
+    pub(in crate::game) fn next_builtin_setting(&mut self, i: usize, j: usize) {
+        if let Some(m) = self.settings.mods.builtins.get(i) {
+            if let Err(e) = mods::next_choice(&Self::game_dir(), &m.id, j) {
+                log::warn!("Saving a setting of {}: {e}", m.title);
+            }
+        }
+        self.refresh_builtins();
+    }
+
     fn bundled_freecam_stop(&mut self) {
         self.studio.freecam.deactivate();
         self.studio.freecam.base_speed = self.bundled.studio_speed;

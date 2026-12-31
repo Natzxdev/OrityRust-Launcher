@@ -9,6 +9,7 @@
 - OrityPunchy is listed among the mods as a bundled package (All Rights Reserved). It can be removed like any mod, and can't be turned on yet.
 - Seven built-in mods, off until turned on and removable like any mod: Zoom (C), Freecam (F4), Fullbright, Dynamic Lights, Coordinates, No Break Particles and Inventory Sort.
 - A **Set** button for Zoom (power, hold or toggle, smooth), Freecam (fly speed) and Coordinates (corner, facing).
+- The in-game Mods page lists the built-in mods too, with their switch and Settings.
 
 ### Improved
 - A mod that fails to compile is left out and turned off, and the card says why; the others still play.

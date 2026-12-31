@@ -1775,6 +1775,7 @@ impl Game<'_> {
                 .collect();
         }
         self.settings.mods.info = info;
+        self.settings.mods.builtins = horizon_client::bundled_mods::rows(&Self::game_dir());
         (self.mods.content_ids, self.mods.live_ids) = (content_ids, live_ids);
         if self.mods.applied.is_none() {
             self.mods.applied = Some(self.settings.mods.enabled.clone());

@@ -142,6 +142,24 @@ pub fn next_choice(game: &Path, id: &str, index: usize) -> std::io::Result<()> {
     std::fs::write(path, out)
 }
 
+/// The built-in mods still in the game folder `game`, as the in-game Mods page lists them.
+pub fn rows(game: &Path) -> Vec<crate::mod_list::Builtin> {
+    seed(game);
+    BUNDLED
+        .iter()
+        .filter(|(id, ..)| file(game, id).is_file())
+        .map(|&(id, title, _)| crate::mod_list::Builtin {
+            id: id.to_owned(),
+            title: title.to_owned(),
+            settings: settings(id)
+                .iter()
+                .zip(choices(game, id))
+                .map(|(s, choice)| (s.label.to_owned(), s.choices[choice].to_owned()))
+                .collect(),
+        })
+        .collect()
+}
+
 /// The file of the built-in mod `id` in the game folder `game`.
 pub fn file(game: &Path, id: &str) -> PathBuf {
     game.join(crate::mod_list::NATIVE_DIR)

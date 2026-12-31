@@ -2006,6 +2006,8 @@ pub enum Page {
     ModProject,
     /// A native mod's settings page: its index in `mods.installed`.
     NativeMod(usize),
+    /// OrityRust: the settings of built-in mod `.0` of `ModList::builtins`.
+    Builtin(usize),
     /// Android: the game with native mods and the mods chosen for its next build.
     NativeGame,
     /// A page a crate registered (`horizon_hooks::pages`): its index in `OptionsUi::pages`.
@@ -2088,6 +2090,10 @@ pub(crate) enum Act {
     /// A mod turned on or off on OrityRust's Mods page; a native mod chosen (or not) for the next
     /// build there (Android).
     ToggleMod(usize),
+    /// OrityRust: a built-in mod's switch, its Settings, and one of those settings.
+    ToggleBuiltin(usize),
+    BuiltinSettings(usize),
+    BuiltinSetting(usize, usize),
     /// OrityRust's Mods page: a mod's Settings beside its switch, its page (`Page::NativeMod`)
     /// with its labels asked of the game again.
     ModSettings(usize),
@@ -2369,6 +2375,10 @@ pub enum Event {
     ListMods,
     /// Installed mod `.0` was turned on or off (after `Changed`, which saved it).
     ModToggled(usize),
+    /// A built-in mod was turned on or off (after `Changed`).
+    BuiltinToggled,
+    /// Built-in mod `.0`'s setting `.1` is to move on to its next choice.
+    BuiltinSetting(usize, usize),
     /// Android: a button of the Mods page's game with native mods (`ModList::native_game`).
     NativeGame(crate::mod_list::NativeGameAct),
     /// A shader pack or its profile was picked, or the pack turned off: save and apply it.
@@ -2823,6 +2833,24 @@ fn native_game_rows(s: &Settings) -> Vec<Row> {
 fn native_game_page_rows(s: &Settings) -> Vec<Row> {
     let mut rows = native_game_rows(s);
     rows.push(Row::Header("OrityPunchy (Coming Soon)"));
+    rows.extend(s.mods.builtins.iter().enumerate().map(|(i, m)| {
+        let on = s.mods.enabled.contains(&m.id) && !s.mods.disabled.contains(&m.id);
+        let label = Text::literal(format!("{}: ", m.title)).append(on_off(on));
+        if m.settings.is_empty() {
+            Row::Buttons(button(0.0, 0.0, 310.0, label, Act::ToggleBuiltin(i)), None)
+        } else {
+            Row::Buttons(
+                button(0.0, 0.0, 150.0, label, Act::ToggleBuiltin(i)),
+                Some(button(
+                    0.0,
+                    0.0,
+                    150.0,
+                    tr("horizon.mods.settings"),
+                    Act::BuiltinSettings(i),
+                )),
+            )
+        }
+    }));
     if s.mods.installed.is_empty() {
         rows.push(Row::Header("horizon.mods.empty"));
         return rows;
@@ -2885,6 +2913,22 @@ fn native_game_page_rows(s: &Settings) -> Vec<Row> {
         }
     });
     rows.extend(mods);
+    rows
+}
+
+/// A built-in mod's settings: pressing one moves it on to its next choice.
+fn builtin_rows(s: &Settings, i: usize) -> Vec<Row> {
+    let Some(m) = s.mods.builtins.get(i) else {
+        return Vec::new();
+    };
+    let mut rows = vec![Row::Note(m.title.clone())];
+    rows.extend(m.settings.iter().enumerate().map(|(j, (label, value))| {
+        let text = Text::literal(format!("{label}: {value}"));
+        Row::Buttons(
+            button(0.0, 0.0, 310.0, text, Act::BuiltinSetting(i, j)),
+            None,
+        )
+    }));
     rows
 }
 
@@ -4061,7 +4105,7 @@ impl OptionsUi {
             Page::Mods => "horizon.pages.mods",
             Page::ModBrowser => "horizon.mods.browse.title",
             Page::ModProject => "horizon.mods.browse.project",
-            Page::NativeMod(_) => "Mod Settings",
+            Page::NativeMod(_) | Page::Builtin(_) => "Mod Settings",
             Page::NativeGame => "horizon.pages.mods",
             Page::Added(i) => pages::title(i),
             Page::ShaderPacks => "horizon.pages.shader_packs",
@@ -4924,6 +4968,7 @@ impl OptionsUi {
             Page::ModProject => self.mod_project_rows(),
             Page::NativeMod(i) => self.native_rows(s, i),
             Page::NativeGame => native_game_page_rows(s),
+            Page::Builtin(i) => builtin_rows(s, i),
             Page::CustomButtons => {
                 let mut rows = vec![Row::Note(
                     "Buttons of your own: place them in Touch Controls".into(),
@@ -5663,6 +5708,21 @@ impl OptionsUi {
                             }
                             events.push(Event::Changed);
                         }
+                        Act::ToggleBuiltin(i) => {
+                            if let Some(id) = s.mods.builtins.get(i).map(|m| m.id.clone()) {
+                                if s.mods.enabled.contains(&id) && !s.mods.disabled.contains(&id) {
+                                    s.mods.enabled.remove(&id);
+                                    s.mods.disabled.insert(id);
+                                } else {
+                                    s.mods.disabled.remove(&id);
+                                    s.mods.enabled.insert(id);
+                                }
+                                events.push(Event::Changed);
+                                events.push(Event::BuiltinToggled);
+                            }
+                        }
+                        Act::BuiltinSettings(i) => self.push(Page::Builtin(i)),
+                        Act::BuiltinSetting(i, j) => events.push(Event::BuiltinSetting(i, j)),
                         Act::ToggleMod(i) => {
                             s.mods.toggle(*i);
                             events.push(Event::Changed);
@@ -7061,6 +7121,21 @@ impl OptionsUi {
                             }
                             events.push(Event::Changed);
                         }
+                        Act::ToggleBuiltin(i) => {
+                            if let Some(id) = s.mods.builtins.get(i).map(|m| m.id.clone()) {
+                                if s.mods.enabled.contains(&id) && !s.mods.disabled.contains(&id) {
+                                    s.mods.enabled.remove(&id);
+                                    s.mods.disabled.insert(id);
+                                } else {
+                                    s.mods.disabled.remove(&id);
+                                    s.mods.enabled.insert(id);
+                                }
+                                events.push(Event::Changed);
+                                events.push(Event::BuiltinToggled);
+                            }
+                        }
+                        Act::BuiltinSettings(i) => self.push(Page::Builtin(i)),
+                        Act::BuiltinSetting(i, j) => events.push(Event::BuiltinSetting(i, j)),
                         Act::ToggleMod(i) => {
                             s.mods.toggle(i);
                             events.push(Event::Changed);

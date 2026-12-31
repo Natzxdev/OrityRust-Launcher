@@ -645,6 +645,8 @@ impl Game<'_> {
                 }
                 Event::ListMods => self.list_copied_native_mods(),
                 Event::ModToggled(i) => self.mod_toggled(i),
+                Event::BuiltinToggled => self.refresh_builtins(),
+                Event::BuiltinSetting(i, j) => self.next_builtin_setting(i, j),
                 Event::NativeGame(act) => self.native_game_button(act),
                 // Saved; the next frame's `shader_pack_inputs` loads the pick.
                 Event::ShaderPack => self.settings.save(&Self::options_path()),

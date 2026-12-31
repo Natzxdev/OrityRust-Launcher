@@ -806,6 +806,7 @@ impl Loading {
 
     pub(super) fn open_menu_options(&mut self, page: Page) {
         self.menu.options.open_at(false, page);
+        self.settings.mods.builtins = horizon_client::bundled_mods::rows(&Game::game_dir());
         self.menu.options.languages = horizon_client::lang::available(&[
             &horizon_assets::resource_source::ResourceSource::directory(self.menu.root.clone()),
         ]);
@@ -1040,7 +1041,16 @@ impl Loading {
                 | Event::OpenCatalog(_)
                 | Event::NativeGame(_) => {}
                 // Saved by `Changed`; the game reads the native mods' set as it starts.
-                Event::ModToggled(_) => {}
+                Event::ModToggled(_) | Event::BuiltinToggled => {}
+                Event::BuiltinSetting(i, j) => {
+                    let game = Game::game_dir();
+                    if let Some(m) = self.settings.mods.builtins.get(i) {
+                        if let Err(e) = horizon_client::bundled_mods::next_choice(&game, &m.id, j) {
+                            log::warn!("Saving a setting of {}: {e}", m.title);
+                        }
+                    }
+                    self.settings.mods.builtins = horizon_client::bundled_mods::rows(&game);
+                }
                 // Options.createSoundSliderOptionInstance: the preview plays without a level,
                 // once the menu's sound output is up.
                 Event::Volume(source, volume) => {

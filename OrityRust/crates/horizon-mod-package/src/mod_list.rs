@@ -70,6 +70,17 @@ pub struct ModList {
     pub info: BTreeMap<String, ModInfo>,
     /// Android: which game runs and which the next start runs, above the mods.
     pub native_game: Option<NativeGame>,
+    /// OrityRust's built-in mods still among the mods, filled by the game.
+    pub builtins: Vec<Builtin>,
+}
+
+/// A built-in mod on the Mods page. It is on when `enabled` has its id and `disabled` hasn't.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Builtin {
+    pub id: String,
+    pub title: String,
+    /// Each setting's label and its choice now.
+    pub settings: Vec<(String, String)>,
 }
 
 /// Android: the game with native mods as the Mods page says it (game/native_builds.rs): the APK's
