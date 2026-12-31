@@ -444,6 +444,7 @@ impl ModList {
             installed: Vec::new(),
             info: BTreeMap::new(),
             native_game: None,
+            builtins: Vec::new(),
         }
     }
     pub fn serialize(&self) -> String {
