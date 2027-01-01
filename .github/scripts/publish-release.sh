@@ -27,6 +27,10 @@ while IFS=$'\t' read -r id tag commit; do
   echo "$tag ($commit)"
   ready "$commit" || continue
   body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .body | sed '/^<!-- waits-for-mods:/d')
-  gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=true -f body="$body" > /dev/null
+  # GitHub refuses (422) to make a pre-release the latest one.
+  pre=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .prerelease)
+  latest=true
+  [ "$pre" = true ] && latest=false
+  gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=$latest -f body="$body" > /dev/null
   echo "  published"
 done
