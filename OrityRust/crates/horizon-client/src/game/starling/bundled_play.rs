@@ -34,6 +34,7 @@ pub(in crate::game) struct Bundled {
     coords: bool,
     pub(in crate::game) no_break_particles: bool,
     pub(in crate::game) sort: bool,
+    pub(in crate::game) punchy: bool,
     /// The touch stick while the camera flies: right, forward, up.
     pub(in crate::game) stick: [f32; 3],
 }
@@ -68,6 +69,7 @@ impl Bundled {
             coords: on(mods::COORDINATES),
             no_break_particles: on(mods::NO_BREAK_PARTICLES),
             sort: on(mods::INVENTORY_SORT),
+            punchy: on(mods::PUNCHY),
             ..Self::default()
         }
     }

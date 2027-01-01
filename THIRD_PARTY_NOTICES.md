@@ -10,7 +10,8 @@ These OrityRust features are not in Starling. Copyright © 2026 Natzxdev
   armor stands and rain splashes, a switch per particle effect, Biome Colors, and
   the All switches.
 - **OrityPunchy**: the built-in first-person animation (`ority_punchy.rs`), All Rights Reserved. Its
-  code and animation are written for OrityRust; it shares no code or assets with other mods.
+  code and animation are written for OrityRust; it shares no code or assets with other mods. It is a
+  built-in mod, off until turned on. Each built-in mod's licence text is in `licenses/`.
 - **Built-in mods**: Zoom, Freecam, Fullbright, Dynamic Lights, Coordinates, No Break Particles and
   Inventory Sort (`bundled_mods.rs`, `bundled_play.rs`), All Rights Reserved. They contain no code or
   assets from other mods. Freecam, Fullbright, Dynamic Lights, No Break Particles and Inventory Sort

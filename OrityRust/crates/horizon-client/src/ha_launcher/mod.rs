@@ -270,31 +270,16 @@ pub(crate) fn save_input_mode() {
     }
 }
 
-/// OrityPunchy's package put among the mods of the game folder `game`, once: a player who removes
-/// it doesn't get it back.
-pub(crate) fn seed_punchy(game: &Path) {
-    let marker = game.join(".orityrust-punchy-seeded");
-    if marker.exists() {
-        return;
-    }
-    let id = horizon_client::mod_list::LOCKED_MOD;
-    let folder = game.join(horizon_client::mod_list::NATIVE_DIR);
-    let written = std::fs::create_dir_all(&folder).and_then(|()| {
-        std::fs::write(
-            folder.join(format!("{id}.hmod")),
-            include_bytes!("orityrust_punchy.hmod"),
-        )
-    });
-    if let Err(e) = written {
-        log::warn!("Adding OrityPunchy to the mods: {e}");
-        return;
-    }
-    let mut list = horizon_client::mod_list::ModList::load(game);
-    list.enabled.remove(id);
-    list.disabled.insert(id.to_owned());
-    list.save(game);
-    if let Err(e) = std::fs::write(marker, b"") {
-        log::warn!("Recording OrityPunchy among the mods: {e}");
+/// Takes away the locked OrityPunchy package earlier versions put among the mods of the game
+/// folder `game`: OrityPunchy is a built-in mod now.
+pub(crate) fn drop_punchy_placeholder(game: &Path) {
+    let file = game
+        .join(horizon_client::mod_list::NATIVE_DIR)
+        .join(format!("{}.hmod", horizon_client::mod_list::LOCKED_MOD));
+    if let Err(e) = std::fs::remove_file(file)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        log::warn!("Removing the old OrityPunchy package: {e}");
     }
 }
 

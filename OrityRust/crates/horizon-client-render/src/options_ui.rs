@@ -2832,7 +2832,7 @@ fn native_game_rows(s: &Settings) -> Vec<Row> {
 /// has Settings there. Details opens upstream's Mods screen (`Page::Mods`).
 fn native_game_page_rows(s: &Settings) -> Vec<Row> {
     let mut rows = native_game_rows(s);
-    rows.push(Row::Header("OrityPunchy (Coming Soon)"));
+    rows.push(Row::Header("OrityRust"));
     rows.extend(s.mods.builtins.iter().enumerate().map(|(i, m)| {
         let on = s.mods.enabled.contains(&m.id) && !s.mods.disabled.contains(&m.id);
         let label = Text::literal(format!("{}: ", m.title)).append(on_off(on));

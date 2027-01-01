@@ -1,0 +1,10 @@
+Ority No Break Particles
+Copyright (c) 2026 Natzxdev (https://github.com/Natzxdev/OrityRust-Launcher). All Rights Reserved.
+
+Ority No Break Particles is a built-in mod of OrityRust Launcher. No part of its code may be
+copied, modified, redistributed, sublicensed or sold, and it may not be used in
+another project, without prior written permission from Natzxdev. Using it as
+part of OrityRust Launcher is allowed.
+
+This notice covers Natzxdev's code for this mod only. The game and launcher code
+it builds on keeps its own licences (see LICENSE, NOTICE.md and LICENSES/).

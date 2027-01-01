@@ -217,7 +217,7 @@ impl Game<'_> {
         // swings; each hand has its inverse arm height (the swap scale is 1
         // for every item but spears).
         let swing = self.swing.animation(a);
-        let punchy = self.settings.horizon.ority_punchy;
+        let punchy = self.bundled.punchy;
         let attacks = Hand::BOTH.map(|h| {
             if self.swing.attack_hand() == h {
                 swing
@@ -369,10 +369,14 @@ impl Game<'_> {
                 continue;
             };
             let item_id = self.rendered_item_id(&stack.item);
-            // OrityPunchy: the item takes the hand's size and its own adjustments.
+            // OrityPunchy: the item rises with its hand and takes its size and own adjustments.
+            // Maps draw their own arms, and a shield is strapped to one.
             let arm_world = to_world;
-            let to_world = if punchy && maps::map_id(&stack).is_none() {
+            let punched =
+                punchy && maps::map_id(&stack).is_none() && &*stack.item != "minecraft:shield";
+            let to_world = if punched {
                 to_world
+                    * horizon_client::ority_punchy::lift(left)
                     * horizon_client::ority_punchy::item_offset(
                         left,
                         self.settings.horizon.punchy_tune,
@@ -382,24 +386,6 @@ impl Game<'_> {
             } else {
                 to_world
             };
-            // OrityPunchy shows the arm that holds it (maps draw their own arms).
-            if punchy
-                && self.settings.horizon.punchy_items
-                && !self.own_invisible()
-                && maps::map_id(&stack).is_none()
-            {
-                // The arm's hand goes to the item's grip, whatever the arm's pose.
-                let rest = horizon_client::first_person::player_arm_pose(left, 0.0, 0.0);
-                let m = arm_world
-                    * horizon_client::ority_punchy::to_grip(left, rest)
-                    * horizon_client::first_person::player_arm_pose(left, inverse_height, 0.0)
-                    * horizon_client::ority_punchy::arm_scale(
-                        left,
-                        self.settings.horizon.punchy_tune,
-                    );
-                runs.push((out.len() as u32, 0));
-                self.first_person_arm(left, m, packed, a, &mut out);
-            }
             if let Some(id) = maps::map_id(&stack) {
                 use horizon_client::first_person::{MapHold, map_arm_poses, one_handed_map_pose};
                 let hold = MapHold::of(hand, off_hand_empty);
@@ -534,6 +520,31 @@ impl Game<'_> {
                 )
             {
                 m = to_world * legacy;
+            }
+            // OrityPunchy shows the arm, its hand at the grip wherever the item is posed.
+            if punched
+                && self.settings.horizon.punchy_items
+                && !self.own_invisible()
+                && let Some(layer) = state.layers.first().map(|l| l.matrix)
+            {
+                let flat = horizon_client::first_person::is_modern_flat_display(&layer, left);
+                let point = horizon_client::ority_punchy::grip_point(&stack.item, flat);
+                let grip = arm_world
+                    .inverse()
+                    .transform_point3((m * layer).transform_point3(point));
+                let rest = horizon_client::first_person::player_arm_pose(left, 0.0, 0.0);
+                let arm = arm_world
+                    * horizon_client::ority_punchy::to_grip(rest, left, grip)
+                    * rest
+                    * horizon_client::ority_punchy::arm_scale(
+                        left,
+                        self.settings.horizon.punchy_tune,
+                    );
+                // A matrix with no inverse gives no grip to draw at.
+                if arm.is_finite() {
+                    runs.push((out.len() as u32, 0));
+                    self.first_person_arm(left, arm, packed, a, &mut out);
+                }
             }
             runs.push((out.len() as u32, item_id));
             let light = self.world.light(

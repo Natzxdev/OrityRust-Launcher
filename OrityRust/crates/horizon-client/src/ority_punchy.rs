@@ -127,9 +127,9 @@ pub fn hand_offset(
         * Mat4::from_translation(-hand)
 }
 
-/// The end of the arm, the hand, in the arm model's own space (blocks).
+/// The palm, just short of the arm's end, in the arm model's own space (blocks).
 fn hand_end(left: bool) -> glam::Vec3 {
-    vec3(if left { 0.375 } else { -0.375 }, 0.75, 0.0)
+    vec3(if left { 0.375 } else { -0.375 }, 0.70, 0.0)
 }
 
 /// The arm's size and length, for after its pose: grown about the hand, which so stays on what
@@ -143,13 +143,32 @@ pub fn arm_scale(left: bool, tune: [i8; 6]) -> Mat4 {
         * Mat4::from_translation(-hand)
 }
 
-/// What moves an arm posed by `pose` (in view space) so that its hand is at the grip of the
-/// item held in that hand.
-pub fn to_grip(left: bool, pose: Mat4) -> Mat4 {
-    let side = if left { -1.0 } else { 1.0 };
-    let grip = vec3(side * 0.58, -0.45, -0.95);
-    // The resting pose's hand, so a swing still moves the arm with the item.
+/// What moves an arm posed by `pose` (in view space) so that its hand is at `grip`.
+pub fn to_grip(pose: Mat4, left: bool, grip: glam::Vec3) -> Mat4 {
     Mat4::from_translation(grip - pose.transform_point3(hand_end(left)))
+}
+
+/// Where a held item is gripped, in its model's own space (0 to 1): a tool by its handle, a flat
+/// item (`flat`) by its lower half, a block from under it.
+pub fn grip_point(item: &str, flat: bool) -> glam::Vec3 {
+    let handle = ["_sword", "_axe", "_pickaxe", "_shovel", "_hoe", "_rod", "_on_a_stick"]
+        .iter()
+        .any(|end| item.ends_with(end))
+        || ["minecraft:stick", "minecraft:mace", "minecraft:blaze_rod", "minecraft:bone"]
+            .contains(&item);
+    if handle {
+        vec3(3.5 / 16.0, 3.5 / 16.0, 0.5)
+    } else if flat {
+        vec3(0.5, 0.25, 0.5)
+    } else {
+        vec3(0.5, 0.15, 0.5)
+    }
+}
+
+/// Raises a held item, and so the hand under it, far enough into view for the hand to show.
+pub fn lift(left: bool) -> Mat4 {
+    let side = if left { -1.0 } else { 1.0 };
+    Mat4::from_translation(vec3(-side * 0.06, 0.12, -0.04))
 }
 
 /// The held item's size and place about its hand: the hand's size times the item's own, so 0
